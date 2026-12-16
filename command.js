@@ -3,7 +3,7 @@ navIcons.push('graph')
 roles.forEach((r,i)=>{if(i!==4)r[2].splice(1,0,17)})
 let horizon=240,riskOnly=false
 function commandLink(){
-  return role===4?'':'<button class="primary next" onclick="go(17)">Hospital command center →</button>'
+  return role===4?'':'<button class="primary next dashboard-command-link" onclick="go(17)">Hospital command center →</button>'
 }
 function freePool(a,b){
   const busy=new Set(D.s.filter(x=>intersects(a,b,x.a,x.b)).map(x=>db.staff[x.i].id))
