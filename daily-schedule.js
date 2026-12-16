@@ -4,16 +4,16 @@ function createDailySchedule({
   modal,sel,time,timeEnd,presetSelect,showBlock,go,dlg,$,persist,credentialIssue,workforceConflict,
   calloutConflict,breakDuty,reliefBusy,pendingOffer,workAssessment,assessShift,validateWork,
   workFields,workApproval,workSummary,omitRotation,pad,
-  protectedStaffingMinimum,staffingReviewTicks,sourceSafeguardIssue
+  protectedStaffingMinimum,staffingReviewTicks,sourceSafeguardIssue,adjustedRequirement,demandAdjustmentTicks
 }){
   const amount=g=>g.reduce((n,x)=>n+(x.b-x.a)*x.n,0)
   function rawRequired(u,t,day=getState().D){if(day.care?.[u])return demand(day,u,t);let [c,h,f,end]=day.acu[u];return Math.max(f,Math.ceil((c+((u===1?t>=end:t<end)?h:0))/(getState().db.points||4)))}
-  function required(u,t,day=getState().D){return protectedStaffingMinimum(day,u,t,rawRequired(u,t,day))}
+  function required(u,t,day=getState().D){return adjustedRequirement(day,u,t,protectedStaffingMinimum(day,u,t,rawRequired(u,t,day)))}
   function count(u,t,s,day=getState().D){return coverageRoster(day,s??day.s).filter(x=>x.u===u&&x.a<=t&&t<x.b).length}
   function gaps(u,s,day=getState().D,previewLeave,ignoreLeave){
     s=coverageRoster(day,s??day.s,previewLeave,ignoreLeave)
     const change=day.acu[u][3]
-    const delta=new Map([420,1860,change,...staffingReviewTicks(day,u)].map(t=>[t,0]))
+    const delta=new Map([420,1860,change,...staffingReviewTicks(day,u),...demandAdjustmentTicks(day,u)].map(t=>[t,0]))
     for(const p of day.care?.[u]||[]){delta.set(p.a,0);delta.set(p.b,0)}
     for(const x of s)if(x.u===u){
       delta.set(x.a,(delta.get(x.a)||0)+1)

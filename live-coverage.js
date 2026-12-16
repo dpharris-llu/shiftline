@@ -65,7 +65,7 @@ function liveUnitAt(day,u,t){
 }
 function liveCoverageTicks(day,u,from,until){
   if(from>=until)return []
-  const d=rosterDate(day),bounds=new Set([from,until,1440,day.acu[u][3],...staffingReviewTicks(day,u)])
+  const d=rosterDate(day),bounds=new Set([from,until,1440,day.acu[u][3],...staffingReviewTicks(day,u),...demandAdjustmentTicks(day,u)])
   for(const e of liveEvents(day))bounds.add(e.t)
   for(const x of [...breakRows(day),...(day.care?.[u]??[])]){bounds.add(x.a);bounds.add(x.stop??x.b)}
   for(const c of callouts().filter(c=>c.d===d)){bounds.add(c.a);bounds.add(c.b)}

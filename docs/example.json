@@ -4280,6 +4280,1249 @@
               "role": 2
             }
           ]
+        },
+        "2026-12-14": {
+          "s": [
+            {
+              "i": 1,
+              "u": 0,
+              "a": 420,
+              "b": 1140,
+              "id": "n6BsU6ET4oW0zRcDGDeX7wSbXqqFhTM0j-W1ESjVJIw",
+              "employeeId": "H1-RN002",
+              "unitId": "H1-U1",
+              "start": "2026-12-14T07:00",
+              "end": "2026-12-14T19:00"
+            },
+            {
+              "i": 2,
+              "u": 0,
+              "a": 420,
+              "b": 1140,
+              "id": "piTv3pyMn9O_Ykhc0X937WYBCrI0Ivk145WCrEwny1U",
+              "employeeId": "H1-RN003",
+              "unitId": "H1-U1",
+              "start": "2026-12-14T07:00",
+              "end": "2026-12-14T19:00"
+            },
+            {
+              "i": 3,
+              "u": 0,
+              "a": 420,
+              "b": 1140,
+              "id": "2o_Zck8KfvRj-otswLUD6rd9YOTMTIt2JFK6ZSKOnF4",
+              "employeeId": "H1-RN004",
+              "unitId": "H1-U1",
+              "start": "2026-12-14T07:00",
+              "end": "2026-12-14T19:00"
+            },
+            {
+              "i": 4,
+              "u": 0,
+              "a": 420,
+              "b": 1140,
+              "id": "apuLFDoLcrh3kj5Bqkx5b7-NdIbk-ZmeNR5LXBnkKmQ",
+              "employeeId": "H1-RN005",
+              "unitId": "H1-U1",
+              "start": "2026-12-14T07:00",
+              "end": "2026-12-14T19:00"
+            },
+            {
+              "i": 5,
+              "u": 1,
+              "a": 420,
+              "b": 1140,
+              "id": "7QQxeh5NLi56GzJKw1eF-thRhVPWzNOJ25ekTNz_Ry8",
+              "employeeId": "H1-RN006",
+              "unitId": "H1-U2",
+              "start": "2026-12-14T07:00",
+              "end": "2026-12-14T19:00"
+            },
+            {
+              "i": 6,
+              "u": 1,
+              "a": 420,
+              "b": 1140,
+              "id": "lvTtoiSuevYdBx1JpJXjCnGDgUrtcPCHtA8LFeTtDaY",
+              "employeeId": "H1-RN007",
+              "unitId": "H1-U2",
+              "start": "2026-12-14T07:00",
+              "end": "2026-12-14T19:00"
+            },
+            {
+              "i": 7,
+              "u": 1,
+              "a": 420,
+              "b": 1140,
+              "id": "Bh3zElKteeor-N-3T9llbFuMTWYu0hAz5HdV2OCl5Wk",
+              "employeeId": "H1-RN008",
+              "unitId": "H1-U2",
+              "start": "2026-12-14T07:00",
+              "end": "2026-12-14T19:00"
+            },
+            {
+              "i": 8,
+              "u": 1,
+              "a": 420,
+              "b": 1140,
+              "id": "Aj_gh7NewMd78SciWfXdsqc51x1ad0q6Q-FKLHhwFvY",
+              "employeeId": "H1-RN009",
+              "unitId": "H1-U2",
+              "start": "2026-12-14T07:00",
+              "end": "2026-12-14T19:00"
+            },
+            {
+              "i": 9,
+              "u": 2,
+              "a": 420,
+              "b": 1140,
+              "id": "U9LTncJoHwdeg1eBPd2pOjIkQyrbBuKHbucX43kSs9E",
+              "employeeId": "H1-RN010",
+              "unitId": "H1-U3",
+              "start": "2026-12-14T07:00",
+              "end": "2026-12-14T19:00"
+            },
+            {
+              "i": 10,
+              "u": 2,
+              "a": 420,
+              "b": 1140,
+              "id": "ESDYB2-RqHoWJlyvF3_mWNeQxe_Kj9nJTJ1YKqOtNhw",
+              "employeeId": "H1-RN011",
+              "unitId": "H1-U3",
+              "start": "2026-12-14T07:00",
+              "end": "2026-12-14T19:00"
+            },
+            {
+              "i": 11,
+              "u": 2,
+              "a": 420,
+              "b": 1140,
+              "id": "aESQ-u6ZnJlUxKg0aQTW_ULDXx_ikKa-myU6MRKOJBY",
+              "employeeId": "H1-RN012",
+              "unitId": "H1-U3",
+              "start": "2026-12-14T07:00",
+              "end": "2026-12-14T19:00"
+            },
+            {
+              "i": 27,
+              "u": 0,
+              "a": 1140,
+              "b": 1860,
+              "id": "9K4BrZCIK1O13EfiBS9212j64dtgxJ96XuFvFhqksSQ",
+              "employeeId": "H1-RN028",
+              "unitId": "H1-U1",
+              "start": "2026-12-14T19:00",
+              "end": "2026-12-15T07:00"
+            },
+            {
+              "i": 28,
+              "u": 0,
+              "a": 1140,
+              "b": 1860,
+              "id": "FGAWuV5fflKD5j5lk6peSjJSVdGm_KjABUvQmAYV6ic",
+              "employeeId": "H1-RN029",
+              "unitId": "H1-U1",
+              "start": "2026-12-14T19:00",
+              "end": "2026-12-15T07:00"
+            },
+            {
+              "i": 29,
+              "u": 0,
+              "a": 1140,
+              "b": 1860,
+              "id": "o-BWmWtbd948GpT9JP91QFVAdeHTppewAvpPDJ_v72Y",
+              "employeeId": "H1-RN030",
+              "unitId": "H1-U1",
+              "start": "2026-12-14T19:00",
+              "end": "2026-12-15T07:00"
+            },
+            {
+              "i": 30,
+              "u": 0,
+              "a": 1140,
+              "b": 1860,
+              "id": "AzP0vkxtiDk58-RFts6u1TTy_4QOIvBDUN1Q6UsEUpA",
+              "employeeId": "H1-RN031",
+              "unitId": "H1-U1",
+              "start": "2026-12-14T19:00",
+              "end": "2026-12-15T07:00"
+            },
+            {
+              "i": 53,
+              "u": 1,
+              "a": 1140,
+              "b": 1860,
+              "id": "_qwoHrihzuD18pJ5WgDrK6l3QxxfyNqQYmS9O1HTurA",
+              "employeeId": "H1-RN054",
+              "unitId": "H1-U2",
+              "start": "2026-12-14T19:00",
+              "end": "2026-12-15T07:00"
+            },
+            {
+              "i": 54,
+              "u": 1,
+              "a": 1140,
+              "b": 1860,
+              "id": "x7Z0LacxrleyUBH8OR80vHlG8aDJYFN8RxSvcrP1c9M",
+              "employeeId": "H1-RN055",
+              "unitId": "H1-U2",
+              "start": "2026-12-14T19:00",
+              "end": "2026-12-15T07:00"
+            },
+            {
+              "i": 55,
+              "u": 1,
+              "a": 1140,
+              "b": 1860,
+              "id": "9KUB9NthUgbEjboI9Xo1E2a8Ac5qwYqAMGtZmmNb2ok",
+              "employeeId": "H1-RN056",
+              "unitId": "H1-U2",
+              "start": "2026-12-14T19:00",
+              "end": "2026-12-15T07:00"
+            },
+            {
+              "i": 56,
+              "u": 1,
+              "a": 1140,
+              "b": 1860,
+              "id": "TNYE4RVjjsmK49TCqgzy7fXwHnR-WZeeWIFo3b1aoko",
+              "employeeId": "H1-RN057",
+              "unitId": "H1-U2",
+              "start": "2026-12-14T19:00",
+              "end": "2026-12-15T07:00"
+            },
+            {
+              "i": 57,
+              "u": 1,
+              "a": 1140,
+              "b": 1860,
+              "id": "HGVw70JSWJPAJiuVv83tioi4lEPlnro4Fp1Pn-_qDWA",
+              "employeeId": "H1-RN058",
+              "unitId": "H1-U2",
+              "start": "2026-12-14T19:00",
+              "end": "2026-12-15T07:00"
+            },
+            {
+              "i": 79,
+              "u": 2,
+              "a": 1140,
+              "b": 1860,
+              "id": "qv2U_AbH0bnS9uFJR51Y32d2_VDTNmHZtwWntmG0CT8",
+              "employeeId": "H1-RN080",
+              "unitId": "H1-U3",
+              "start": "2026-12-14T19:00",
+              "end": "2026-12-15T07:00"
+            },
+            {
+              "i": 80,
+              "u": 2,
+              "a": 1140,
+              "b": 1860,
+              "id": "TZ1aHsy_khxlCQUz1vgjFWCxjQYzxyYrhCdjxvsQoZs",
+              "employeeId": "H1-RN081",
+              "unitId": "H1-U3",
+              "start": "2026-12-14T19:00",
+              "end": "2026-12-15T07:00"
+            },
+            {
+              "i": 81,
+              "u": 2,
+              "a": 1140,
+              "b": 1860,
+              "id": "1YY090qPnIRh7EC3OLlNJ1mIo0_7B6WpqM8xe-myhj4",
+              "employeeId": "H1-RN082",
+              "unitId": "H1-U3",
+              "start": "2026-12-14T19:00",
+              "end": "2026-12-15T07:00"
+            },
+            {
+              "i": 105,
+              "u": 3,
+              "a": 420,
+              "b": 900,
+              "id": "AzmrIkJnSeHQzZr1YQdA8OXYlTuHrYrry6qB__x44UU",
+              "employeeId": "H1-RN106",
+              "unitId": "H1-U4",
+              "start": "2026-12-14T07:00",
+              "end": "2026-12-14T15:00"
+            },
+            {
+              "i": 106,
+              "u": 3,
+              "a": 900,
+              "b": 1380,
+              "id": "wDpZobUFT9hUDbQuU64xRZyjhgszTYjq0cLxerrq9tw",
+              "employeeId": "H1-RN107",
+              "unitId": "H1-U4",
+              "start": "2026-12-14T15:00",
+              "end": "2026-12-14T23:00"
+            },
+            {
+              "i": 107,
+              "u": 3,
+              "a": 1380,
+              "b": 1860,
+              "id": "WuZyJHuYZ0JVu54pyhs8-BAXWPCWr9Q1VUsSHJ0Az_o",
+              "employeeId": "H1-RN108",
+              "unitId": "H1-U4",
+              "start": "2026-12-14T23:00",
+              "end": "2026-12-15T07:00"
+            },
+            {
+              "i": 108,
+              "u": 3,
+              "a": 420,
+              "b": 1140,
+              "id": "9m1Py3x7P68dzceihOkd3lFL1y53GlCM-X-xtOnVE-A",
+              "employeeId": "H1-RN109",
+              "unitId": "H1-U4",
+              "start": "2026-12-14T07:00",
+              "end": "2026-12-14T19:00"
+            },
+            {
+              "i": 109,
+              "u": 3,
+              "a": 1140,
+              "b": 1860,
+              "id": "LbmPwPyS0_0zWqZbQ2IbMgOX4CXHw61ug7rc9WNqQ2o",
+              "employeeId": "H1-RN110",
+              "unitId": "H1-U4",
+              "start": "2026-12-14T19:00",
+              "end": "2026-12-15T07:00"
+            },
+            {
+              "i": 110,
+              "u": 3,
+              "a": 420,
+              "b": 1140,
+              "id": "Wnx8_UttrHX1cqDM1k4el7KcVmU0mN2rxfsNus0u2oo",
+              "employeeId": "H1-RN111",
+              "unitId": "H1-U4",
+              "start": "2026-12-14T07:00",
+              "end": "2026-12-14T19:00"
+            },
+            {
+              "i": 111,
+              "u": 3,
+              "a": 1140,
+              "b": 1860,
+              "id": "FU6Svifk6Xip7e5oHwcKAdQqLTqa0sjtRgkaFH2mmHk",
+              "employeeId": "H1-RN112",
+              "unitId": "H1-U4",
+              "start": "2026-12-14T19:00",
+              "end": "2026-12-15T07:00"
+            },
+            {
+              "i": 112,
+              "u": 3,
+              "a": 420,
+              "b": 1140,
+              "id": "8gF-loHezukgxJ7N0mZhKO8YS-gfNxmkg9OJykTj2aI",
+              "employeeId": "H1-RN113",
+              "unitId": "H1-U4",
+              "start": "2026-12-14T07:00",
+              "end": "2026-12-14T19:00"
+            },
+            {
+              "i": 113,
+              "u": 3,
+              "a": 1140,
+              "b": 1860,
+              "id": "nKff27eSjksqezTWFyvgfZEamKhFsDlP64i7uPljRwc",
+              "employeeId": "H1-RN114",
+              "unitId": "H1-U4",
+              "start": "2026-12-14T19:00",
+              "end": "2026-12-15T07:00"
+            },
+            {
+              "i": 114,
+              "u": 3,
+              "a": 420,
+              "b": 1140,
+              "id": "KA2iaZLKx_Thid8lZo41AlAWH7N3cYAyQSOgka2vVpI",
+              "employeeId": "H1-RN115",
+              "unitId": "H1-U4",
+              "start": "2026-12-14T07:00",
+              "end": "2026-12-14T19:00"
+            },
+            {
+              "i": 115,
+              "u": 3,
+              "a": 1140,
+              "b": 1860,
+              "id": "Y5Glkneh-pFdINVo4K_rw_nUmxiGAsa6mZMCVEx1fYc",
+              "employeeId": "H1-RN116",
+              "unitId": "H1-U4",
+              "start": "2026-12-14T19:00",
+              "end": "2026-12-15T07:00"
+            },
+            {
+              "i": 116,
+              "u": 3,
+              "a": 420,
+              "b": 1140,
+              "id": "vTL_UFl1ziAnglaCuw1p9erSO0O0ttWaQeC8RvWFNvA",
+              "employeeId": "H1-RN117",
+              "unitId": "H1-U4",
+              "start": "2026-12-14T07:00",
+              "end": "2026-12-14T19:00"
+            },
+            {
+              "i": 117,
+              "u": 3,
+              "a": 1140,
+              "b": 1860,
+              "id": "HVG5Vhd625aKfp4mJSkxMLYID74N456hRdAKeWTob_w",
+              "employeeId": "H1-RN118",
+              "unitId": "H1-U4",
+              "start": "2026-12-14T19:00",
+              "end": "2026-12-15T07:00"
+            },
+            {
+              "i": 118,
+              "u": 3,
+              "a": 420,
+              "b": 1140,
+              "id": "wBZys8sGA5YFBUkXjkZEvL28iLTyuuIocOqG-R3BaWk",
+              "employeeId": "H1-RN119",
+              "unitId": "H1-U4",
+              "start": "2026-12-14T07:00",
+              "end": "2026-12-14T19:00"
+            },
+            {
+              "i": 93,
+              "u": 3,
+              "a": 1140,
+              "b": 1860,
+              "id": "fB8Th4Wg1lhCiuHhmNLrBJ_wW0_9gm2wMo5BEg2ExSE",
+              "employeeId": "H1-RN094",
+              "unitId": "H1-U4",
+              "start": "2026-12-14T19:00",
+              "end": "2026-12-15T07:00"
+            },
+            {
+              "i": 131,
+              "u": 4,
+              "a": 420,
+              "b": 900,
+              "id": "nEgkG-nYmjL9ZuNXpKvFmNtQXTFIEkm7WcYYHoEvgnk",
+              "employeeId": "H1-RN132",
+              "unitId": "H1-U5",
+              "start": "2026-12-14T07:00",
+              "end": "2026-12-14T15:00"
+            },
+            {
+              "i": 132,
+              "u": 4,
+              "a": 900,
+              "b": 1380,
+              "id": "XS2Hle491NcyZARdXSFqHNkb8QG3lw4-N3I1O1FtKN4",
+              "employeeId": "H1-RN133",
+              "unitId": "H1-U5",
+              "start": "2026-12-14T15:00",
+              "end": "2026-12-14T23:00"
+            },
+            {
+              "i": 133,
+              "u": 4,
+              "a": 1380,
+              "b": 1860,
+              "id": "bMmoB2cYMZVXEwGm2k0RQOQKdESGiPIdLvDHZ2bi7dE",
+              "employeeId": "H1-RN134",
+              "unitId": "H1-U5",
+              "start": "2026-12-14T23:00",
+              "end": "2026-12-15T07:00"
+            },
+            {
+              "i": 134,
+              "u": 4,
+              "a": 420,
+              "b": 1140,
+              "id": "Ov2EbE9K51W1l0QBHKLAHhh1OnrlboaXGHdE6fFIuKw",
+              "employeeId": "H1-RN135",
+              "unitId": "H1-U5",
+              "start": "2026-12-14T07:00",
+              "end": "2026-12-14T19:00"
+            },
+            {
+              "i": 135,
+              "u": 4,
+              "a": 1140,
+              "b": 1860,
+              "id": "jEMJwz0og5X06JsVrjm0q0qq-OrCH2__HiTYFxw8IJs",
+              "employeeId": "H1-RN136",
+              "unitId": "H1-U5",
+              "start": "2026-12-14T19:00",
+              "end": "2026-12-15T07:00"
+            },
+            {
+              "i": 136,
+              "u": 4,
+              "a": 420,
+              "b": 1140,
+              "id": "oQD9nQtEhXhXFiMb72a5x8fn4ikCYv-yUMQigjn7CV8",
+              "employeeId": "H1-RN137",
+              "unitId": "H1-U5",
+              "start": "2026-12-14T07:00",
+              "end": "2026-12-14T19:00"
+            },
+            {
+              "i": 137,
+              "u": 4,
+              "a": 1140,
+              "b": 1860,
+              "id": "kfA--aQ_NyrGWQ7DoONvqNknF5LlFdZm_jMVVwsRvS4",
+              "employeeId": "H1-RN138",
+              "unitId": "H1-U5",
+              "start": "2026-12-14T19:00",
+              "end": "2026-12-15T07:00"
+            },
+            {
+              "i": 138,
+              "u": 4,
+              "a": 420,
+              "b": 1140,
+              "id": "NlNzMUsoF9zOXUgS7vBV1Dp5AeZtaKp_Ms0K_pNbxYw",
+              "employeeId": "H1-RN139",
+              "unitId": "H1-U5",
+              "start": "2026-12-14T07:00",
+              "end": "2026-12-14T19:00"
+            },
+            {
+              "i": 139,
+              "u": 4,
+              "a": 1140,
+              "b": 1860,
+              "id": "SAEyodKS7S6ouyNcQw0MM_dLaMKl3apjD2A27oYkcPk",
+              "employeeId": "H1-RN140",
+              "unitId": "H1-U5",
+              "start": "2026-12-14T19:00",
+              "end": "2026-12-15T07:00"
+            },
+            {
+              "i": 140,
+              "u": 4,
+              "a": 420,
+              "b": 1140,
+              "id": "q3KlOcqnprtuHYFBXDR1bIVFeAewG4_ylsPBKKtAQuQ",
+              "employeeId": "H1-RN141",
+              "unitId": "H1-U5",
+              "start": "2026-12-14T07:00",
+              "end": "2026-12-14T19:00"
+            },
+            {
+              "i": 141,
+              "u": 4,
+              "a": 1140,
+              "b": 1860,
+              "id": "xi8HxdiJ-PulSTm1iMJZmUrjW3yk3B5Q1Oob-mE3GvY",
+              "employeeId": "H1-RN142",
+              "unitId": "H1-U5",
+              "start": "2026-12-14T19:00",
+              "end": "2026-12-15T07:00"
+            },
+            {
+              "i": 142,
+              "u": 4,
+              "a": 420,
+              "b": 1140,
+              "id": "HbXortwthD0UgG5BapMTmd2oV3qrKd_3XAKr4vD7zhI",
+              "employeeId": "H1-RN143",
+              "unitId": "H1-U5",
+              "start": "2026-12-14T07:00",
+              "end": "2026-12-14T19:00"
+            },
+            {
+              "i": 143,
+              "u": 4,
+              "a": 1140,
+              "b": 1860,
+              "id": "YQMj-fqmBdNELBukNyt7vhll2Uards3x20ZU3-YFvCk",
+              "employeeId": "H1-RN144",
+              "unitId": "H1-U5",
+              "start": "2026-12-14T19:00",
+              "end": "2026-12-15T07:00"
+            },
+            {
+              "i": 144,
+              "u": 4,
+              "a": 420,
+              "b": 1140,
+              "id": "UuBvjsLr_cI2GA92AzhBjFE5H5cdMJ6p1afJZGffQFk",
+              "employeeId": "H1-RN145",
+              "unitId": "H1-U5",
+              "start": "2026-12-14T07:00",
+              "end": "2026-12-14T19:00"
+            },
+            {
+              "i": 119,
+              "u": 4,
+              "a": 1140,
+              "b": 1860,
+              "id": "y4TcEVJjpTHp2ETCsPSpG-EznPhzDMjXdyhhJPbawTs",
+              "employeeId": "H1-RN120",
+              "unitId": "H1-U5",
+              "start": "2026-12-14T19:00",
+              "end": "2026-12-15T07:00"
+            },
+            {
+              "i": 157,
+              "u": 5,
+              "a": 420,
+              "b": 900,
+              "id": "4Za66LYrlF9fiMqUMg7E-fwOoS3BUSfPiQDkf_Zg14w",
+              "employeeId": "H1-RN158",
+              "unitId": "H1-U6",
+              "start": "2026-12-14T07:00",
+              "end": "2026-12-14T15:00"
+            },
+            {
+              "i": 158,
+              "u": 5,
+              "a": 900,
+              "b": 1380,
+              "id": "Lk2Frt7tXOdjYvLJU4lHk550TGPI3lQWhviV-8GRLrI",
+              "employeeId": "H1-RN159",
+              "unitId": "H1-U6",
+              "start": "2026-12-14T15:00",
+              "end": "2026-12-14T23:00"
+            },
+            {
+              "i": 159,
+              "u": 5,
+              "a": 1380,
+              "b": 1860,
+              "id": "MWIkT_PVomVrapexuoAZsQ2tVAdpaMg0jwKCUU64KZg",
+              "employeeId": "H1-RN160",
+              "unitId": "H1-U6",
+              "start": "2026-12-14T23:00",
+              "end": "2026-12-15T07:00"
+            },
+            {
+              "i": 160,
+              "u": 5,
+              "a": 420,
+              "b": 1140,
+              "id": "1DtrJlKbS31jRiOHhM5cLcgdf_eJVVzlAUwX-FQSMnU",
+              "employeeId": "H1-RN161",
+              "unitId": "H1-U6",
+              "start": "2026-12-14T07:00",
+              "end": "2026-12-14T19:00"
+            },
+            {
+              "i": 161,
+              "u": 5,
+              "a": 1140,
+              "b": 1860,
+              "id": "HZy5LXDYp20ss9iWJ5hy6Xbv6FrIQM7XrBxZHQxZS0A",
+              "employeeId": "H1-RN162",
+              "unitId": "H1-U6",
+              "start": "2026-12-14T19:00",
+              "end": "2026-12-15T07:00"
+            },
+            {
+              "i": 162,
+              "u": 5,
+              "a": 420,
+              "b": 1140,
+              "id": "qUEpe6t6x5lUJnVsep8Y_8975RFWzuhUrxgExt4_vAo",
+              "employeeId": "H1-RN163",
+              "unitId": "H1-U6",
+              "start": "2026-12-14T07:00",
+              "end": "2026-12-14T19:00"
+            },
+            {
+              "i": 163,
+              "u": 5,
+              "a": 1140,
+              "b": 1860,
+              "id": "vQCQ2D0yliish8uH2RooKJfLVIsZFuUIgaFFtJXo0IQ",
+              "employeeId": "H1-RN164",
+              "unitId": "H1-U6",
+              "start": "2026-12-14T19:00",
+              "end": "2026-12-15T07:00"
+            },
+            {
+              "i": 164,
+              "u": 5,
+              "a": 420,
+              "b": 1140,
+              "id": "mTVCqWp2JwNlmnleicyiiyBeVOgvbVwDg1fiiBfpoa8",
+              "employeeId": "H1-RN165",
+              "unitId": "H1-U6",
+              "start": "2026-12-14T07:00",
+              "end": "2026-12-14T19:00"
+            },
+            {
+              "i": 165,
+              "u": 5,
+              "a": 1140,
+              "b": 1860,
+              "id": "Pmd2HkhhnB13ewnDxsuanjcOeJMpQA3XSMtxOx8dFrQ",
+              "employeeId": "H1-RN166",
+              "unitId": "H1-U6",
+              "start": "2026-12-14T19:00",
+              "end": "2026-12-15T07:00"
+            },
+            {
+              "i": 166,
+              "u": 5,
+              "a": 420,
+              "b": 1140,
+              "id": "XfHnOZcv3u7tURnxd9NQW5Flijfbt9v9PgC4OT2YLTM",
+              "employeeId": "H1-RN167",
+              "unitId": "H1-U6",
+              "start": "2026-12-14T07:00",
+              "end": "2026-12-14T19:00"
+            },
+            {
+              "i": 167,
+              "u": 5,
+              "a": 1140,
+              "b": 1860,
+              "id": "a1-hoq04fnL5x0m3xG8Tvs7GIewpiGIt9cLk-4s6IeM",
+              "employeeId": "H1-RN168",
+              "unitId": "H1-U6",
+              "start": "2026-12-14T19:00",
+              "end": "2026-12-15T07:00"
+            },
+            {
+              "i": 168,
+              "u": 5,
+              "a": 420,
+              "b": 1140,
+              "id": "XSwIHOD01yvFPQStjpGcTM6nDHHVB55i3ODsO-hZYP0",
+              "employeeId": "H1-RN169",
+              "unitId": "H1-U6",
+              "start": "2026-12-14T07:00",
+              "end": "2026-12-14T19:00"
+            },
+            {
+              "i": 169,
+              "u": 5,
+              "a": 1140,
+              "b": 1860,
+              "id": "Mkjc-aMxssFtZSvk3IAkyixPzKfa_IkWuGI-gdQ_c60",
+              "employeeId": "H1-RN170",
+              "unitId": "H1-U6",
+              "start": "2026-12-14T19:00",
+              "end": "2026-12-15T07:00"
+            },
+            {
+              "i": 170,
+              "u": 5,
+              "a": 420,
+              "b": 1140,
+              "id": "KaMAx3xkoSdJNIwfgKmdNF7K5OtQOxKeUWNAtw40WOo",
+              "employeeId": "H1-RN171",
+              "unitId": "H1-U6",
+              "start": "2026-12-14T07:00",
+              "end": "2026-12-14T19:00"
+            },
+            {
+              "i": 145,
+              "u": 5,
+              "a": 1140,
+              "b": 1860,
+              "id": "S_oESbvC1nLueoHiQ_OCpGtOan0iRdyyVHZacMD8JL0",
+              "employeeId": "H1-RN146",
+              "unitId": "H1-U6",
+              "start": "2026-12-14T19:00",
+              "end": "2026-12-15T07:00"
+            },
+            {
+              "i": 183,
+              "u": 6,
+              "a": 420,
+              "b": 900,
+              "id": "Rg5yTTzFO7XPac6K52YDD10BWxbLGtiTKg73RaiHgaY",
+              "employeeId": "H1-RN184",
+              "unitId": "H1-U7",
+              "start": "2026-12-14T07:00",
+              "end": "2026-12-14T15:00"
+            },
+            {
+              "i": 184,
+              "u": 6,
+              "a": 900,
+              "b": 1380,
+              "id": "Zm15kq0IBz_1qIErAaK3X9E7oTn0Q9JVHjvEgeuS8R8",
+              "employeeId": "H1-RN185",
+              "unitId": "H1-U7",
+              "start": "2026-12-14T15:00",
+              "end": "2026-12-14T23:00"
+            },
+            {
+              "i": 185,
+              "u": 6,
+              "a": 1380,
+              "b": 1860,
+              "id": "kebuc3S_m6uZmQ80UcTYH3jBbf_pkFsqDk4LZ4tOYHk",
+              "employeeId": "H1-RN186",
+              "unitId": "H1-U7",
+              "start": "2026-12-14T23:00",
+              "end": "2026-12-15T07:00"
+            },
+            {
+              "i": 186,
+              "u": 6,
+              "a": 420,
+              "b": 1140,
+              "id": "dw4bShIPrlCcabHnMcLGpi_nuwr1vBasycYRrckXGqY",
+              "employeeId": "H1-RN187",
+              "unitId": "H1-U7",
+              "start": "2026-12-14T07:00",
+              "end": "2026-12-14T19:00"
+            },
+            {
+              "i": 187,
+              "u": 6,
+              "a": 1140,
+              "b": 1860,
+              "id": "pc0FZUg-DaLRe5fZty2Y_vi0L8Tq2Af9wKJHIS1wNjU",
+              "employeeId": "H1-RN188",
+              "unitId": "H1-U7",
+              "start": "2026-12-14T19:00",
+              "end": "2026-12-15T07:00"
+            },
+            {
+              "i": 188,
+              "u": 6,
+              "a": 420,
+              "b": 1140,
+              "id": "CsI6gCd5oRGeWse9aWqkXgHHObit00h2Lth3FYIcGYM",
+              "employeeId": "H1-RN189",
+              "unitId": "H1-U7",
+              "start": "2026-12-14T07:00",
+              "end": "2026-12-14T19:00"
+            },
+            {
+              "i": 189,
+              "u": 6,
+              "a": 1140,
+              "b": 1860,
+              "id": "eO__0yVNT-yLrmSBwwWtrwUAKxSvllrmozLkt7aiHhI",
+              "employeeId": "H1-RN190",
+              "unitId": "H1-U7",
+              "start": "2026-12-14T19:00",
+              "end": "2026-12-15T07:00"
+            },
+            {
+              "i": 190,
+              "u": 6,
+              "a": 420,
+              "b": 1140,
+              "id": "D83sQUCq9J4UOYy3RolBj_DT_eOGveQPAZim0RfJuGg",
+              "employeeId": "H1-RN191",
+              "unitId": "H1-U7",
+              "start": "2026-12-14T07:00",
+              "end": "2026-12-14T19:00"
+            },
+            {
+              "i": 191,
+              "u": 6,
+              "a": 1140,
+              "b": 1860,
+              "id": "CpkrMIgpN3PEHz6-cMc0M2XA_90nafnGd3KbSemWEdo",
+              "employeeId": "H1-RN192",
+              "unitId": "H1-U7",
+              "start": "2026-12-14T19:00",
+              "end": "2026-12-15T07:00"
+            },
+            {
+              "i": 192,
+              "u": 6,
+              "a": 420,
+              "b": 1140,
+              "id": "LviHpvqg8reyC8u1sKfAorpsT8VoIxVl_nNKJ2RoxKc",
+              "employeeId": "H1-RN193",
+              "unitId": "H1-U7",
+              "start": "2026-12-14T07:00",
+              "end": "2026-12-14T19:00"
+            },
+            {
+              "i": 193,
+              "u": 6,
+              "a": 1140,
+              "b": 1860,
+              "id": "3zLx9-BD93HMuITN5z1_2Xwe8EN6aYcE2h6kUKv46G0",
+              "employeeId": "H1-RN194",
+              "unitId": "H1-U7",
+              "start": "2026-12-14T19:00",
+              "end": "2026-12-15T07:00"
+            },
+            {
+              "i": 194,
+              "u": 6,
+              "a": 420,
+              "b": 1140,
+              "id": "LtXzJTwF7hfooX6K2CyrdsF4SGXWyuE-AKPya6ByZ7w",
+              "employeeId": "H1-RN195",
+              "unitId": "H1-U7",
+              "start": "2026-12-14T07:00",
+              "end": "2026-12-14T19:00"
+            },
+            {
+              "i": 195,
+              "u": 6,
+              "a": 1140,
+              "b": 1860,
+              "id": "_WGve0nUnRtdS96UzbxFitSLD6dgGgOEI3moABQo-60",
+              "employeeId": "H1-RN196",
+              "unitId": "H1-U7",
+              "start": "2026-12-14T19:00",
+              "end": "2026-12-15T07:00"
+            },
+            {
+              "i": 196,
+              "u": 6,
+              "a": 420,
+              "b": 1140,
+              "id": "TTUc7lUJLtfRFg3sS73tUQT0uAFPW_vRy0qfYUfV-UE",
+              "employeeId": "H1-RN197",
+              "unitId": "H1-U7",
+              "start": "2026-12-14T07:00",
+              "end": "2026-12-14T19:00"
+            },
+            {
+              "i": 171,
+              "u": 6,
+              "a": 1140,
+              "b": 1860,
+              "id": "eWFsACcricTdortPBKPWiboi6Je4UvBShu3Q2XUrR5o",
+              "employeeId": "H1-RN172",
+              "unitId": "H1-U7",
+              "start": "2026-12-14T19:00",
+              "end": "2026-12-15T07:00"
+            },
+            {
+              "i": 209,
+              "u": 7,
+              "a": 420,
+              "b": 900,
+              "id": "axI-FJH6PAeAWnFAVk0WWSHbvaHm9datF7hfW7CVdo0",
+              "employeeId": "H1-RN210",
+              "unitId": "H1-U8",
+              "start": "2026-12-14T07:00",
+              "end": "2026-12-14T15:00"
+            },
+            {
+              "i": 210,
+              "u": 7,
+              "a": 900,
+              "b": 1380,
+              "id": "QqQ_dq0OdwmrFfzhxsHXGm1H0iK0oZ5l8AZc45tEHgs",
+              "employeeId": "H1-RN211",
+              "unitId": "H1-U8",
+              "start": "2026-12-14T15:00",
+              "end": "2026-12-14T23:00"
+            },
+            {
+              "i": 211,
+              "u": 7,
+              "a": 1380,
+              "b": 1860,
+              "id": "-OCrtPphd1StpzIhBbbyRSpKc6UV2bfti8wwgppxOls",
+              "employeeId": "H1-RN212",
+              "unitId": "H1-U8",
+              "start": "2026-12-14T23:00",
+              "end": "2026-12-15T07:00"
+            },
+            {
+              "i": 212,
+              "u": 7,
+              "a": 420,
+              "b": 1140,
+              "id": "Tk8Vi0_L_vuulxwrMRoJT_40G6bDt9aUmP2dtE9X7Ps",
+              "employeeId": "H1-RN213",
+              "unitId": "H1-U8",
+              "start": "2026-12-14T07:00",
+              "end": "2026-12-14T19:00"
+            },
+            {
+              "i": 213,
+              "u": 7,
+              "a": 1140,
+              "b": 1860,
+              "id": "ghrh9NBnq3YYnrAyZ3AoiuTRQES2uOEiCweRxfNN5C8",
+              "employeeId": "H1-RN214",
+              "unitId": "H1-U8",
+              "start": "2026-12-14T19:00",
+              "end": "2026-12-15T07:00"
+            },
+            {
+              "i": 214,
+              "u": 7,
+              "a": 420,
+              "b": 1140,
+              "id": "FG3z3mSKxAUYEVVfQKSVuPQHOKU2w1QB7Nceeh9xwss",
+              "employeeId": "H1-RN215",
+              "unitId": "H1-U8",
+              "start": "2026-12-14T07:00",
+              "end": "2026-12-14T19:00"
+            },
+            {
+              "i": 215,
+              "u": 7,
+              "a": 1140,
+              "b": 1860,
+              "id": "U45yjwSvticZrZeT1ZibqDSEICgcy_oD0ZNOEfnkhkE",
+              "employeeId": "H1-RN216",
+              "unitId": "H1-U8",
+              "start": "2026-12-14T19:00",
+              "end": "2026-12-15T07:00"
+            },
+            {
+              "i": 216,
+              "u": 7,
+              "a": 420,
+              "b": 1140,
+              "id": "6vHcPoKxKdog_8XFLQ9RubhH8do1EDQSNbdPhatRa1A",
+              "employeeId": "H1-RN217",
+              "unitId": "H1-U8",
+              "start": "2026-12-14T07:00",
+              "end": "2026-12-14T19:00"
+            },
+            {
+              "i": 217,
+              "u": 7,
+              "a": 1140,
+              "b": 1860,
+              "id": "52cSC3K7dRWVPFFgHqywYZfkGesFmUVuxB_yDXPr25k",
+              "employeeId": "H1-RN218",
+              "unitId": "H1-U8",
+              "start": "2026-12-14T19:00",
+              "end": "2026-12-15T07:00"
+            },
+            {
+              "i": 218,
+              "u": 7,
+              "a": 420,
+              "b": 1140,
+              "id": "1ZrDOStaM7LjOo7dFeHOJGOt6FfG-9yoVl7pmg8Lfao",
+              "employeeId": "H1-RN219",
+              "unitId": "H1-U8",
+              "start": "2026-12-14T07:00",
+              "end": "2026-12-14T19:00"
+            },
+            {
+              "i": 219,
+              "u": 7,
+              "a": 1140,
+              "b": 1860,
+              "id": "ZshRKL_MJxxMrmzp4ciyeN3Z6IfpMEWfk7TKMwBYm4A",
+              "employeeId": "H1-RN220",
+              "unitId": "H1-U8",
+              "start": "2026-12-14T19:00",
+              "end": "2026-12-15T07:00"
+            },
+            {
+              "i": 220,
+              "u": 7,
+              "a": 420,
+              "b": 1140,
+              "id": "Dp_E4_yisaySh9zGFwpV1IwaxoR9ktU0elYvfaDOT34",
+              "employeeId": "H1-RN221",
+              "unitId": "H1-U8",
+              "start": "2026-12-14T07:00",
+              "end": "2026-12-14T19:00"
+            },
+            {
+              "i": 221,
+              "u": 7,
+              "a": 1140,
+              "b": 1860,
+              "id": "HUsQn11Ogv7BvuHvXpdAB6f-51t4rGniiJ42x3_-rd0",
+              "employeeId": "H1-RN222",
+              "unitId": "H1-U8",
+              "start": "2026-12-14T19:00",
+              "end": "2026-12-15T07:00"
+            },
+            {
+              "i": 222,
+              "u": 7,
+              "a": 420,
+              "b": 1140,
+              "id": "odQoF2iroyU35Ttu69GaJr_tlxWq2ePpw7S1ib0nTpU",
+              "employeeId": "H1-RN223",
+              "unitId": "H1-U8",
+              "start": "2026-12-14T07:00",
+              "end": "2026-12-14T19:00"
+            },
+            {
+              "i": 197,
+              "u": 7,
+              "a": 1140,
+              "b": 1560,
+              "id": "VNTKEUlZ5gSXHS0eZZ1HVn-Talhh5plTZjT7vWj9DfA",
+              "employeeId": "H1-RN198",
+              "unitId": "H1-U8",
+              "start": "2026-12-14T19:00",
+              "end": "2026-12-15T02:00"
+            },
+            {
+              "i": 0,
+              "u": 0,
+              "a": 420,
+              "b": 660,
+              "id": "9_JoeE8AyZIJ-WoqdPP1cMWkQgdcwIi_No33KOqaGxw",
+              "employeeId": "H1-RN001",
+              "unitId": "H1-U1",
+              "start": "2026-12-14T07:00",
+              "end": "2026-12-14T11:00"
+            },
+            {
+              "i": 0,
+              "u": 8,
+              "a": 660,
+              "b": 675,
+              "id": "3IOgRK0J7eZ7IC0ewEuzEStsl6gJYnc6VB5sH-fzrso",
+              "employeeId": "H1-RN001",
+              "unitId": "TRANSIT",
+              "start": "2026-12-14T11:00",
+              "end": "2026-12-14T11:15"
+            },
+            {
+              "i": 0,
+              "u": 1,
+              "a": 675,
+              "b": 1140,
+              "id": "PntIS3yNlxK4wQ16OPdCZlySlBYW1tdO9Jl2D7Vy-L8",
+              "employeeId": "H1-RN001",
+              "unitId": "H1-U2",
+              "start": "2026-12-14T11:15",
+              "end": "2026-12-14T19:00"
+            }
+          ],
+          "acu": [
+            [
+              0,
+              0,
+              5,
+              900
+            ],
+            [
+              13,
+              4,
+              4,
+              660
+            ],
+            [
+              10,
+              2,
+              3,
+              1140
+            ],
+            [
+              25,
+              3,
+              6,
+              1140
+            ],
+            [
+              25,
+              3,
+              6,
+              1140
+            ],
+            [
+              25,
+              3,
+              6,
+              1140
+            ],
+            [
+              25,
+              3,
+              6,
+              1140
+            ],
+            [
+              25,
+              3,
+              6,
+              1140
+            ]
+          ],
+          "events": [
+            {
+              "i": 0,
+              "u": 0,
+              "t": 420,
+              "type": "Clock in",
+              "id": "G2ls9-EQcqGYPYkv742LxzBtYIl3VlxzUoPm91cZpPw",
+              "employeeId": "H1-RN001",
+              "unitId": "H1-U1",
+              "at": "2026-12-14T07:00"
+            },
+            {
+              "i": 0,
+              "u": 8,
+              "t": 660,
+              "type": "Transfer",
+              "id": "Kh4TZdOYJrimwjPO8KrSgVgQG-Z1nu7OU5dh3L1Ar_c",
+              "employeeId": "H1-RN001",
+              "unitId": "TRANSIT",
+              "at": "2026-12-14T11:00"
+            },
+            {
+              "i": 0,
+              "u": 1,
+              "t": 675,
+              "type": "Transfer",
+              "id": "OxCfYXIaQmQR2UGCKmHElHC7doNyRudHrSRJmlKfNn0",
+              "employeeId": "H1-RN001",
+              "unitId": "H1-U2",
+              "at": "2026-12-14T11:15"
+            },
+            {
+              "i": 0,
+              "u": 1,
+              "t": 900,
+              "type": "Start meal",
+              "id": "gA3p9_13ZCdPUgTg4zEmEos3WdaCPwwN_L1fd_PVcdk",
+              "employeeId": "H1-RN001",
+              "unitId": "H1-U2",
+              "at": "2026-12-14T15:00"
+            },
+            {
+              "i": 0,
+              "u": 1,
+              "t": 930,
+              "type": "End meal",
+              "id": "nklVa93OeedC3EGNPmpRi-PjqvLVlQUufKPV52NHzWg",
+              "employeeId": "H1-RN001",
+              "unitId": "H1-U2",
+              "at": "2026-12-14T15:30"
+            },
+            {
+              "i": 0,
+              "u": 1,
+              "t": 1140,
+              "type": "Clock out",
+              "id": "eRgztQLn5t_ZiKV2oJzyXKp2QO9FFizLjYabLSMRx1k",
+              "employeeId": "H1-RN001",
+              "unitId": "H1-U2",
+              "at": "2026-12-14T19:00"
+            }
+          ],
+          "breaks": [
+            {
+              "id": "ByzEu-u6z5IIlmIolLdFSTEL60PBagWur1eyaqyd_k8",
+              "owner": "H1-RN001",
+              "u": 1,
+              "unitId": "H1-U2",
+              "type": "Meal",
+              "a": 900,
+              "b": 930,
+              "minutes": 30,
+              "relief": "H1-RN013",
+              "status": "Completed",
+              "history": [],
+              "stop": 930
+            }
+          ]
         }
       },
       "log": [
@@ -7296,6 +8539,17 @@
       ],
       "acuityReviews": [
         {
+          "id": "CQYjdZkvydF1LkuxA0bGAUZVdh0iFnL59SBONJ1pXMc",
+          "unitId": "H1-U1",
+          "d": "2026-12-14",
+          "a": 420,
+          "validMinutes": 720,
+          "floor": 0,
+          "actor": "Jordan Mitchell — Central Staffing Coordinator",
+          "reason": "Verified zero census",
+          "at": "2026-12-14T20:00:00.000Z"
+        },
+        {
           "id": "sample-acuity-review",
           "unitId": "H1-U1",
           "d": "2026-12-15",
@@ -7398,6 +8652,302 @@
               "evidence": {
                 "t": 915
               }
+            }
+          ]
+        }
+      ],
+      "payrollBatches": [
+        {
+          "id": "RQmq-FQtyTbzXf0pcrwCV_0Fymgv71FbFMchCCEeqQM",
+          "d": "2026-12-14",
+          "employeeId": "H1-RN001",
+          "homeUnitId": "H1-U1",
+          "profile": "Full-time",
+          "policy": "demo-base-v1",
+          "rate": 60,
+          "planned": 720,
+          "lines": [
+            {
+              "key": "G2ls9-EQcqGYPYkv742LxzBtYIl3VlxzUoPm91cZpPw:H1-U1:BASE",
+              "tourId": "G2ls9-EQcqGYPYkv742LxzBtYIl3VlxzUoPm91cZpPw",
+              "workedUnit": "H1-U1",
+              "code": "BASE",
+              "minutes": 240,
+              "premiumMinutes": 0,
+              "segments": [
+                {
+                  "a": 420,
+                  "b": 660,
+                  "source": [
+                    "G2ls9-EQcqGYPYkv742LxzBtYIl3VlxzUoPm91cZpPw",
+                    "Kh4TZdOYJrimwjPO8KrSgVgQG-Z1nu7OU5dh3L1Ar_c"
+                  ]
+                }
+              ],
+              "attempts": [
+                {
+                  "costCenter": "1001",
+                  "rev": 1,
+                  "state": "Pending",
+                  "reason": "Compared recorded travel and meal handback",
+                  "actor": "Jordan Mitchell — Central Staffing Coordinator",
+                  "at": "2026-12-14T20:00:00.000Z"
+                },
+                {
+                  "costCenter": "1001",
+                  "rev": 1,
+                  "state": "Accepted",
+                  "reason": "Simulated receiver acknowledgment",
+                  "actor": "Jordan Mitchell — Central Staffing Coordinator",
+                  "at": "2026-12-14T20:00:00.000Z"
+                }
+              ]
+            },
+            {
+              "key": "G2ls9-EQcqGYPYkv742LxzBtYIl3VlxzUoPm91cZpPw:TRANSIT:TRAVEL",
+              "tourId": "G2ls9-EQcqGYPYkv742LxzBtYIl3VlxzUoPm91cZpPw",
+              "workedUnit": "TRANSIT",
+              "code": "TRAVEL",
+              "minutes": 15,
+              "premiumMinutes": 0,
+              "segments": [
+                {
+                  "a": 660,
+                  "b": 675,
+                  "source": [
+                    "Kh4TZdOYJrimwjPO8KrSgVgQG-Z1nu7OU5dh3L1Ar_c",
+                    "OxCfYXIaQmQR2UGCKmHElHC7doNyRudHrSRJmlKfNn0"
+                  ]
+                }
+              ],
+              "attempts": [
+                {
+                  "costCenter": "H1-TRAVEL",
+                  "rev": 1,
+                  "state": "Pending",
+                  "reason": "Compared recorded travel and meal handback",
+                  "actor": "Jordan Mitchell — Central Staffing Coordinator",
+                  "at": "2026-12-14T20:00:00.000Z"
+                },
+                {
+                  "costCenter": "H1-TRAVEL",
+                  "rev": 1,
+                  "state": "Rejected",
+                  "reason": "Travel allocation requires correction",
+                  "actor": "Jordan Mitchell — Central Staffing Coordinator",
+                  "at": "2026-12-14T20:00:00.000Z"
+                },
+                {
+                  "costCenter": "1003",
+                  "rev": 2,
+                  "state": "Pending",
+                  "reason": "Verified alternate center for travel",
+                  "actor": "Jordan Mitchell — Central Staffing Coordinator",
+                  "at": "2026-12-14T20:00:00.000Z"
+                },
+                {
+                  "costCenter": "1003",
+                  "rev": 2,
+                  "state": "Accepted",
+                  "reason": "Simulated receiver acknowledgment",
+                  "actor": "Jordan Mitchell — Central Staffing Coordinator",
+                  "at": "2026-12-14T20:00:00.000Z"
+                }
+              ]
+            },
+            {
+              "key": "G2ls9-EQcqGYPYkv742LxzBtYIl3VlxzUoPm91cZpPw:H1-U2:BASE",
+              "tourId": "G2ls9-EQcqGYPYkv742LxzBtYIl3VlxzUoPm91cZpPw",
+              "workedUnit": "H1-U2",
+              "code": "BASE",
+              "minutes": 435,
+              "premiumMinutes": 0,
+              "segments": [
+                {
+                  "a": 675,
+                  "b": 900,
+                  "source": [
+                    "OxCfYXIaQmQR2UGCKmHElHC7doNyRudHrSRJmlKfNn0",
+                    "gA3p9_13ZCdPUgTg4zEmEos3WdaCPwwN_L1fd_PVcdk"
+                  ]
+                },
+                {
+                  "a": 930,
+                  "b": 1140,
+                  "source": [
+                    "nklVa93OeedC3EGNPmpRi-PjqvLVlQUufKPV52NHzWg",
+                    "eRgztQLn5t_ZiKV2oJzyXKp2QO9FFizLjYabLSMRx1k"
+                  ]
+                }
+              ],
+              "attempts": [
+                {
+                  "costCenter": "1002",
+                  "rev": 1,
+                  "state": "Pending",
+                  "reason": "Compared recorded travel and meal handback",
+                  "actor": "Jordan Mitchell — Central Staffing Coordinator",
+                  "at": "2026-12-14T20:00:00.000Z"
+                },
+                {
+                  "costCenter": "1002",
+                  "rev": 1,
+                  "state": "Accepted",
+                  "reason": "Simulated receiver acknowledgment",
+                  "actor": "Jordan Mitchell — Central Staffing Coordinator",
+                  "at": "2026-12-14T20:00:00.000Z"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "i3rrocE1wYp2lVEkooilqFPr3JFQe8tsuFwoGNeUfqg",
+          "d": "2026-12-14",
+          "employeeId": "H1-RN001",
+          "homeUnitId": "H1-U1",
+          "profile": "Full-time",
+          "policy": "demo-base-v1",
+          "rate": 60,
+          "planned": 720,
+          "lines": [
+            {
+              "key": "i3rrocE1wYp2lVEkooilqFPr3JFQe8tsuFwoGNeUfqg:reversal",
+              "tourId": "G2ls9-EQcqGYPYkv742LxzBtYIl3VlxzUoPm91cZpPw",
+              "workedUnit": "H1-U1",
+              "code": "BASE",
+              "minutes": -240,
+              "premiumMinutes": -0.0,
+              "segments": [
+                {
+                  "a": 420,
+                  "b": 660,
+                  "source": [
+                    "G2ls9-EQcqGYPYkv742LxzBtYIl3VlxzUoPm91cZpPw",
+                    "Kh4TZdOYJrimwjPO8KrSgVgQG-Z1nu7OU5dh3L1Ar_c"
+                  ]
+                }
+              ],
+              "attempts": [
+                {
+                  "costCenter": "1001",
+                  "rev": 1,
+                  "state": "Pending",
+                  "reason": "Approved allocation correction after close",
+                  "actor": "Jordan Mitchell — Central Staffing Coordinator",
+                  "at": "2026-12-14T20:00:00.000Z"
+                },
+                {
+                  "costCenter": "1001",
+                  "rev": 1,
+                  "state": "Accepted",
+                  "reason": "Simulated receiver acknowledged both correction lines",
+                  "actor": "Jordan Mitchell — Central Staffing Coordinator",
+                  "at": "2026-12-14T20:00:00.000Z"
+                }
+              ]
+            },
+            {
+              "key": "i3rrocE1wYp2lVEkooilqFPr3JFQe8tsuFwoGNeUfqg:replacement",
+              "tourId": "G2ls9-EQcqGYPYkv742LxzBtYIl3VlxzUoPm91cZpPw",
+              "workedUnit": "H1-U1",
+              "code": "BASE",
+              "minutes": 240,
+              "premiumMinutes": 0,
+              "segments": [
+                {
+                  "a": 420,
+                  "b": 660,
+                  "source": [
+                    "G2ls9-EQcqGYPYkv742LxzBtYIl3VlxzUoPm91cZpPw",
+                    "Kh4TZdOYJrimwjPO8KrSgVgQG-Z1nu7OU5dh3L1Ar_c"
+                  ]
+                }
+              ],
+              "attempts": [
+                {
+                  "costCenter": "1003",
+                  "rev": 1,
+                  "state": "Pending",
+                  "reason": "Approved allocation correction after close",
+                  "actor": "Jordan Mitchell — Central Staffing Coordinator",
+                  "at": "2026-12-14T20:00:00.000Z"
+                },
+                {
+                  "costCenter": "1003",
+                  "rev": 1,
+                  "state": "Accepted",
+                  "reason": "Simulated receiver acknowledged both correction lines",
+                  "actor": "Jordan Mitchell — Central Staffing Coordinator",
+                  "at": "2026-12-14T20:00:00.000Z"
+                }
+              ]
+            }
+          ],
+          "corrects": "G2ls9-EQcqGYPYkv742LxzBtYIl3VlxzUoPm91cZpPw:H1-U1:BASE:1"
+        }
+      ],
+      "demandAdjustments": [
+        {
+          "id": "QePk7LN0J7HGnJ4oK74f2T6CjW-zRYDyKH4imCB79QY",
+          "d": "2026-12-14",
+          "unitId": "H1-U1",
+          "a": 420,
+          "b": 1140,
+          "requested": 4,
+          "floor": 5,
+          "approved": false,
+          "outcome": "Binding staffing requirement is 5 RNs",
+          "reason": "Clinical workload",
+          "note": "Synthetic request below the binding floor",
+          "actor": "Priya Shah — Nurse Manager",
+          "at": "2026-12-14T20:00:00.000Z",
+          "rule": "shiftline-coverage-v1"
+        },
+        {
+          "id": "Twdf7gl-wLEeiGMWriOO6K0Yo4RJ7i5Tk7UNsevLL3U",
+          "d": "2026-12-14",
+          "unitId": "H1-U1",
+          "a": 540,
+          "b": 600,
+          "requested": 6,
+          "floor": 5,
+          "approved": true,
+          "outcome": "Manager approved",
+          "reason": "Clinical workload",
+          "note": "Synthetic short increase",
+          "actor": "Priya Shah — Nurse Manager",
+          "at": "2026-12-14T20:00:00.000Z",
+          "rule": "shiftline-coverage-v1"
+        }
+      ],
+      "operationsReports": [
+        {
+          "id": "TlNBZOQtKIDn9BgnxC7Q0uB5Va2_zBcNqeLfyu3Fuik",
+          "actor": "Priya Shah — Nurse Manager",
+          "d": "2026-12-14",
+          "unitId": "H1-U1",
+          "shift": "Day shift",
+          "until": 1200,
+          "at": "2026-12-14T20:00:00.000Z",
+          "zone": "UTC",
+          "rule": "shiftline-coverage-v1",
+          "rows": [
+            {
+              "unitId": "H1-U1",
+              "unit": "Telemetry",
+              "costCenter": "1001",
+              "verified": 720,
+              "unknown": 0,
+              "required": 0,
+              "covered": 0,
+              "short": 0,
+              "missed": 0,
+              "planned": 3120,
+              "worked": 240,
+              "float": 0,
+              "plannedCents": 392400,
+              "approvedCents": 24000
             }
           ]
         }

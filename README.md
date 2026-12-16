@@ -9,7 +9,7 @@ Shiftline is a browser-based nursing scheduling prototype. It shows how partial 
 
 ## Project status
 
-[Open the interactive demo](https://dpharris-llu.github.io/shiftline/) on GitHub Pages. The workspace includes Release 3.17 and uses browser schema 4. [Architecture](docs/architecture.md) · [Migration and data dictionary](docs/data-model.md)
+[Open the interactive demo](https://dpharris-llu.github.io/shiftline/) on GitHub Pages. The workspace includes Release 3.19 and uses browser schema 4. [Architecture](docs/architecture.md) · [Migration and data dictionary](docs/data-model.md)
 
 ## Try Release 3.17 incidents and escalation
 
@@ -229,3 +229,15 @@ Use the same browser profile and tab for the entire walkthrough. These roles sha
 5. Switch back to Staff Nurse and open **Six-week calendar**. Select a free day and use **Request shift** to propose your own hours, including hours above projected demand. The approver sees how much of the request exceeds demand.
 
 The manager calendar filters by unit or nurse. Select a date to inspect assignments and edit the daily roster. The starting day retains the original float example. New sample dates vary Maya’s availability and coverage. Existing saved dates are preserved. Approval updates the demo roster immediately. There is no separate publication step or labor-rule validation.
+
+## Try Release 3.18 worked time and payroll
+
+In **Time clock**, record a synthetic clock-in, unit transfers, a meal and clock-out. Choose **Transit** as the transfer destination to begin paid travel. Transfer to the receiving unit to end it. A meal with recorded relief and handback is unpaid under the demo policy. A meal without that evidence stays payable and is flagged for review.
+
+Open **Payroll reconciliation**, select the employee and date, and compare scheduled, elapsed, direct and payable minutes. A coordinator or manager can approve a closed tour with a note or record a missing clock-out with a reason. Download the pending CSV, then use the local receiver controls to accept or reject lines. Correct and retry a rejected line individually. For accepted time, a reallocation creates a linked reversal and replacement. The export uses synthetic cost centers and a separate premium line for worked minutes above 40 hours in a staffing week.
+
+## Try Release 3.19 operations reports
+
+Open **Operations reports**, choose a unit and shift, and check verified and unverified elapsed minutes. The report caps credited staffing at demand in each interval. Verified zero demand and unverified demand have separate explanations. The report also compares approved base worked cost and modeled planned cost for the elapsed scope and counts recorded missed relief.
+
+Save an **as-known snapshot** and choose it from the report history to review the original totals after source changes. Download an aggregate CSV without employee or patient identifiers. A nurse manager or charge nurse can record a timed staffing request. A request below the computed requirement is kept in history with the binding RN count, actor and time. Approved increases apply through their expiry and appear on the staffing dashboard.

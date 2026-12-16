@@ -1,6 +1,6 @@
 # Shiftline data dictionary
 
-**Schema 4 · release 3.17** · [JSON Schema](storage.schema.json) · [Complete synthetic example](example.json) · [Code map](architecture.md)
+**Schema 4 · release 3.19** · [JSON Schema](storage.schema.json) · [Complete synthetic example](example.json) · [Code map](architecture.md)
 
 ## Storage and migration
 
@@ -243,6 +243,7 @@ Action counts and latest updates are derived at render time. Open routes to coor
 | 4 · release 3.15 | Optional Day.live contains explicit unit presence and care events. Existing days default to an empty live ledger. Older staffing confirmations still contribute to projected coverage. |
 | 4 · release 3.16 | Optional Unit.staffingPolicy, Nurse.specialties, Hospital.acuityReviews and StaffingRequest.specialty. Existing records use the prior headcount model until a policy is configured. Missing specialties and reviews are empty. |
 | 4 · release 3.17 | Optional Hospital.incidents and StaffingRequest.incidentId. Existing browser records open with an empty incident queue. No rewrite is needed. |
+| 4 · releases 3.18–3.19 | Optional Hospital.payrollBatches, Hospital.demandAdjustments and Hospital.operationsReports default to empty histories. Punch unit 8 now represents Transit. Earlier unit punches and prior schema-4 data keep their existing IDs and meaning. |
 
 For future changes, update this dictionary, the schema and fixture in the same commit. Record defaults, migrations and effects on older data. Verify a fresh load, an upgraded record and a save/reload. A breaking change needs explicit migration and recovery instructions before deployment.
 
@@ -451,3 +452,17 @@ Staff track a shortage from a coverage board or a review from Staffing safeguard
 A live shortage captures required RNs, confirmed coverage and accrued RN-minutes over the observed interval. Positive deficits are summed by elapsed duration. A surplus does not cancel earlier uncovered minutes. Specialty loss is tracked separately as specialty RN-minutes. The live closure action requires current confirmed coverage or an ended need. Projected closure checks the tracked planning interval. An acuity incident requires a new current verification. Operational exceptions close with recorded follow-up evidence. Acknowledgment, action notes, estimated arrival and staffing offers leave the underlying state open. Resolution saves the closing evidence and the retrospective coverage loss.
 
 Notification events describe actions in the simulated local inbox. Delivery failure is a synthetic workflow action. There is no external messaging provider or cross-device delivery.
+
+## Worked time and payroll (release 3.18)
+
+Punches retain their source ID, wall time and staffing date. A transfer to unit slot 8 records the start of transit. A transfer to a hospital unit ends transit and changes the worked-unit allocation. Half-open intervals between consecutive punches produce elapsed, direct, travel and meal time. Paid transit is charged to the hospital ID plus `-TRAVEL`. A meal is unpaid when a completed or interrupted relief record covers the entire punch interval. Unverified meals remain paid and flagged under the synthetic policy. Invalid sequences and open tours block approval. Review notes are required for approvals and corrections. An authorized demo reviewer can append a missing clock-out with correction reason, actor and timestamp.
+
+`Hospital.payrollBatches[]` stores the staffing date, employee and modeled home unit (first qualification), employment profile, rate, policy revision and planned minutes. Lines retain a stable tour and line key, earning code, base or premium minutes, worked unit and the half-open source intervals and punch IDs. The synthetic 50% weekly premium begins after 2,400 recorded paid minutes across the hospital staffing week and exports under its own earning code with zero base minutes. Clock-change elapsed time, agreements, differential rules, confirmed payroll profiles and external delivery remain integration work.
+
+Line attempts hold allocation, revision, state, actor, time and reason. The simulated receiver acknowledges or rejects a pending line. A correction increments only a rejected line’s revision. Pending CSV uses the same line and revision key on repeat download. An accepted line can be reallocated through a separate batch with a linked negative and positive line. The two simulated acknowledgments commit together. A shared IndexedDB revision check protects all writes.
+
+## Operations reports and staffing adjustments (release 3.19)
+
+`Hospital.operationsReports[]` stores an aggregate as-known snapshot by hospital, staffing date, unit scope and shift with a time cutoff, run time, browser time zone and rule version. Coverage counts currently verified demand, caps credited RN-minutes at that demand and records unverified elapsed minutes separately. Zero verified required RN-minutes produces an unavailable percentage. Accepted base time uses the frozen payroll intervals and modeled rate. Planned cost derives from the current effective roster and modeled rates. Report rows include elapsed coverage, float and missed relief aggregates without staff or patient IDs.
+
+`Hospital.demandAdjustments[]` stores the unit, date, interval, requested count, binding count, outcome, reason, actor, timestamp and rule. Refused records remain visible. Charge nurse increases await a manager decision. Manager approvals recheck current requirements and apply as a higher floor only within the saved half-open interval. Approved increases surface on the staffing dashboard. Source corrections use existing source workflows. Current reports recalculate from current data and saved snapshots retain their original totals.

@@ -1,6 +1,6 @@
 # Shiftline architecture
 
-The static page loads app.css and twenty-one classic scripts in order. JavaScript shares browser scope because existing interactive controls use inline handlers. Serve the entire directory from localhost or HTTPS.
+The static page loads app.css and twenty-three classic scripts in order. JavaScript shares browser scope because existing interactive controls use inline handlers. Serve the entire directory from localhost or HTTPS.
 
 | File | Responsibilities |
 | --- | --- |
@@ -25,6 +25,8 @@ The static page loads app.css and twenty-one classic scripts in order. JavaScrip
 | safeguards.js | Per-unit ratio and specialty policies, distinct-RN matching, verified acuity floors and review workflow |
 | incident-evidence.js | Projected and live shortage evidence, acuity verification state and exact RN-minute calculations |
 | incidents.js | Local incident routing, named owners, deadline monitoring, notifications, acknowledgment and evidence-based closure |
+| payroll.js | Punch-based ledger, payable intervals, synthetic earning lines, batch review, export and corrections |
+| operations-report.js | Aggregate verified coverage, staffing adjustments, report history and CSV |
 | start.js | Supply scheduling and clock dependencies, restore selected role, open database and report startup failures |
 
 ## Operational flow
@@ -108,3 +110,7 @@ Run `python tests/safeguards.py http://127.0.0.1:3000/` against the same server.
 ## Incident regression
 
 Run `python tests/incidents.py http://127.0.0.1:3000/` against the same server. It verifies 25 uncovered RN-minutes across two deficit levels and a later surplus, acknowledgment and estimated arrival without closure, linked staffing requests, verified resolution, failed delivery and backup routing with a stable incident ID, time-based escalation after acknowledgment, stale acuity verification, reload, schema conformance and mobile width.
+
+## Payroll and reporting regression
+
+Run `python tests/releases_318_319.py http://127.0.0.1:3000/` against the same local server. The test exercises pending CSV, the T14.1 690-minute allocation, T14.2 rejected-line retry, a linked reallocation, weekly premium separation, an audited missing clock-out, verified zero demand, the rejected override and its history, a bounded increase, saved as-known results, aggregate CSV, the T11.1 exact overlap boundary, the T11.2 overnight pickup remainder, reload, mobile width and schema validation. Use `--fixture` to add the two releases’ synthetic records to the existing example. The previous suites remain the evidence for their individual workbook cases.
