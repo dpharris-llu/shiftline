@@ -5,9 +5,83 @@
 header{gap:24px}#persona{background:#233b5d;color:white;border-color:#506781;font-weight:600;max-width:100%;width:350px}nav{order:1}.brand{order:2}
 @media(max-width:1070px){header{flex-wrap:wrap;padding-top:12px;gap:6px}nav{order:3;width:100%;overflow:auto}nav button{padding:12px 3px;white-space:nowrap}}
 @media(max-width:580px){.brand{display:none}#persona{width:100%}}
-dialog{overflow:auto;max-height:92dvh}button:disabled{opacity:.6;cursor:default}#geoBtn,#keyBtn,#reviewBtn,#submitBtn{min-height:44px}</style>
-<header><select id="persona" aria-label="Switch demo user and role" onchange="switchRole(+this.value)"></select><div class="row right brand"><svg width="34" height="34" viewBox="0 0 34 34"><rect width="34" height="34" rx="10" fill="#59dec5"/><path d="M4 18h7l4-10 5 18 4-8h6" fill="none" stroke="#122440" stroke-width="3" stroke-linejoin="round"/></svg><strong>Shiftline</strong></div><nav></nav></header>
-<main></main><dialog><form><div class=row><h2 id=title></h2><button class="right link" type=button onclick="dlg.close()">✕</button></div><div id=fields></div><p id=err role=alert></p><div class=row><div id=extras></div><button class="right primary" id=submitBtn>Save</button></div></form></dialog><div id=toast hidden></div>
+dialog{overflow:auto;max-height:92dvh}button:disabled{opacity:.6;cursor:default}#geoBtn,#keyBtn,#reviewBtn,#submitBtn{min-height:44px}@font-face{font-family:Inter;src:url(Inter.woff2) format("woff2");font-weight:100 900;font-display:swap}
+body{--side:252px;--surface:white;--line:#e0e6ee;--ink:#152338;--sub:#64748b;--base:#f5f7fb;--accent:#087e75;--nav:#101e34;background:var(--base);font-family:Inter,system-ui,sans-serif;color:var(--ink);padding-left:var(--side);font-variant-numeric:tabular-nums}
+body.night{--surface:#18263b;--line:#314156;--ink:#edf4ff;--sub:#acbad0;--base:#0b1424;--nav:#0d192c;--accent:#50d5c3;color-scheme:dark}
+header{position:fixed;inset:0 auto 0 0;width:var(--side);z-index:6;background:var(--nav);display:block;padding:20px 14px;overflow:auto}
+.brand{display:flex;margin:0 10px 26px;gap:10px}.brand strong{font-size:23px}
+.picker{position:relative;border:1px solid #35445a;border-radius:11px;background:#1e3049;margin-bottom:32px}
+#identity{display:flex;align-items:center;gap:9px;padding:13px 9px;font-size:13px;font-weight:600}
+#identity .avatar{background:#c1f2e9;color:#12504a;flex-shrink:0}
+.details{flex:1;min-width:0;overflow-wrap:anywhere}.details small{display:block;font-size:10.5px;color:#bccce1;font-weight:400;margin-top:3px}
+#persona{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.picker:focus-within{outline:2px solid turquoise}
+nav{display:grid;gap:5px;overflow:visible}nav label{color:#879bb8;font-size:10px;letter-spacing:1.6px;text-transform:uppercase;margin:22px 12px 8px}nav label:first-child{margin-top:0}
+button{display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:background-color .15s}
+nav button,nav .on{border:0;justify-content:flex-start;font-size:14px;font-weight:500;gap:14px;padding:14px;border-radius:9px;color:#c1cee2;background:none}
+nav button:hover{background:#203551}nav .on{background:#154345;color:#87f1db}
+#tools,.facility,.times{display:flex;align-items:center;gap:12px}
+#tools{height:66px;background:var(--surface);border-bottom:1px solid var(--line);padding:0 3%;font-weight:600;font-size:13px}
+#tools button{border:0;padding:9px}.facility{border-left:1px solid var(--line);padding-left:20px}.facility svg{color:var(--accent)}
+.demo{font-size:11px;color:var(--accent);border:1px solid var(--line);padding:5px 10px;border-radius:20px}
+main{padding:28px 3%;max-width:1600px}
+section,.card,dialog,button:not(nav button),input,select{background-color:var(--surface);color:var(--ink);border-color:var(--line)}
+section,.card,dialog{box-shadow:0 2px 5px #14264004}
+button.primary{background:#097d73;color:white;border-color:#097d73}button.primary:hover{background:#05665e}
+button.link{color:var(--accent);background:none}button.danger{color:#d85736}button.gap{background:#fff5ef;color:#af4021;border-color:#ea896b}
+button.bar:not(.gap){background:var(--bg);color:var(--c);border-color:var(--c)}button.card{display:block}
+.soft,.axis{background:var(--base)}.axis,.list,.line{border-color:var(--line)}.track{background-image:linear-gradient(to right,var(--line) 1px,transparent 1px);border-color:var(--line)}
+small,p,.axis,.muted{color:var(--sub)}
+h1{font-size:clamp(22px,2.3vw,30px);letter-spacing:-.9px}h2{font-size:17px}
+.metrics,.panels{display:grid;gap:16px;margin-top:22px}.metrics{grid-template-columns:repeat(4,1fr)}.panels{grid-template-columns:1.8fr 1fr}
+.metrics section{padding:16px 19px 18px}.metrics .row{font-size:13px;color:var(--sub);font-weight:550;gap:3px}
+.glyph{display:grid;place-items:center;border-radius:10px;width:34px;height:34px;color:#0b8474;background:#def7ef}
+.g1{background:#ebebff;color:#5254c8}.g2{background:#e4f1ff;color:#2364bf}.g3{background:#ffebe3;color:#c24c25}
+.metrics b{display:block;font-size:31px;margin:6px 0 3px;letter-spacing:-1px}
+.metrics small,.panels small{font-size:12px}.metrics b small{font-size:19px}
+.coverage{padding:10px 21px 14px}.meter{margin:10px 0 5px;border-radius:10px;height:9px;background:var(--line);overflow:hidden}.meter div{height:100%;background:var(--c);border-radius:10px}
+.next,.hero{margin-top:20px}.mini{display:grid;grid-template-columns:130px 1fr;align-items:center;font-size:13px;padding:12px 20px}
+.mini .strip{margin:0;height:18px}.times{justify-content:space-between;gap:0}.times small{font-size:11px}
+.hero{background:linear-gradient(120deg,#103250,#096f69);color:white;padding:28px}.hero h2{font-size:25px;margin:12px 0 25px}.hero small{color:#beeae6}.hero .primary{background:white;color:#086b64;padding:15px 24px}.wide{width:100%;justify-content:space-between}
+dialog{margin:0 0 0 auto;border-radius:16px 0 0 16px;max-height:100dvh;height:100dvh;max-width:min(100vw,480px);width:100%;border:0;padding:28px}
+dialog[open]{animation:slide .18s ease-out}dialog form>.row:first-child{border-bottom:1px solid var(--line);padding-bottom:18px}
+@keyframes slide{from{transform:translateX(40px);opacity:.6}}
+#dock,.hamburger,#shade{display:none}
+@media(min-width:961px){
+.compact{--side:78px}.compact .details,.compact #identity svg,.compact .brand strong,.compact nav span,.compact nav label{display:none}
+.compact nav button{justify-content:center}.compact #identity{padding:7px}.compact .brand{margin-left:8px}
+}
+@media(max-width:1150px){.metrics section{padding:12px}.metrics{gap:9px}.glyph{width:27px;height:27px}}
+@media(max-width:960px){
+body{padding:0 0 85px}header{position:relative;width:100%;display:flex;min-height:0;padding:10px 4%;justify-content:space-between;overflow:visible}
+.picker{margin:0;min-width:0;flex:1;max-width:295px}#identity{padding:8px}.brand{margin:0 0 0 8px}.brand strong{display:none}
+nav{display:none}.drawer nav{display:grid;position:absolute;left:0;top:100%;max-height:65dvh;overflow:auto;width:260px;background:var(--nav);padding:18px;border-radius:0 0 12px;z-index:10}
+.drawer #shade{display:block;position:fixed;inset:0;background:#08163366;z-index:5}.drawer header{position:sticky;top:0}
+#tools{height:48px;gap:6px;padding:0 2%}.hamburger{display:flex}.collapse{display:none}.facility{font-size:12px;padding-left:9px;gap:7px}
+#dock{position:fixed;bottom:0;left:0;right:0;display:flex;z-index:4;background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+#dock button{flex:1;flex-direction:column;border:0;font-size:11px;padding:11px 2px;color:var(--sub);gap:5px}#dock .on{color:var(--accent);background:var(--base)}
+#toast{bottom:90px;width:max-content;max-width:95vw}
+main{padding:18px 4%}.person{background:var(--surface)}.cards{grid-template-columns:1fr}
+}
+@media(max-width:720px){
+.metrics{grid-template-columns:1fr 1fr}.metrics b{font-size:26px}.metrics .row{font-size:12px}.metrics small{font-size:11px}
+.panels{grid-template-columns:1fr}.mini{grid-template-columns:1fr;gap:7px}.mini .strip{height:11px}
+main>.row:first-child>.right{margin-left:0;width:100%}input,select{font-size:16px;max-width:100%}main button{min-height:42px}.bar{min-height:0}.metrics .glyph{width:24px;height:24px}
+dialog{border-radius:0;padding:20px}#punch,#locationUnit{flex:1}#punch~button{flex:auto;min-height:48px}
+#fields .pair{flex-wrap:wrap}.pair label{min-width:115px}
+}
+@media(max-width:390px){.demo,.glyph{display:none}#tools button:last-child{margin-left:auto}}
+button.bar{display:block}
+@media(max-width:720px){
+ main>.row:first-child>.right:has(button) input[type=date]{width:100%}
+ main>.row:first-child>.right button{flex:1}
+ .grid .person{background:var(--surface)}
+ .brand{margin-left:0;margin-right:4px}
+}
+@media(prefers-reduced-motion:reduce){dialog[open]{animation:none}}
+</style>
+<header><div class="row right brand" style="order:-1"><svg width="34" height="34" viewBox="0 0 34 34"><rect width="34" height="34" rx="10" fill="#59dec5"/><path d="M4 18h7l4-10 5 18 4-8h6" fill="none" stroke="#122440" stroke-width="3" stroke-linejoin="round"/></svg><strong>Shiftline</strong></div><div class=picker><div id=identity></div><select id="persona" aria-label="Switch demo user and role" onchange="switchRole(+this.value)"></select></div><nav></nav></header>
+<div id=shade onclick="document.body.classList.remove('drawer')"></div><div id=tools></div><div id=dock></div><main></main><dialog><form><div class=row><h2 id=title></h2><button class="right link" type=button onclick="dlg.close()">✕</button></div><div id=fields></div><p id=err role=alert></p><div class=row><div id=extras></div><button class="right primary" id=submitBtn>Save</button></div></form></dialog><div id=toast hidden></div>
 <script>
 const $=x=>document.querySelector(x),dlg=$('dialog'),K='shiftline.demo.3',U=['Telemetry','Stepdown','Med-Surg','Transit'],colors=['#127d72','#425fc1','#8050ad','#68758c'],bg=['#d7f3ed','#e1e9ff','#eee2fa','#dce1e8'],css=u=>`--c:${colors[u]};--bg:${bg[u]}`,dot=u=>`<i class=dot style="${css(u)}"></i>`,pad=x=>String(x).padStart(2,'0'),tm=n=>pad(Math.floor(n/60))+':'+pad(n%60),min=s=>+s.slice(0,2)*60 + +s.slice(3),esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;'),tabs=['Schedule','Acuity','Nurses','Time clock','Activity']
 function seed(){return {staff:['Maya Chen','James Wilson','Aisha Patel','Noah Lee','Sofia Rivera','Elena Ortiz','Eli Martin','Grace Kim','Liam Carter','Anna Ford','Ben Park','Jade Lewis','Owen Cruz','Rosa Diaz','Amir Shah'].map((n,i)=>({n,skills:i===0||i>=12?[0,1,2]:i<5?[0]:i<9?[1]:[2,0]})),d:{},log:[]}}
@@ -30,6 +104,7 @@ const roles=[
 tabs.push('Overview','My schedule')
 let role=0
 function switchRole(id){
+  document.body.classList.remove('drawer')
   role=id
   tab=roles[id][2][0]
   unit=id===1?0:id===2?1:-1
@@ -51,8 +126,8 @@ function mySchedule(){
 function render(){
 day()
 $('#persona').innerHTML=roles.map((_,i)=>opt(i,identity(i),role)).join('')
-$('nav').innerHTML=roles[role][2].map(i=>`<button class="${i===tab?'on':''}" onclick="tab=${i};render()">${tabs[i]}</button>`).join('')
-$('main').innerHTML=`<div class=row><div><h1>${[roles[role][3],'Census & acuity','Nursing team','Virtual time clock','Change history',roles[role][3],'My schedule'][tab]}</h1><small>Valley Medical Center &nbsp; / &nbsp; ${tab===4?'All dates':'Day shift · 07:00 – 19:00'}</small></div><div class="row right">${tab!==4?`<input aria-label="Schedule date" type=date value="${date}" onchange="if(this.value){date=this.value;render()}">`:''}${!tab&&role!==2?(role===1?'':'<button onclick="floatForm()">⇄ &nbsp; Float nurse</button>')+'<button class=primary onclick="edit()">＋ Add shift</button>':tab===2?'<button class=primary onclick="profile()">＋ Add nurse</button>':''}</div></div>${tab<2||tab===5?cards():''}${[schedule,acuity,team,clock,historyView,overview,mySchedule][tab]()}<footer class=row><small>${saved?'● Local browser storage':'⚠ Storage unavailable · session only'} &nbsp; · &nbsp; Synthetic demo only &nbsp; · &nbsp; New dates start with a sample roster.</small><button class="link right" onclick="if(confirm('Replace all demo changes on every date?')){db=seed();switchRole(0);persist()}">Reset demo</button></footer>`
+shell()
+$('main').innerHTML=`<div class=row><div><h1>${[roles[role][3],'Census & acuity','Nursing team','Virtual time clock','Change history',roles[role][3],'My schedule',pageNames[role]][tab]}</h1><small>${tab===4?'All dates':'Day shift · 07:00 – 19:00'}</small></div><div class="row right">${tab===7&&role===2?'<button class=primary onclick="go(1)">Update acuity</button>':''}${tab!==4?`<input aria-label="Schedule date" type=date value="${date}" onchange="if(this.value){date=this.value;render()}">`:''}${(!tab&&role!==2||tab===7&&[0,1,3].includes(role))?(role===1?'':'<button onclick="floatForm()">⇄ &nbsp; Float nurse</button>')+'<button class=primary onclick="edit()">＋ Add shift</button>':tab===2?'<button class=primary onclick="profile()">＋ Add nurse</button>':''}</div></div>${tab<2||tab===5?cards():''}${[schedule,acuity,team,clock,historyView,overview,mySchedule,dashboard][tab]()}<footer class=row><small>${saved?'● Local browser storage':'⚠ Storage unavailable · session only'} &nbsp; · &nbsp; Synthetic demo only &nbsp; · &nbsp; New dates start with a sample roster.</small><button class="link right" onclick="if(confirm('Replace all demo changes on every date?')){db=seed();switchRole(0);persist()}">Reset demo</button></footer>`
 if(role!==0)$('footer button').remove()
 if([1,3,5].includes(role))document.querySelectorAll('.card').forEach(c=>{c.disabled=true;c.style.cursor='default'})
 if(role===2&&tab===0){
@@ -78,7 +153,7 @@ let i=+v.i,u=+v.u,a=min(v.a),b=min(v.b)
 if(a>=b)return 'End must follow start.'
 if(!db.staff[i].skills.includes(u))return 'Nurse is not qualified for this unit.'
 if(D.s.some((x,j)=>j!==k&&x.i===i&&a<x.b&&b>x.a))return 'Overlapping assignment. Edit the existing shift or use Float nurse.'
-D.s[old?k:D.s.length]={i,u,a,b};unit=-1;persist(db.staff[i].n+' · '+U[u]+' '+tm(a)+'–'+tm(b))},'Save shift',old?`<button type=button class=danger onclick="D.s.splice(${k},1);persist('Shift removed')">Remove shift</button>`:'')}
+D.s[old?k:D.s.length]={i,u,a,b};unit=-1;tab=0;persist(db.staff[i].n+' · '+U[u]+' '+tm(a)+'–'+tm(b))},'Save shift',old?`<button type=button class=danger onclick="D.s.splice(${k},1);persist('Shift removed')">Remove shift</button>`:'')}
 function floatForm(){
 let opts=D.s.map((x,k)=>!x.group&&db.staff[x.i].skills.length>1?opt(k,db.staff[x.i].n+' · '+U[x.u]+' '+tm(x.a)+'–'+tm(x.b),0):'').join('')
 function plan(v){let x=D.s[v.k];if(!x)return 'No eligible assignments.'
@@ -92,7 +167,7 @@ return {s,x,u}}
 modal('Float nurse',sel('Current assignment','k',opts)+sel('Receiving unit','u',units(1))+`<div class=pair>${time('Depart','a',660)+time('Arrive','b',675)}</div>${time('End at destination','end',1140)}<p>Earlier end times include equal travel time back. Transit counts toward hours only.</p><div id=impact></div><label><input type=checkbox required> Both units approve the simulated handoff</label>`,v=>{
 let r=plan(v);if(typeof r==='string')return r
 if(amount(gaps(r.x.u,r.s))>amount(gaps(r.x.u)))return 'Release blocked. Add replacement coverage on the sending unit first.'
-D.s=r.s;unit=-1;persist(db.staff[r.x.i].n+' floated to '+U[r.u])},'Confirm float')
+D.s=r.s;unit=-1;tab=0;persist(db.staff[r.x.i].n+' floated to '+U[r.u])},'Confirm float')
 let update=()=>{let r=plan(Object.fromEntries(new FormData($('form'))));$('#impact').innerHTML=typeof r==='string'?r:[r.x.u,r.u].map(u=>`<p>${U[u]} shortage &nbsp; <b>${amount(gaps(u))} → ${amount(gaps(u,r.s))} RN-min</b></p>`).join('')}
 $('#fields').oninput=update;dlg.onclose=()=>{$('#fields').oninput=null;dlg.onclose=null};update()}
 function acuity(){return `<section class=pad><h2>Illustrative workload model</h2><p>Select a unit card to change census, high-acuity count or the minimum RN floor. Each patient contributes one point. High acuity adds one more point per affected patient during the selected window. Divide points by four, round up and apply the minimum floor.</p>${D.acu.map(([c,h,f,e],u)=>`<div class="row list"><b>${U[u]}</b> ${h} high acuity · ${u===1?tm(e)+'–19:00':'07:00–'+tm(e)} · Floor ${f}<button class=right onclick="acu(${u})">Edit demand</button></div>`).join('')}<p>Training example only. Orange segments indicate a projected shortage within a 15-minute interval. Clinical assignments and real staffing rules are outside this model.</p></section>`}
@@ -103,7 +178,7 @@ if(Object.values(db.d).some(d=>d.s.some(x=>x.i===i&&x.u<3&&!skills.includes(x.u)
 db.staff[i]={...db.staff[i],n:v.n.trim(),skills};persist('RN profile saved')})}
 let who=0
 function clock(){let ev=D.events.filter(e=>e.i===who),last=ev.at(-1),status=last?.type||'Clock out',actions=status==='Clock out'?['Clock in']:status==='Start meal'?['End meal']:['Start meal','Transfer','Clock out'],total=ev.reduce((n,e,i)=>n+(i&&ev[i-1].type!=='Clock out'&&ev[i-1].type!=='Start meal'?e.t-ev[i-1].t:0),0)
-return `<section class=pad style="margin-top:20px"><h2>Simulate a punch</h2><p>Attendance is recorded separately from planned coverage. Clock in starts a one-time location check and uses your saved demo passkey. Coordinates stay on this screen only.</p><select aria-label=Nurse onchange="who=+this.value;render()">${staff(who)}</select><p>${D.s.filter(x=>x.i===who).sort((a,b)=>a.a-b.a).map(x=>U[x.u]+' '+tm(x.a)+'–'+tm(x.b)).join(' / ')||'No shift'}</p><div class=row><input type=time aria-label=Time id=punch value="${tm(last?Math.min(1140,last.t+60):420)}"><select aria-label=Unit id=locationUnit>${units(last?.u??db.staff[who].skills[0])}</select>${actions.map(t=>`<button class=primary onclick="recordPunch('${t}')">${t}</button>`).join('')}</div><p id=issue class=danger></p><h2>${total} worked minutes through last punch</h2>${ev.map(e=>`<p>${tm(e.t)} · ${e.type} · ${U[e.u]}${e.checks?'<br>'+(e.checks.located?'Location received':'No location')+' · '+(e.checks.verified?'Passkey checked':'No passkey check')+(e.checks.review?' · Review requested':''):''}</p>`).join('')}</section>`}
+return `<section class=pad style="margin-top:20px"><h2>Record a demo punch</h2><p>Attendance is recorded separately from planned coverage. Clock in starts a one-time location check and uses your saved demo passkey. Coordinates stay on this screen only.</p><select aria-label=Nurse onchange="who=+this.value;render()">${staff(who)}</select><p>${D.s.filter(x=>x.i===who).sort((a,b)=>a.a-b.a).map(x=>U[x.u]+' '+tm(x.a)+'–'+tm(x.b)).join(' / ')||'No shift'}</p><div class=row><input type=time aria-label=Time id=punch value="${tm(last?Math.min(1140,last.t+60):420)}"><select aria-label=Unit id=locationUnit>${units(last?.u??db.staff[who].skills[0])}</select>${actions.map(t=>`<button class=primary onclick="recordPunch('${t}')">${t}</button>`).join('')}</div><p id=issue class=danger></p><h2>${total} worked minutes through last punch</h2>${ev.map(e=>`<p>${tm(e.t)} · ${e.type} · ${U[e.u]}${e.checks?'<br>'+(e.checks.located?'Location received':'No location')+' · '+(e.checks.verified?'Passkey checked':'No passkey check')+(e.checks.review?' · Review requested':''):''}</p>`).join('')}</section>`}
 // Credentials and comparisons are local to this demo browser.
 const bytes = data => new Uint8Array(data)
 const randomBytes = () => crypto.getRandomValues(new Uint8Array(32))
@@ -259,6 +334,79 @@ if(type==='Transfer'&&u===last.u){$('#issue').textContent='Choose another unit.'
 if(type==='Clock in')return clockInChecks({i:who,t,u,type})
 D.events.push({i:who,t,u,type});persist(db.staff[who].n+' · '+type+' '+tm(t))}
 function historyView(){return '<section style="margin-top:20px">'+(db.log.map(m=>'<div class=list>'+esc(m)+'</div>').join('')||'<p class=pad>No changes yet.</p>')+'</section>'}
+const paths={
+ schedule:'M4 5h16v16H4z M4 10h16 M8 3v4 M16 3v4 M8 14h2 M14 14h2 M8 17h2',
+ pulse:'M2 12h5l3-9 4 18 3-9h5',
+ users:'M15 21v-2a5 5 0 0 0-5-5H7a5 5 0 0 0-5 5v2 M12 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0 M16 4q6 3 0 7 M18 15q4 1 4 6',
+ clock:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0 M12 7v5l4 2',
+ history:'M3 11a9 9 0 1 1 2 7 M3 5v6h6 M12 7v5l-3 3',
+ graph:'M4 20V10 M12 20V4 M20 20V8',
+ home:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
+ collapse:'M3 4h18v16H3z M9 4v16',menu:'M3 6h18 M3 12h18 M3 18h18',
+ sun:'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0 M12 1v2 M12 21v2 M1 12h2 M21 12h2 M4 4l1 1 M19 19l1 1 M4 20l1-1 M19 5l1-1',
+ moon:'M21 14A10 10 0 0 1 10 3a9.4 9.4 0 1 0 11 11Z',
+ hospital:'M4 21V3h16v18H4 M9 21v-6h6v6 M9 9h6 M12 6v6',
+ alert:'M12 3L1.8 21h20.4z M12 10v4 M12 17v.2',
+ chevron:'M8 10l4 4 4-4',arrow:'M4 12h16 M14 6l6 6-6 6',
+ swap:'M3 7h18l-4-4 M21 17H3l4 4'
+}
+const icon=k=>`<svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[k]}"/></svg>`
+tabs.push('Dashboard')
+for(const r of roles)r[2].unshift(7)
+const navIcons=['schedule','pulse','users','clock','history','graph','schedule','home']
+function go(i){
+  tab=i
+  document.body.classList.remove('drawer')
+  render()
+  window.scrollTo(0,0)
+}
+function toggleView(cls){
+  let on=document.body.classList.toggle(cls)
+  try{localStorage.setItem(K+'.'+cls,String(on))}catch{}
+  shell()
+}
+for(const c of ['compact','night'])try{document.body.classList.toggle(c,localStorage.getItem(K+'.'+c)==='true')}catch{}
+function shell(){
+  const name=roles[role][0]??db.staff[0].n
+  const compact=document.body.classList.contains('compact')
+  const night=document.body.classList.contains('night')
+  $('#identity').innerHTML=`<span class=avatar>${esc(name.split(' ').map(x=>x[0]).join('').slice(0,2))}</span><span class=details>${esc(name)}<small>${roles[role][1]}</small></span>${icon('chevron')}`
+  const item=i=>`<button title="${tabs[i]}" aria-label="${tabs[i]}" ${tab===i?'aria-current="page" class="on"':''} onclick="go(${i})">${icon(navIcons[i])}<span>${tabs[i]}</span></button>`
+  $('nav').innerHTML=roles[role][2].map((i,j)=>(!j?'<label>Workspace</label>':i===2||i===3&&!roles[role][2].includes(2)?'<label>Workforce</label>':'')+item(i)).join('')
+  $('#dock').innerHTML=roles[role][2].slice(0,3).map(item).join('')+`<button onclick="document.body.classList.toggle('drawer')">${icon('menu')}More</button>`
+  $('#tools').innerHTML=`<button class=collapse aria-label="${compact?'Expand':'Collapse'} sidebar" onclick="toggleView('compact')">${icon('collapse')}</button><button class=hamburger aria-label="Navigation" onclick="document.body.classList.toggle('drawer')">${icon('menu')}</button><div class=facility>${icon('hospital')} Valley Medical Center</div><span class="right demo">Demo</span><button aria-label="Switch color theme" onclick="toggleView('night')">${icon(night?'sun':'moon')}</button>`
+}
+const pageNames=['Staffing command center','Unit planning','Charge nurse dashboard','Hospital operations','My day','Nursing overview']
+function dashboard(){
+  if(role===4){
+    let ev=D.events.filter(e=>e.i===0).at(-1)
+    return `<section class="hero pad"><small>${esc(db.staff[0].n)} · Registered nurse</small><h2>${ev?ev.type+' · '+tm(ev.t):'No punches recorded'}</h2><button class=primary onclick="go(3)">${icon('clock')} Open time clock</button></section>${mySchedule()}<h2 class=next>Next scheduled shifts</h2><section>${Object.keys(db.d).sort().filter(d=>d>date&&db.d[d].s.some(x=>!x.i)).slice(0,4).map(d=>`<button class="list wide" onclick="date='${d}';render()">${d} ${icon('arrow')}</button>`).join('')||'<p class=pad>No later shifts saved in this browser.</p>'}</section>`
+  }
+  const groups=D.acu.map((_,u)=>gaps(u)),miss=groups.flat(),short=amount(miss)
+  const total=D.s.reduce((n,x)=>n+x.b-x.a,0)
+  const stats=[
+    ['users','Scheduled RNs',new Set(D.s.map(x=>x.i)).size,'Across all units'],
+    ['pulse','Patient census',D.acu.reduce((n,a)=>n+a[0],0),'Three care units'],
+    ['clock','Scheduled hours',+(total/60).toFixed(1),'Includes transfers'],
+    ['alert','Uncovered time',+(short/60).toFixed(2),short+' RN-minutes']
+  ]
+  const focus=[0,1,2].sort((a,b)=>role===2?b===1?1:a===1?-1:0:role===1?a-b:amount(groups[b])-amount(groups[a]))
+  return `<div class=metrics>${stats.map(([k,title,v,h],i)=>`<section><div class=row>${title}<span class="right glyph g${i}">${icon(k)}</span></div><b>${v}${i>=2?'<small> h</small>':''}</b><small>${h}</small></section>`).join('')}</div>
+  <div class=panels><section><div class="pad row"><h2>Unit coverage</h2><small class=right>07:00 – 19:00</small></div>
+  ${D.acu.map(([c],u)=>{
+    const needed=Array.from({length:720},(_,i)=>required(u,i+420)).reduce((a,b)=>a+b,0)
+    const m=amount(groups[u]),pc=needed?100*(1-m/needed):0
+    return `<div class=coverage style="${css(u)}"><div class=row><b>${dot(u)}${U[u]}</b><small>${c} patients</small><b class=right>${needed?+(Math.floor(pc*10)/10)+'%':'No demand'}</b></div><div class=meter><div style="width:${pc}%"></div></div><small>${m?m+' RN-min short':'No projected shortage'}</small></div>`
+  }).join('')}<div class="list row"><small>Share of required RN-minutes scheduled</small></div></section>
+  <section><div class="pad row"><h2>Coverage gaps</h2><span class="right badge ${short?'warn':''}">${miss.length} open</span></div>
+  ${focus.flatMap(u=>groups[u].map(x=>`<div class=list><b>${U[u]}</b><p>${tm(x.a)} – ${tm(x.b)} · ${x.n} RN short</p>${[0,1,3].includes(role)?`<button class=primary onclick="edit(-1,${u},${x.a},${x.b})">Fill gap ${icon('arrow')}</button>`:''}</div>`)).join('')||'<p class=pad>All projected needs are covered.</p>'}
+  <div class=list><button class=link onclick="go(${roles[role][2][1]})">${['Open schedule','Plan shifts','Review acuity','Review hospital','My schedule','View breakdown'][role]} ${icon('arrow')}</button></div></section></div>
+  <section class=next><div class="pad row"><h2>${role===2?'Unit workload':'Staffing timeline'}</h2><small class=right>15-minute intervals · Orange indicates a gap</small></div>
+  ${D.acu.map((_,u)=>`<div class="list mini" style="${css(u)}"><b>${U[u]}</b><div class=strip>${Array.from({length:48},(_,i)=>`<i title="${tm(420+i*15)} · ${count(u,420+i*15)} scheduled" class="${groups[u].some(x=>x.a<435+i*15&&x.b>420+i*15)?'short':''}"></i>`).join('')}</div></div>`).join('')}
+  <div class="list mini"><span></span><div class=times>${[7,9,11,13,15,17,19].map(h=>`<small>${pad(h)}:00</small>`).join('')}</div></div></section>`
+}
+
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.body.classList.remove('drawer')})
 let initialRole=0
 try{initialRole=Number(localStorage.getItem(K+'.role'))}catch{}
 switchRole(roles[initialRole]?initialRole:0)

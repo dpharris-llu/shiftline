@@ -6,7 +6,13 @@ Shiftline is a browser-based nursing scheduling prototype. It shows how partial 
 
 ## Project status
 
-[Open the interactive demo](https://dpharris-llu.github.io/shiftline/) on GitHub Pages. The application uses `index.html` and two local JSON datasets.
+[Open the interactive demo](https://dpharris-llu.github.io/shiftline/) on GitHub Pages. The application uses `index.html`, two local JSON datasets and the bundled Inter font (see Inter-LICENSE.txt).
+
+## Navigate the demo
+
+Each role opens on a dashboard for the selected day. Use the sidebar on desktop or the bottom tabs and **More** on mobile. Use the sidebar control for extra schedule space and the sun or moon button to change the theme. These preferences stay in your browser.
+
+Coverage percentages measure scheduled RN-minutes against required RN-minutes, capped at demand each minute. Extra staff at one time cannot offset a gap at another. The staff nurse dashboard shows personal shifts and the latest punch.
 
 ## Run the demo locally
 
@@ -53,8 +59,8 @@ Clearing site data or closing a private browsing session can erase changes. **Re
 Use the top-left name and role picker. The selection persists in this browser. All six views use the same local roster. These are simulated workflows without authentication or security enforcement.
 
 - **Central Staffing Coordinator** manages shifts, floats and demo data.
-- **Nurse Manager** starts with Telemetry scheduling and can edit nurse profiles.
-- **Charge Nurse** starts with acuity and can review the schedule.
+- **Nurse Manager** opens Schedule with Telemetry selected and can edit nurse profiles.
+- **Charge Nurse** can update acuity and can review the schedule.
 - **House Supervisor** reviews shortages and opens unit schedules to coordinate coverage.
 - **Staff Nurse** sees the first nurse’s itinerary and personal time clock.
 - **Nursing Executive** reviews projected shortages and activity.
