@@ -9,7 +9,72 @@ Shiftline is a browser-based nursing scheduling prototype. It shows how partial 
 
 ## Project status
 
-[Open the interactive demo](https://dpharris-llu.github.io/shiftline/) on GitHub Pages. Release 3.9 uses browser schema 4. [Architecture](docs/architecture.md) · [Migration and data dictionary](docs/data-model.md)
+[Open the interactive demo](https://dpharris-llu.github.io/shiftline/) on GitHub Pages. The workspace includes Release 3.17 and uses browser schema 4. [Architecture](docs/architecture.md) · [Migration and data dictionary](docs/data-model.md)
+
+## Try Release 3.17 incidents and escalation
+
+1. As **Charge Nurse**, open **Live coverage**, choose a unit with an active RN gap and select **Track live gap**. Track a specialty gap from the same board. For future shortages use **Hospital command center → Track projected gap**. For stale acuity use **Staffing safeguards → Track acuity review**. Use **Incidents → Report exception** for a separate operational concern.
+2. Open **Incidents**, review the evidence and owner, and choose **Acknowledge incident**. Use **Record action** to document a follow-up and an optional estimated arrival. Use **Request coverage** to open a linked staffing request.
+3. Select **Report delivery failure** to exercise backup routing. The same incident keeps the failed attempt, named recipient and escalation history. With the demo open, the browser escalates unresolved incidents automatically when the response deadline passes.
+4. Confirm care coverage on the **Live coverage** board or verify fresh acuity, then select **Resolve incident** and record the evidence. The record retains the uncovered RN-minutes through resolution.
+
+Notifications are simulated in the browser. Urgent incidents start with the Charge Nurse and a 15-minute deadline. Routine incidents start with Central Staffing and a 60-minute deadline. Live shortages also send a local notice to the House Supervisor. Deadlines use the browser clock. Clinical observations and estimated arrivals use Board time on the staffing date.
+
+## Try Release 3.16 skill mix and stale acuity
+
+1. As **Nurse Manager**, open **Staffing safeguards → Configure unit policy**. Choose a synthetic patient limit per RN, a review interval and specialty positions. As a practical demo, set Telemetry to three shared patients per RN, a 60-minute interval, and one position each for telemetry interpretation and critical care.
+2. From **Credentials**, edit Maya Chen’s specialties and assign both of those competencies. With 16 Telemetry patients, schedule six qualified RNs for the interval. If Maya is the only nurse with either specialty, one required position remains unfilled even when all six RN slots are covered. The **Hospital command center** can open a specialty-specific staffing request from that gap.
+3. As **Charge Nurse**, set **Board time** to 07:00 in **Staffing safeguards** and verify the current acuity. Change the synthetic census to a lower value and move Board time to 08:00. The Clinical and Live coverage boards flag stale acuity, and the projected requirement retains the verified six-RN floor. Review current inputs and record a new verification to change the floor.
+
+Unit policies are optional in this demo. They apply to distinct direct-RN specialty positions within total staffing, and dedicated patients retain an exclusive RN. The review history records who verified the floor and why. The demo uses local synthetic assessments and policy values.
+
+## Try Release 3.15 live coverage
+
+1. Open **Live coverage** as a Staff Nurse or Charge Nurse. Choose a unit and record an assigned nurse’s **check-in at 15:00**. The checked-in count increases. Confirmed care coverage stays open.
+2. As Charge Nurse, choose **Accept care responsibility**, select that nurse, set **15:15**, and confirm the handoff. The confirmed count increases at 15:15. Set **Gap history from** to 15:00 to review the preceding uncovered minutes. Required and projected counts stay visible alongside live counts.
+3. For an operational float, record the destination check-in from **Staffing requests** before confirming the receiving handoff. For example, record 11:15 check-in and 11:22 care acceptance. The seven minutes are visible as time on the unit awaiting confirmed care.
+4. Record **End care responsibility** for handback or **Record departure** when leaving the unit. The demo uses explicit local unit records. Time clock punches and roster acknowledgments remain available in their own views.
+
+## Try Release 3.13 roster publication
+
+1. As **Nurse Manager**, open **Published roster** for a staffing date. Choose **Review draft** to inspect assignments, vacancies and pending decisions. Approve the draft, then choose **Publish roster**. Set the acknowledgment deadline. If the roster has outstanding items, enter a synthetic follow-up plan for Central Staffing.
+2. As **Staff Nurse**, select an assigned employee and open **Published roster → Review changes → Acknowledge changes**. Change that nurse’s shift through the manager’s **Schedule** view, then approve and publish again. In **Published roster**, compare the exact removed and added hours and select the first version to see its original assignment.
+3. As **Central Staffing Coordinator**, open the roster response queue to see overdue acknowledgments or declines. **Retry acknowledgment** records a local reminder and gives the employee a new deadline.
+
+Publication captures a hospital’s entire 07:00–07:00 staffing day. Acknowledgments confirm receipt of the schedule. Delivery and reminders take place inside the demo browser.
+
+## Try Release 3.14 call-outs and replacements
+
+1. On the initial Valley date, use **Acuity** to set a Telemetry floor of five if you want to reproduce a one-RN afternoon gap. As Nurse Manager, publish that date. Use **Staff Nurse** and choose Maya Chen. With synthetic attendance, a 07:00 clock-in and 15:00 clock-out record eight worked hours.
+2. As Maya or a staffing lead, open **Call-outs → Report call-out**. Choose Maya’s Telemetry assignment and report **15:00–19:00**. The original assignment, published version and recorded punches remain available. The call-out removes only those four hours from projected coverage and opens a linked replacement request.
+3. As Charge Nurse, review the local call-out alert and patient assignments. As Central Staffing, use **Staffing requests → Choose nurse** to send a ranked offer. The replacement nurse accepts and the receiving charge nurse confirms actual care acceptance. Confirming at 15:15 leaves 15:00–15:15 visible as unfilled.
+
+An expected return is informational. Unit coverage changes at the recorded absence and confirmed replacement boundaries.
+
+## Try Release 3.12 work limits
+
+1. As **Nurse Manager**, open **Labor costs → Configure work limits**. Enable the synthetic policy. Its defaults require 10 hours of rest, cap continuous duty at 16 hours and require manager review for additional time over 8 hours per staffing date or 40 hours per staffing week.
+2. On a fresh date, choose an available float RN such as Parker Davis (H1-RN245). Add a **07:00–15:00 Telemetry** assignment. As that employee, request **15:00–19:00 Stepdown** coverage through the marketplace. Return as Nurse Manager and open **Approvals**. The request should show **240 min require manager approval**, from 8 to 12 hours. Enter a synthetic reason and confirm.
+3. To test rest separately, add a **14:00–22:00** shift for an otherwise available float RN. Try adding a next-day shift starting at **07:59**. The policy blocks the proposal at 599 minutes of rest. Change the start to **08:00** for 600 minutes.
+4. For a rotation draft, open an affected date to see shifts skipped by work limits. For an operational offer requiring an exception, use **Nurse Manager → Staffing requests** to review and send the offer.
+
+The policy starts paused for existing and fresh browser data. It applies to one hospital. The workday starts at 07:00 and the workweek starts Monday. Cost estimates use the existing illustrative weekly premium above 40 hours. Time punches still record what happened. A clock-out overrun that conflicts with the next assignment appears in operations views for staffing review.
+
+## Try Release 3.11 rotations and recurring availability
+
+1. As **Nurse Manager** or **Central Staffing Coordinator**, open **Six-week calendar → Rotation rules → Add rule**. Choose a nurse and unit, a Monday anchor, the number of weeks in the cycle, and which days in the selected cycle week to work. Enter the hours and save. Add another rule for a different set of hours or cycle week.
+2. Choose **Review rotation draft**. Open a date to inspect additions, removals, skipped shifts and vacancies in affected units. **Apply draft** updates the planning roster for the selected six weeks. For example, choose a float RN with no existing assignment for the desired hours and try a weekday Stepdown afternoon rotation.
+3. As **Staff Nurse**, open **Leave & swaps → Recurring availability** to add **Unavailable** or **Preferred** periods. Unavailability affects new work. Preferred minutes help rank eligible offers. An optional last staffing date ends either rule.
+4. Edit a rotation and review the same six weeks again. Manual and sample shifts take priority. Assignments linked to approved leave, break duties, staffing work or pending exchanges are preserved. Manual changes and completed exchanges suppress the original occurrence for that date.
+
+## Try Release 3.10 leave and shift swaps
+
+1. Select **Staff Nurse**, choose James Wilson on the initial staffing date and open **Leave & swaps**. Choose **Swap a shift** and select Aisha Patel’s Telemetry shift. On a fresh roster these shifts are the same length.
+2. Switch **Demo employee** to Aisha, reopen **Leave & swaps** and select **Accept**. Switch to **Nurse Manager** and **Approve** to exchange the assignments.
+3. To try late leave on a fresh roster, keep the accepted swap pending. As James, submit **Availability or leave → PTO** from 08:00 to 09:00 on the selected staffing date. As Nurse Manager, review the projected Telemetry gap and confirm the leave. Then attempt to approve the swap. Both assignments remain on the roster and the swap shows **Blocked**.
+4. As **Central Staffing Coordinator**, open **Leave & swaps** to review the vacancy and request backfill. The schedule, marketplace, command center and demand forecast use the leave-adjusted coverage.
+
+**Unavailable** periods block new work without reducing already scheduled coverage. **Preferred** periods help rank otherwise comparable offers. Swaps recheck qualifications, overlaps, relief, pending offers, projected vacancies and additional weekly overtime before committing. The overtime check uses a 40-hour Monday–Sunday demonstration threshold. See the [requirements traceability matrix](docs/traceability.md) for acceptance coverage.
 
 ## Try Release 3.9 demand forecast
 

@@ -1,11 +1,11 @@
 # Shiftline architecture
 
-The static page loads app.css and ten classic scripts in order. JavaScript shares browser scope because existing interactive controls use inline handlers. Serve the entire directory from localhost or HTTPS.
+The static page loads app.css and twenty-one classic scripts in order. JavaScript shares browser scope because existing interactive controls use inline handlers. Serve the entire directory from localhost or HTTPS.
 
 | File | Responsibilities |
 | --- | --- |
 | index.html | Shell, navigation, modal container and storage error banner |
-| app.js | Role views, scheduling, approval, float and clock workflows, credential checks, geographic lookup and interval calculations |
+| app.js | Shared shell, role views, state and modal services, six-week planning and marketplace approvals |
 | network.js | Hospital setup, sample roster expansion, persistent identifiers, IndexedDB transactions, migration, administration and derived census |
 | clinical.js | Patient intervals, timed assessments, census changes, workload proposals, assignment validation and roster reconciliation |
 | staffing.js | Operational requests, role inbox, offer validation, release and arrival transactions |
@@ -14,13 +14,24 @@ The static page loads app.css and ten classic scripts in order. JavaScript share
 | finance.js | Shared weekly minutes, labor scenarios, agency utilization and incremental offer costs |
 | credentials.js | Clinical expiration records, role views, unit eligibility and midnight coverage limits |
 | demand.js | Rolling demand projections, scenario editor, six-hour summaries and future gap requests |
-| start.js | Restore selected role, open database, report startup failures |
+| workforce.js | Leave, availability, swap consent and revalidation, projected vacancies and backfill links |
+| rotations.js | Anchored recurring rules, six-week draft expansion, protected occurrences and recurrence editors |
+| work-limits.js | Hospital policy, combined duty intervals, work-limit decisions, exception evidence and clock-out conflict review |
+| publications.js | Draft review, immutable published rosters, version comparisons and local acknowledgments |
+| callouts.js | Interval-based call-outs, clinical review links and linked replacement requests |
+| daily-schedule.js | Daily roster views, projected staffing intervals, segment editing and planning floats |
+| time-clock.js | Attendance controls, local passkey checks, and geographic lookup |
+| live-coverage.js | Unit presence and handoff records, actual relief, live headcounts and elapsed vacancies |
+| safeguards.js | Per-unit ratio and specialty policies, distinct-RN matching, verified acuity floors and review workflow |
+| incident-evidence.js | Projected and live shortage evidence, acuity verification state and exact RN-minute calculations |
+| incidents.js | Local incident routing, named owners, deadline monitoring, notifications, acknowledgment and evidence-based closure |
+| start.js | Supply scheduling and clock dependencies, restore selected role, open database and report startup failures |
 
 ## Operational flow
 
 1. Boot reads the current snapshot or constructs the network from legacy browser data. No employee or patient data is downloaded from a hospital.
 2. The hospital picker changes the active site. The staffing date selects a day record. Unvisited days derive from a local sample rotation.
-3. A staffing day spans 07:00 through the following 07:00. A gap calculation splits at shift boundaries and the acuity change minute. Adjacent equal shortages merge. Float travel and actual attendance punches do not count toward planned unit staffing.
+3. A staffing day spans 07:00 through the following 07:00. A gap calculation splits at shift boundaries and the acuity change minute. Adjacent equal shortages merge. Planned unit staffing accounts for float travel, approved leave and reported call-outs. Attendance punches remain a separate stream.
 4. Role screens read the same active roster. Request eligibility and recalculation run against the selected hospital. The application does not enforce production permissions.
 5. Saving appends local activity, adds durable references and queues a complete network snapshot. A transaction checks the revision before committing. This prototype has no background sync or authoritative payroll clock.
 
@@ -58,3 +69,42 @@ Run `python tests/finance.py http://127.0.0.1:3107/` against a local server to v
 Run `python tests/credentials.py http://127.0.0.1:3108/` with the app served on port 3108 to check missing credentials, shift risks, offer exclusion, midnight expiration, reload and schema compatibility.
 
 Run `python tests/demand.py http://127.0.0.1:3109/` to verify scenario math, midnight boundaries, clinical separation, future requests, mobile layout, storage and schema compatibility.
+
+
+## Workforce regression
+
+Run `python tests/workforce.py http://127.0.0.1:3000/` against the same server. The browser test covers late leave after both nurses consent, stale-tab writes, preservation of original assignments, visible vacancies and backfill, a successful cross-date swap, changed assignment IDs, additional overtime, availability and preference handling, overnight boundaries, relief eligibility, competing bids, reload, mobile width and schema validation.
+
+Swap approval changes both assignment owners and writes the disposition into one revision-checked network snapshot. Each slot captures the original assignment ID, employee, unit, staffing date and minutes. Editing or trading an assignment replaces its ID, which invalidates earlier consent. If another tab has already saved a newer revision, the write aborts. Workforce and marketplace decisions reload the authoritative snapshot into the stale view and display the storage warning.
+
+
+## Rotation regression
+
+Run `python tests/rotations.py http://127.0.0.1:3000/` against the same server. It uses a fixed synthetic staffing date to verify anchored recurrence, end dates and overnight shifts, availability and preference integration, visible vacancies, read-only review, repeat application, protected leave and relief assignments, completed exchanges, manual overrides, concurrent draft saves, reload, schema compatibility and mobile width. Applying a rotation draft saves a single revision-checked planning snapshot for the site.
+
+
+## Work limits regression
+
+Run `python tests/work_limits.py http://127.0.0.1:3000/` against the same server. The suite tests combined duty across units, actual time replacement, manager versus coordinator approval, 07:59 and 08:00 rest boundaries, downstream rest, continuous and consecutive duty checks, rotation skips, swap approval, duration-neutral floats, operational offer approval expiry, overrun review, schema validation and reload.
+
+
+## Publication and call-out regression
+
+Run `python tests/publication.py http://127.0.0.1:3000/` against the same server. The test covers draft approval, publication with vacancies, immutable history, exact staff changes, acknowledgment, missed deadlines and retry, stale-tab prevention, partial call-outs, preserved punches, declined offers, delayed care acceptance, remaining vacancies and reload.
+
+Publication and staffing records use the same revision-checked IndexedDB snapshot. A report adds the absence and its first replacement request atomically. Projected coverage applies call-outs to the effective roster without changing scheduled segments or the attendance stream. Staffing requests retain their existing acceptance and handoff states.
+
+
+## Live coverage regression
+
+Run `python tests/live_coverage.py http://127.0.0.1:3000/` against the same server. It checks the 15:00 check-in and 15:15 handoff, a retained 15 RN-minute gap, departure, float travel ending at physical check-in, late patient acceptance, actual break handback, call-out clipping, schema validation, reload and mobile width. The existing time clock and daily schedule suites continue to run through their normal browser entry points after extraction.
+
+
+## Staffing safeguards regression
+
+Run `python tests/safeguards.py http://127.0.0.1:3000/` against the same server. The scenarios cover full RN headcount with a specialty gap, distinct nurse matching, the shared patient limit, an acuity review expiring at its exact boundary, preservation across staffing dates and reload, explicit recovery, a qualified specialty offer, sending-unit specialty protection, and blocking a planned release with no verified baseline.
+
+
+## Incident regression
+
+Run `python tests/incidents.py http://127.0.0.1:3000/` against the same server. It verifies 25 uncovered RN-minutes across two deficit levels and a later surplus, acknowledgment and estimated arrival without closure, linked staffing requests, verified resolution, failed delivery and backup routing with a stable incident ID, time-based escalation after acknowledgment, stale acuity verification, reload, schema conformance and mobile width.

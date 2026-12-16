@@ -23,10 +23,9 @@ function coverageError(b,day=D,rows=breakRows(day)){
   if(rows.some(x=>x.id!==b.id&&occupied(x)&&intersects(x.a,breakEnd(x),b.a,end)&&[x.owner,x.relief].includes(b.relief)))return 'Overlapping relief duty'
   return ''
 }
-function coverageRoster(day,s=day.s){
-  if(!day.breaks?.length)return eligibleRoster(day,s)
+function coverageRoster(day,s=day.s,previewLeave,ignoreLeave){
   let out=s
-  for(const b of day.breaks){
+  for(const b of breakRows(day)){
     if(!occupied(b))continue
     const end=breakEnd(b)
     const source=out.find(x=>x.u===b.u&&db.staff[x.i].id===b.owner&&x.a<=b.a&&x.b>=end)
@@ -37,10 +36,26 @@ function coverageRoster(day,s=day.s){
     if(!coverageError(b,day)&&!s.some(x=>db.staff[x.i].id===b.relief&&intersects(b.a,end,x.a,x.b)))
       out.push({i:db.staff.findIndex(p=>p.id===b.relief),u:b.u,a:b.a,b:end,relieves:b.owner})
   }
-  return eligibleRoster(day,out)
+  return eligibleRoster(day,withoutAbsences(out,rosterDate(day),previewLeave,ignoreLeave))
+}
+function reliefAvailability(b,rows=breakRows()){
+  return workforceConflict(b.owner,date,b.a,breakEnd(b),true)||calloutConflict(b.owner,date,b.a,breakEnd(b))||
+    workforceConflict(b.relief,date,b.a,breakEnd(b))||
+    (b.relief&&pendingOffer(b.relief,date,b.a,breakEnd(b))?'Relief nurse has a conflicting staffing offer.':'')||
+    reliefWorkIssue(b,rows)
+}
+function reliefWorkIssue(b,rows){
+  if(!b.relief||!workPolicy().enabled)return ''
+  const i=db.staff.findIndex(p=>p.id===b.relief)
+  if(i<0)return 'Unknown relief nurse.'
+  const staged=rows.filter(x=>x.id!==b.id&&x.relief===b.relief&&!breakRows().includes(x)&&occupied(x))
+    .map(x=>({i,u:x.u,a:x.a,b:breakEnd(x)}))
+  const drafts=new Map([[date,D.s.concat(staged)]])
+  const review=workAssessment([{d:date,add:[{i,u:b.u,a:b.a,b:breakEnd(b)}]}],drafts)
+  return review.blocks.join(' ')||(review.items.length?'Work-limit exception required. Select another relief nurse.':'')
 }
 function reliefChoices(b,rows=breakRows()){
-  return db.staff.filter(p=>p.skills.includes(b.u)&&p.id!==b.owner&&!coverageError({...b,relief:p.id},D,rows))
+  return db.staff.filter(p=>p.skills.includes(b.u)&&p.id!==b.owner&&!reliefAvailability({...b,relief:p.id},rows)&&!coverageError({...b,relief:p.id},D,rows))
     .sort((p,q)=>Number(q.kind==='Float pool')-Number(p.kind==='Float pool'))
 }
 function newBreak(x,type,a,minutes){
@@ -72,6 +87,7 @@ function scheduleBreaks(){
         if(existing.some(b=>b.key===key&&b.status!=='Canceled'))continue
         for(let a=Math.max(x.a,target);a+minutes<=Math.min(target+90,x.b);a+=15){
           const b=newBreak(x,type,a,minutes)
+          if(reliefAvailability(b))continue
           const rows=existing.concat(draft)
           if(rows.some(y=>occupied(y)&&y.owner===b.owner&&intersects(y.a,breakEnd(y),a,b.b)))continue
           if(draft.some(y=>y.a===a)&&a+minutes+15<=Math.min(target+90,x.b))continue
@@ -111,7 +127,7 @@ function editBreak(id){
     const b=build()
     if(old?.parent&&(b.owner!==old.owner||b.minutes!==old.minutes||b.type!==old.type||b.a<breakRows().find(x=>x.id===old.parent).stop))return 'Preserve the nurse, duration and type and start after the interruption.'
     b.relief=v.relief||null
-    const err=coverageError(b)
+    const err=reliefAvailability(b)||coverageError(b)
     if(err&&err!=='Needs relief')return err
     if(old)Object.assign(old,b)
     else {D.breaks??=[];D.breaks.push(b)}
@@ -140,19 +156,19 @@ function breakAction(id,action){
       if(a<b.stop)return 'Resume after the interruption.'
       const next={...b,id:uuid(),a,b:a+left(b),minutes:left(b),stop:null,status:'Planned',parent:b.id,history:[],relief:null}
       delete next.key
-      const err=coverageError(next)
+      const err=reliefAvailability(next)||coverageError(next)
       if(err!=='Needs relief')return err
       next.relief=reliefChoices(next)[0]?.id||null
       D.breaks.push(next);logBreak(next,'Remaining minutes scheduled')
     },'Schedule remainder')
   }
   if(action==='Start'&&b.status==='Planned'){
-    return modal('Confirm relief handoff',header+`<p>${coverageError(b)||'Starting at the planned time. Edit the slot first if the start changed.'}</p><label><input required type=checkbox> Relief RN has accepted the patient handoff.</label>`,()=>{
-      const err=coverageError(b)
+    return modal('Confirm relief handoff',header+`<p>${reliefAvailability(b)||coverageError(b)||'Starting at the planned time. Edit the slot first if the start changed.'}</p><label><input required type=checkbox> Relief RN has accepted the patient handoff.</label>`,()=>{
+      const err=reliefAvailability(b)||coverageError(b)
       if(err)return err
       if(breakRows().some(x=>x.status==='Active'&&[x.owner,x.relief].some(n=>n===b.owner||n===b.relief)))return 'Complete the previous handback first.'
       const check=rosterAt(b.u,b.a)
-      if(invalidLoad(check.people.filter(p=>p.rn===b.relief)))return 'Review the relief workload before starting.'
+      if(invalidLoad(check.people.filter(p=>p.rn===b.relief),b.u))return 'Review the relief workload before starting.'
       b.status='Active';logBreak(b,'Handoff confirmed')
     },'Start break')
   }
@@ -181,7 +197,7 @@ function hasContinuation(b){
 function breakIssue(b){
   if(b.status==='Missed')return 'Missed · review needed'
   if(b.status==='Interrupted'&&!hasContinuation(b))return left(b)+' minutes remaining'
-  if(occupied(b))return coverageError(b)
+  if(occupied(b))return (b.status==='Planned'?reliefAvailability(b):'')||coverageError(b)
   return ''
 }
 function myBreaks(){

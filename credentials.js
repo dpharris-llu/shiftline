@@ -70,6 +70,7 @@ function credentialBoard(){
       <div class=row><b>${esc(p.n)}</b> <small>${esc(p.id)}</small><span class="badge right ${status==='Current'?'':'warn'}">${status}</span></div>
       <p>${clinicalKeys.map(k=>k+' · '+(record[k]||'Missing')).join('　')} ${p.clinicalExpiry?'':' · Sample defaults'}</p>
       <small>Competencies · ${p.skills.map(u=>U[u]).join(', ')}</small>
+      ${p.specialties?.length?`<p>Specialties · ${p.specialties.join(', ')}</p>`:''}
       ${risks.map(x=>`<p class=danger>${U[x.u]} · ${tm(x.a)}–${tm(x.b)} · ${credentialIssue(p,x.u,date,x.b)} · Review coverage</p>`).join('')}
-      ${manage?`<div class=row><button onclick="editCards(${i})">Edit credentials</button><button class=link onclick="profile(${i})">Edit competencies</button></div>`:''}</div>`).join('')||'<p class=pad>No matching nurses.</p>'}</section>`
+      ${manage?`<div class=row><button onclick="editCards(${i})">Edit credentials</button><button class=link onclick="profile(${i})">Edit competencies</button><button class=link onclick="editSpecialties(${i})">Edit specialties</button></div>`:''}</div>`).join('')||'<p class=pad>No matching nurses.</p>'}</section>`
 }

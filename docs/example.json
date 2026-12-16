@@ -11,7 +11,11 @@
             2
           ],
           "id": "H1-RN001",
-          "kind": "Full-time"
+          "kind": "Full-time",
+          "specialties": [
+            "Telemetry interpretation",
+            "Critical care"
+          ]
         },
         {
           "n": "James Wilson",
@@ -3300,6 +3304,59 @@
               "unitId": "H1-U8",
               "start": "2026-12-15T19:00",
               "end": "2026-12-16T02:00"
+            },
+            {
+              "i": 12,
+              "u": 1,
+              "a": 660,
+              "b": 675,
+              "rotationId": "sample-rotation",
+              "id": "sample-rotation-shift",
+              "employeeId": "H1-RN013",
+              "unitId": "H1-U2",
+              "start": "2026-12-15T11:00",
+              "end": "2026-12-15T11:15"
+            },
+            {
+              "i": 13,
+              "u": 0,
+              "a": 420,
+              "b": 900,
+              "id": "sample-eight-hour-shift",
+              "employeeId": "H1-RN014",
+              "unitId": "H1-U1",
+              "start": "2026-12-15T07:00",
+              "end": "2026-12-15T15:00"
+            },
+            {
+              "i": 13,
+              "u": 1,
+              "a": 900,
+              "b": 1140,
+              "id": "sample-approved-pickup",
+              "employeeId": "H1-RN014",
+              "unitId": "H1-U2",
+              "start": "2026-12-15T15:00",
+              "end": "2026-12-15T19:00",
+              "requestId": "sample-exception-pickup",
+              "workApproval": {
+                "version": 1,
+                "items": [
+                  {
+                    "employeeId": "H1-RN014",
+                    "d": "2026-12-15",
+                    "period": "day",
+                    "before": 480,
+                    "after": 720,
+                    "limit": 480,
+                    "minutes": 240
+                  }
+                ],
+                "actor": "Priya Shah — Nurse Manager",
+                "at": "2026-12-15T05:45:00Z",
+                "reason": "Synthetic opening needs coverage",
+                "estimatedCost": 272
+              }
             }
           ],
           "acu": [
@@ -3659,13 +3716,13 @@
               "status": "Interrupted",
               "history": [
                 {
-                  "actor": "Elena Brooks \u2014 Charge Nurse",
+                  "actor": "Elena Brooks — Charge Nurse",
                   "at": "2026-12-16T06:08:25.950Z",
                   "action": "Handoff confirmed",
                   "reason": ""
                 },
                 {
-                  "actor": "Elena Brooks \u2014 Charge Nurse",
+                  "actor": "Elena Brooks — Charge Nurse",
                   "at": "2026-12-16T06:08:27.649Z",
                   "action": "Interrupted",
                   "reason": "Simulation"
@@ -3687,7 +3744,7 @@
               "status": "Missed",
               "history": [
                 {
-                  "actor": "Elena Brooks \u2014 Charge Nurse",
+                  "actor": "Elena Brooks — Charge Nurse",
                   "at": "2026-12-16T06:08:32.368Z",
                   "action": "Missed",
                   "reason": "Simulation"
@@ -3750,7 +3807,7 @@
               "status": "Planned",
               "history": [
                 {
-                  "actor": "Elena Brooks \u2014 Charge Nurse",
+                  "actor": "Elena Brooks — Charge Nurse",
                   "at": "2026-12-16T06:08:33.669Z",
                   "action": "Scheduled",
                   "reason": ""
@@ -4191,7 +4248,7 @@
               "status": "Planned",
               "history": [
                 {
-                  "actor": "Elena Brooks \u2014 Charge Nurse",
+                  "actor": "Elena Brooks — Charge Nurse",
                   "at": "2026-12-16T06:08:29.775Z",
                   "action": "Remaining minutes scheduled",
                   "reason": ""
@@ -4200,17 +4257,39 @@
               "stop": null,
               "parent": "htuhs0e5z2-A6SHrcjoaogf8oRSccJcBu7RZw2EsILI"
             }
+          ],
+          "live": [
+            {
+              "id": "sample-unit-check-in",
+              "employeeId": "H1-RN001",
+              "unitId": "H1-U1",
+              "t": 900,
+              "kind": "CheckIn",
+              "at": "2026-12-15T15:00:00Z",
+              "actor": "Elena Brooks — Charge Nurse",
+              "role": 2
+            },
+            {
+              "id": "sample-care-acceptance",
+              "employeeId": "H1-RN001",
+              "unitId": "H1-U1",
+              "t": 915,
+              "kind": "Accept",
+              "at": "2026-12-15T15:15:00Z",
+              "actor": "Elena Brooks — Charge Nurse",
+              "role": 2
+            }
           ]
         }
       },
       "log": [
-        "Elena Brooks \u2014 Charge Nurse \u00b7 2026-12-15 \u00b7 James Wilson \u00b7 Meal \u00b7 Scheduled 11:15",
-        "Elena Brooks \u2014 Charge Nurse \u00b7 2026-12-15 \u00b7 Maya Chen \u00b7 Meal \u00b7 Missed 11:00 \u00b7 Simulation",
-        "Elena Brooks \u2014 Charge Nurse \u00b7 2026-12-15 \u00b7 Maya Chen \u00b7 Rest \u00b7 Remaining minutes scheduled 09:07",
-        "Elena Brooks \u2014 Charge Nurse \u00b7 2026-12-15 \u00b7 Maya Chen \u00b7 Rest \u00b7 Interrupted 08:45 \u00b7 Simulation",
-        "Elena Brooks \u2014 Charge Nurse \u00b7 2026-12-15 \u00b7 Maya Chen \u00b7 Rest \u00b7 Handoff confirmed 08:45",
-        "Elena Brooks \u2014 Charge Nurse \u00b7 2026-12-15 \u00b7 Telemetry \u00b7 Planned 36 breaks",
-        "Elena Brooks \u2014 Charge Nurse \u00b7 2026-12-15 \u00b7 Telemetry 07:00 \u00b7 Workload plan applied \u00b7 0 unassigned"
+        "Elena Brooks — Charge Nurse · 2026-12-15 · James Wilson · Meal · Scheduled 11:15",
+        "Elena Brooks — Charge Nurse · 2026-12-15 · Maya Chen · Meal · Missed 11:00 · Simulation",
+        "Elena Brooks — Charge Nurse · 2026-12-15 · Maya Chen · Rest · Remaining minutes scheduled 09:07",
+        "Elena Brooks — Charge Nurse · 2026-12-15 · Maya Chen · Rest · Interrupted 08:45 · Simulation",
+        "Elena Brooks — Charge Nurse · 2026-12-15 · Maya Chen · Rest · Handoff confirmed 08:45",
+        "Elena Brooks — Charge Nurse · 2026-12-15 · Telemetry · Planned 36 breaks",
+        "Elena Brooks — Charge Nurse · 2026-12-15 · Telemetry 07:00 · Workload plan applied · 0 unassigned"
       ],
       "id": "H1",
       "name": "Valley Medical Center",
@@ -4219,7 +4298,16 @@
           "id": "H1-U1",
           "name": "Telemetry",
           "department": "Medicine",
-          "costCenter": "1001"
+          "costCenter": "1001",
+          "staffingPolicy": {
+            "ratio": 3,
+            "reviewMinutes": 60,
+            "mix": {
+              "Telemetry interpretation": 1,
+              "Critical care": 1,
+              "Pediatric care": 0
+            }
+          }
         },
         {
           "id": "H1-U2",
@@ -4265,63 +4353,98 @@
         }
       ],
       "anchor": "2026-12-15",
-      "requests": [],
+      "requests": [
+        {
+          "id": "sample-exception-pickup",
+          "employeeId": "H1-RN014",
+          "d": "2026-12-15",
+          "u": 1,
+          "unitId": "H1-U2",
+          "a": 900,
+          "b": 1140,
+          "pickup": true,
+          "status": "Approved",
+          "note": "",
+          "by": "Priya Shah — Nurse Manager",
+          "reason": "",
+          "workApproval": {
+            "version": 1,
+            "items": [
+              {
+                "employeeId": "H1-RN014",
+                "d": "2026-12-15",
+                "period": "day",
+                "before": 480,
+                "after": 720,
+                "limit": 480,
+                "minutes": 240
+              }
+            ],
+            "actor": "Priya Shah — Nurse Manager",
+            "at": "2026-12-15T05:45:00Z",
+            "reason": "Synthetic opening needs coverage",
+            "estimatedCost": 272
+          },
+          "start": "2026-12-15T15:00",
+          "end": "2026-12-15T19:00"
+        }
+      ],
       "audit": [
         {
           "id": "WoKWlhISndgUM8Jy0vH1uwiqWgqMCOjdUJPWcYBNU04",
           "at": "2026-12-16T06:08:33.669Z",
-          "actor": "Elena Brooks \u2014 Charge Nurse",
+          "actor": "Elena Brooks — Charge Nurse",
           "role": 2,
           "date": "2026-12-15",
-          "message": "James Wilson \u00b7 Meal \u00b7 Scheduled 11:15"
+          "message": "James Wilson · Meal · Scheduled 11:15"
         },
         {
           "id": "NjIBTY5wEtuJ8NjxrD0WuoXytmXetT9RIh7SD7M546A",
           "at": "2026-12-16T06:08:32.368Z",
-          "actor": "Elena Brooks \u2014 Charge Nurse",
+          "actor": "Elena Brooks — Charge Nurse",
           "role": 2,
           "date": "2026-12-15",
-          "message": "Maya Chen \u00b7 Meal \u00b7 Missed 11:00 \u00b7 Simulation"
+          "message": "Maya Chen · Meal · Missed 11:00 · Simulation"
         },
         {
           "id": "ZM8KBTRshUlfUuJ2caRe-9_VVeGtkzGIC8NElutfzpo",
           "at": "2026-12-16T06:08:29.775Z",
-          "actor": "Elena Brooks \u2014 Charge Nurse",
+          "actor": "Elena Brooks — Charge Nurse",
           "role": 2,
           "date": "2026-12-15",
-          "message": "Maya Chen \u00b7 Rest \u00b7 Remaining minutes scheduled 09:07"
+          "message": "Maya Chen · Rest · Remaining minutes scheduled 09:07"
         },
         {
           "id": "u2SBr14-4WcSyUQxwjLkfelICd7YBN5zmlVOiZ_vyMk",
           "at": "2026-12-16T06:08:27.649Z",
-          "actor": "Elena Brooks \u2014 Charge Nurse",
+          "actor": "Elena Brooks — Charge Nurse",
           "role": 2,
           "date": "2026-12-15",
-          "message": "Maya Chen \u00b7 Rest \u00b7 Interrupted 08:45 \u00b7 Simulation"
+          "message": "Maya Chen · Rest · Interrupted 08:45 · Simulation"
         },
         {
           "id": "BAjt9p86SkP6QC5a_fNKC-mZcVB7pvJ11nBF8Q-M_ig",
           "at": "2026-12-16T06:08:25.950Z",
-          "actor": "Elena Brooks \u2014 Charge Nurse",
+          "actor": "Elena Brooks — Charge Nurse",
           "role": 2,
           "date": "2026-12-15",
-          "message": "Maya Chen \u00b7 Rest \u00b7 Handoff confirmed 08:45"
+          "message": "Maya Chen · Rest · Handoff confirmed 08:45"
         },
         {
           "id": "XWrVCsIA0jyYZoauP_tFI4osrgzOQKxY-bzfgJK6QPE",
           "at": "2026-12-16T06:08:23.191Z",
-          "actor": "Elena Brooks \u2014 Charge Nurse",
+          "actor": "Elena Brooks — Charge Nurse",
           "role": 2,
           "date": "2026-12-15",
-          "message": "Telemetry \u00b7 Planned 36 breaks"
+          "message": "Telemetry · Planned 36 breaks"
         },
         {
           "id": "xCy1sOb7Cf61KT8jE59OC3hSv2qygZIhvCrKmiZwRIw",
           "at": "2026-12-16T06:08:22.066Z",
-          "actor": "Elena Brooks \u2014 Charge Nurse",
+          "actor": "Elena Brooks — Charge Nurse",
           "role": 2,
           "date": "2026-12-15",
-          "message": "Telemetry 07:00 \u00b7 Workload plan applied \u00b7 0 unassigned"
+          "message": "Telemetry 07:00 · Workload plan applied · 0 unassigned"
         }
       ],
       "poolStart": 15,
@@ -4333,6 +4456,2950 @@
           "a": 660,
           "kind": "Admissions",
           "qty": 4
+        }
+      ],
+      "workforce": [
+        {
+          "id": "sample-leave",
+          "owner": "H1-RN002",
+          "kind": "PTO",
+          "state": "Approved",
+          "d": "2026-12-15",
+          "last": "2026-12-15",
+          "a": 480,
+          "b": 540,
+          "history": [
+            {
+              "state": "Pending",
+              "actor": "James Wilson — Staff Nurse",
+              "at": "2026-12-15T05:15:00Z"
+            },
+            {
+              "state": "Approved",
+              "actor": "Priya Shah — Nurse Manager",
+              "at": "2026-12-15T05:20:00Z"
+            }
+          ]
+        },
+        {
+          "id": "sample-swap",
+          "owner": "H1-RN002",
+          "kind": "Swap",
+          "state": "Blocked",
+          "slots": [
+            {
+              "segment": "9E57XdIYL_GyiAfFhkng3iGrQE0lpO0dwiQSpuSnbIM",
+              "owner": "H1-RN002",
+              "unitId": "H1-U1",
+              "d": "2026-12-15",
+              "a": 420,
+              "b": 1140
+            },
+            {
+              "segment": "6fMw8BmSHMiSu7vSP8w3DDcjPFqDcZStLd4Amw_PmxI",
+              "owner": "H1-RN003",
+              "unitId": "H1-U1",
+              "d": "2026-12-15",
+              "a": 420,
+              "b": 1140
+            }
+          ],
+          "history": [
+            {
+              "state": "Awaiting consent",
+              "actor": "James Wilson — Staff Nurse",
+              "at": "2026-12-15T05:00:00Z"
+            },
+            {
+              "state": "Pending",
+              "actor": "Aisha Patel — Staff Nurse",
+              "at": "2026-12-15T05:10:00Z"
+            },
+            {
+              "state": "Blocked",
+              "actor": "Priya Shah — Nurse Manager",
+              "at": "2026-12-15T05:30:00Z",
+              "detail": "Approved leave conflicts with this interval."
+            }
+          ]
+        }
+      ],
+      "rotations": [
+        {
+          "id": "sample-rotation",
+          "owner": "H1-RN013",
+          "anchor": "2026-12-14",
+          "cycle": 2,
+          "week": 1,
+          "days": [
+            1,
+            3
+          ],
+          "a": 660,
+          "b": 675,
+          "unitId": "H1-U2"
+        }
+      ],
+      "recurringAvailability": [
+        {
+          "id": "sample-preference",
+          "owner": "H1-RN014",
+          "anchor": "2026-12-14",
+          "cycle": 1,
+          "week": 1,
+          "days": [
+            1
+          ],
+          "a": 900,
+          "b": 1140,
+          "kind": "Preferred"
+        }
+      ],
+      "workPolicy": {
+        "enabled": true,
+        "version": 1,
+        "rest": 600,
+        "continuous": 960,
+        "daily": 480,
+        "weekly": 2400,
+        "consecutive": 7
+      },
+      "publications": [
+        {
+          "id": "sample-publication",
+          "d": "2026-12-15",
+          "number": 1,
+          "effective": "2026-12-15T07:00",
+          "snapshot": {
+            "segments": [
+              {
+                "id": "O-0tAvzfGbv9QQPb7Vr4UXOCmnhXH7hSx8se4DYKKyY",
+                "employeeId": "H1-RN001",
+                "employeeName": "Maya Chen",
+                "unitId": "H1-U1",
+                "location": "Telemetry",
+                "role": "RN",
+                "a": 420,
+                "b": 1140
+              },
+              {
+                "id": "9E57XdIYL_GyiAfFhkng3iGrQE0lpO0dwiQSpuSnbIM",
+                "employeeId": "H1-RN002",
+                "employeeName": "James Wilson",
+                "unitId": "H1-U1",
+                "location": "Telemetry",
+                "role": "RN",
+                "a": 420,
+                "b": 1140
+              },
+              {
+                "id": "6fMw8BmSHMiSu7vSP8w3DDcjPFqDcZStLd4Amw_PmxI",
+                "employeeId": "H1-RN003",
+                "employeeName": "Aisha Patel",
+                "unitId": "H1-U1",
+                "location": "Telemetry",
+                "role": "RN",
+                "a": 420,
+                "b": 1140
+              },
+              {
+                "id": "8Ai6MpY8HJzMpQ9-u097rkSKeC5VjwUiK0Po0GC89Fw",
+                "employeeId": "H1-RN004",
+                "employeeName": "Noah Lee",
+                "unitId": "H1-U1",
+                "location": "Telemetry",
+                "role": "RN",
+                "a": 420,
+                "b": 1140
+              },
+              {
+                "id": "CpVIzte08-3sneAQq1tpwAb86NUsEBnyWxEtSMdeHTE",
+                "employeeId": "H1-RN005",
+                "employeeName": "Sofia Rivera",
+                "unitId": "H1-U1",
+                "location": "Telemetry",
+                "role": "RN",
+                "a": 420,
+                "b": 1140
+              },
+              {
+                "id": "FcrsmNEs4xbOwzDFhKrFFRY4-JuxTV9domiedC-_ZHQ",
+                "employeeId": "H1-RN006",
+                "employeeName": "Elena Ortiz",
+                "unitId": "H1-U2",
+                "location": "Stepdown",
+                "role": "RN",
+                "a": 420,
+                "b": 1140
+              },
+              {
+                "id": "FbiiZFM5Z409Na-2Yc5Vva8Kl33Gu3Q1HvJFawN6o9g",
+                "employeeId": "H1-RN007",
+                "employeeName": "Eli Martin",
+                "unitId": "H1-U2",
+                "location": "Stepdown",
+                "role": "RN",
+                "a": 420,
+                "b": 1140
+              },
+              {
+                "id": "MryghPRCa43liRnRRY05Tg55rtMx6ks8uomEHRs6s84",
+                "employeeId": "H1-RN008",
+                "employeeName": "Grace Kim",
+                "unitId": "H1-U2",
+                "location": "Stepdown",
+                "role": "RN",
+                "a": 420,
+                "b": 1140
+              },
+              {
+                "id": "ArNd7p69wmWJrKr1MZFogUvB40KopYIDgij5alu-zLE",
+                "employeeId": "H1-RN009",
+                "employeeName": "Liam Carter",
+                "unitId": "H1-U2",
+                "location": "Stepdown",
+                "role": "RN",
+                "a": 420,
+                "b": 1140
+              },
+              {
+                "id": "n0LP7kyenSLPjJiGtyXjRT-_bAUwJQztBgDJywP0gLg",
+                "employeeId": "H1-RN010",
+                "employeeName": "Anna Ford",
+                "unitId": "H1-U3",
+                "location": "Med-Surg",
+                "role": "RN",
+                "a": 420,
+                "b": 1140
+              },
+              {
+                "id": "645kIwQiT8qy4IDH_vGH4wgSUpnzLjipEjwONOd6HeE",
+                "employeeId": "H1-RN011",
+                "employeeName": "Ben Park",
+                "unitId": "H1-U3",
+                "location": "Med-Surg",
+                "role": "RN",
+                "a": 420,
+                "b": 1140
+              },
+              {
+                "id": "eLOmPaWJcUtohAx5WWRkNY18bbizdL4SdeiPJc4s0PE",
+                "employeeId": "H1-RN012",
+                "employeeName": "Jade Lewis",
+                "unitId": "H1-U3",
+                "location": "Med-Surg",
+                "role": "RN",
+                "a": 420,
+                "b": 1140
+              },
+              {
+                "id": "sample-rotation-shift",
+                "employeeId": "H1-RN013",
+                "employeeName": "Owen Cruz",
+                "unitId": "H1-U2",
+                "location": "Stepdown",
+                "role": "RN",
+                "a": 660,
+                "b": 675
+              },
+              {
+                "id": "sample-eight-hour-shift",
+                "employeeId": "H1-RN014",
+                "employeeName": "Rosa Diaz",
+                "unitId": "H1-U1",
+                "location": "Telemetry",
+                "role": "RN",
+                "a": 420,
+                "b": 900
+              },
+              {
+                "id": "sample-approved-pickup",
+                "employeeId": "H1-RN014",
+                "employeeName": "Rosa Diaz",
+                "unitId": "H1-U2",
+                "location": "Stepdown",
+                "role": "RN",
+                "a": 900,
+                "b": 1140
+              },
+              {
+                "id": "aC_bqXsyu2VouZz2_awbDWsENLVyn4lOmnGitDeCmeU",
+                "employeeId": "H1-RN016",
+                "employeeName": "Claire Santos",
+                "unitId": "H1-U1",
+                "location": "Telemetry",
+                "role": "RN",
+                "a": 1140,
+                "b": 1860
+              },
+              {
+                "id": "GQjaDCwIZmh5yqHCkQLr6Zi6m7OSeskFS9fK5kNsKKg",
+                "employeeId": "H1-RN017",
+                "employeeName": "Amir Santos",
+                "unitId": "H1-U1",
+                "location": "Telemetry",
+                "role": "RN",
+                "a": 1140,
+                "b": 1860
+              },
+              {
+                "id": "0MFt9-mNHurHmBJAjsAUCiVN86QPOoloYtcbhNRSMm0",
+                "employeeId": "H1-RN018",
+                "employeeName": "James Santos",
+                "unitId": "H1-U1",
+                "location": "Telemetry",
+                "role": "RN",
+                "a": 1140,
+                "b": 1860
+              },
+              {
+                "id": "0gwzo4xBkacwY9Viiw5NWT0YSPhtqO6J6FnRZ1Gg3Wc",
+                "employeeId": "H1-RN019",
+                "employeeName": "Nadia Santos",
+                "unitId": "H1-U1",
+                "location": "Telemetry",
+                "role": "RN",
+                "a": 1140,
+                "b": 1860
+              },
+              {
+                "id": "YlipbXDtC8p-PQC_Bv0-V5brnU2QnrEfz_TyNtrKnuw",
+                "employeeId": "H1-RN042",
+                "employeeName": "Jade Lopez",
+                "unitId": "H1-U2",
+                "location": "Stepdown",
+                "role": "RN",
+                "a": 1140,
+                "b": 1860
+              },
+              {
+                "id": "JCO_boNAo3UrYzHvHB7mku2hFHl5MJBiJ4yQT_jraqw",
+                "employeeId": "H1-RN043",
+                "employeeName": "Kira Lopez",
+                "unitId": "H1-U2",
+                "location": "Stepdown",
+                "role": "RN",
+                "a": 1140,
+                "b": 1860
+              },
+              {
+                "id": "e74a5X0q85p6787c52fAByWhMdqbNbJoSnFRIwgiTfE",
+                "employeeId": "H1-RN044",
+                "employeeName": "Mateo Lopez",
+                "unitId": "H1-U2",
+                "location": "Stepdown",
+                "role": "RN",
+                "a": 1140,
+                "b": 1860
+              },
+              {
+                "id": "-rs_lJMeemuyJw2gv4eCqVa-XNFIZZpWYRzGaJfWqvU",
+                "employeeId": "H1-RN045",
+                "employeeName": "Ethan Lopez",
+                "unitId": "H1-U2",
+                "location": "Stepdown",
+                "role": "RN",
+                "a": 1140,
+                "b": 1860
+              },
+              {
+                "id": "riIvxLsoJPa3PJgsBtigoMNsBl9S2N4O4DI1z2wt5Xc",
+                "employeeId": "H1-RN046",
+                "employeeName": "Claire Lopez",
+                "unitId": "H1-U2",
+                "location": "Stepdown",
+                "role": "RN",
+                "a": 1140,
+                "b": 1860
+              },
+              {
+                "id": "FeTPiXHxCO7rJ3UN4iJiKhwi9Jd21BbW3KnanSLdB1E",
+                "employeeId": "H1-RN068",
+                "employeeName": "Lucas Meyer",
+                "unitId": "H1-U3",
+                "location": "Med-Surg",
+                "role": "RN",
+                "a": 1140,
+                "b": 1860
+              },
+              {
+                "id": "iV7EVfZX2xp1n-pMlc3mT8rx-Q-RHZa53SlyPJ-f83I",
+                "employeeId": "H1-RN069",
+                "employeeName": "Fatima Meyer",
+                "unitId": "H1-U3",
+                "location": "Med-Surg",
+                "role": "RN",
+                "a": 1140,
+                "b": 1860
+              },
+              {
+                "id": "6wiZ8TSf6V2kiSJ7GBtGz6T4V_b7JQbBDTxD4YdCSNA",
+                "employeeId": "H1-RN070",
+                "employeeName": "Jonah Meyer",
+                "unitId": "H1-U3",
+                "location": "Med-Surg",
+                "role": "RN",
+                "a": 1140,
+                "b": 1860
+              },
+              {
+                "id": "FRvAqRMbex8Zg06rVsTBnXa1iX7ZTBQT9CQEOdrFU-c",
+                "employeeId": "H1-RN094",
+                "employeeName": "Taylor Evans",
+                "unitId": "H1-U4",
+                "location": "Medical ICU",
+                "role": "RN",
+                "a": 420,
+                "b": 900
+              },
+              {
+                "id": "oHIgSRqn7Nf3aH6vIJYKTV0jRrOiN3iZBYIuWzN8_fg",
+                "employeeId": "H1-RN095",
+                "employeeName": "Parker Evans",
+                "unitId": "H1-U4",
+                "location": "Medical ICU",
+                "role": "RN",
+                "a": 900,
+                "b": 1380
+              },
+              {
+                "id": "7W8XcHDK9B92k9X-V9Dh1HMChsoddVjwr2kLV9SqU_4",
+                "employeeId": "H1-RN096",
+                "employeeName": "Olivia Evans",
+                "unitId": "H1-U4",
+                "location": "Medical ICU",
+                "role": "RN",
+                "a": 1380,
+                "b": 1860
+              },
+              {
+                "id": "RzydWJweOyF2csjhflhc0SWBE89641jI5WY_QZQgt-g",
+                "employeeId": "H1-RN097",
+                "employeeName": "June Evans",
+                "unitId": "H1-U4",
+                "location": "Medical ICU",
+                "role": "RN",
+                "a": 420,
+                "b": 1140
+              },
+              {
+                "id": "koiWVP3IIVybVB7ZmLtSW7Qafeq1IEWnObwf6N-gJ2o",
+                "employeeId": "H1-RN098",
+                "employeeName": "Lucas Evans",
+                "unitId": "H1-U4",
+                "location": "Medical ICU",
+                "role": "RN",
+                "a": 1140,
+                "b": 1860
+              },
+              {
+                "id": "ljxYF6DaLTT3wl1cvJcP-edt_e2sqCvOZiJU-zh-__M",
+                "employeeId": "H1-RN099",
+                "employeeName": "Fatima Evans",
+                "unitId": "H1-U4",
+                "location": "Medical ICU",
+                "role": "RN",
+                "a": 420,
+                "b": 1140
+              },
+              {
+                "id": "p9yJSMmuanIWtTcHNhhFm1DFQndb5ZOskDF4AqYz_zA",
+                "employeeId": "H1-RN100",
+                "employeeName": "Jonah Evans",
+                "unitId": "H1-U4",
+                "location": "Medical ICU",
+                "role": "RN",
+                "a": 1140,
+                "b": 1860
+              },
+              {
+                "id": "V5ufG9kfgHc_cTuMevlYANtD02f-YgxHaGlU-FH6cDY",
+                "employeeId": "H1-RN101",
+                "employeeName": "Lily Evans",
+                "unitId": "H1-U4",
+                "location": "Medical ICU",
+                "role": "RN",
+                "a": 420,
+                "b": 1140
+              },
+              {
+                "id": "LCAxGXXzcZ48ibHppWAear-guq9sgPISmAweGDQN0-4",
+                "employeeId": "H1-RN102",
+                "employeeName": "Jade Evans",
+                "unitId": "H1-U4",
+                "location": "Medical ICU",
+                "role": "RN",
+                "a": 1140,
+                "b": 1860
+              },
+              {
+                "id": "usYR3Vd9_mNOKx5VA3NfeQoZdHlOM4-yKFqngYc7tUM",
+                "employeeId": "H1-RN103",
+                "employeeName": "Kira Evans",
+                "unitId": "H1-U4",
+                "location": "Medical ICU",
+                "role": "RN",
+                "a": 420,
+                "b": 1140
+              },
+              {
+                "id": "8jh_pliV9s3CZ9rKcRgYYJ42Zrlspw7y-BHyNCYyQys",
+                "employeeId": "H1-RN104",
+                "employeeName": "Mateo Evans",
+                "unitId": "H1-U4",
+                "location": "Medical ICU",
+                "role": "RN",
+                "a": 1140,
+                "b": 1860
+              },
+              {
+                "id": "XcssK0AE6OGoxaL_oo_YuRb_qce7PAclQVDo3eOlQcw",
+                "employeeId": "H1-RN105",
+                "employeeName": "Ethan Evans",
+                "unitId": "H1-U4",
+                "location": "Medical ICU",
+                "role": "RN",
+                "a": 420,
+                "b": 1140
+              },
+              {
+                "id": "G7X8rg0KuPq8H2867dGFQVhxv1__VbfVclXssDYbGc0",
+                "employeeId": "H1-RN106",
+                "employeeName": "Claire Evans",
+                "unitId": "H1-U4",
+                "location": "Medical ICU",
+                "role": "RN",
+                "a": 1140,
+                "b": 1860
+              },
+              {
+                "id": "7_Nq73cqQtISI9dMA-MRSRJ1y5pgUXYFy0TJi0ZKrOg",
+                "employeeId": "H1-RN107",
+                "employeeName": "Amir Evans",
+                "unitId": "H1-U4",
+                "location": "Medical ICU",
+                "role": "RN",
+                "a": 420,
+                "b": 1140
+              },
+              {
+                "id": "TAFACet8tiNA71ElP8V3QRximSUXPSXBjxduAd2Dkic",
+                "employeeId": "H1-RN108",
+                "employeeName": "James Evans",
+                "unitId": "H1-U4",
+                "location": "Medical ICU",
+                "role": "RN",
+                "a": 1140,
+                "b": 1860
+              },
+              {
+                "id": "Iq28fLUFoPA7ZPX_9T73g7bDkoQwQCXCsZG5wImYnzI",
+                "employeeId": "H1-RN120",
+                "employeeName": "Ana Evans",
+                "unitId": "H1-U5",
+                "location": "Surgical ICU",
+                "role": "RN",
+                "a": 420,
+                "b": 900
+              },
+              {
+                "id": "6n6gY7aZWrgg4mTWHyrjmgHF1ltZGbC4IwXvC5ORjuA",
+                "employeeId": "H1-RN121",
+                "employeeName": "Alex Singh",
+                "unitId": "H1-U5",
+                "location": "Surgical ICU",
+                "role": "RN",
+                "a": 900,
+                "b": 1380
+              },
+              {
+                "id": "m2SYizTqDrX-GXErhy8sg79jD0R-gTgDZ8oxqg4z3J4",
+                "employeeId": "H1-RN122",
+                "employeeName": "Jamie Singh",
+                "unitId": "H1-U5",
+                "location": "Surgical ICU",
+                "role": "RN",
+                "a": 1380,
+                "b": 1860
+              },
+              {
+                "id": "o5WY2gXY7iZp97Mv8AEclqlc5qGarrrgqtt92VwdtO4",
+                "employeeId": "H1-RN123",
+                "employeeName": "Riley Singh",
+                "unitId": "H1-U5",
+                "location": "Surgical ICU",
+                "role": "RN",
+                "a": 420,
+                "b": 1140
+              },
+              {
+                "id": "woCiU0sngEacAJIIVIjQv-RaUaOeDi39nSKk46dEgfM",
+                "employeeId": "H1-RN124",
+                "employeeName": "Taylor Singh",
+                "unitId": "H1-U5",
+                "location": "Surgical ICU",
+                "role": "RN",
+                "a": 1140,
+                "b": 1860
+              },
+              {
+                "id": "h21_kiY1UnYcfLCLnz6awDX_WJHh9ea0a0uoGF5qR7Q",
+                "employeeId": "H1-RN125",
+                "employeeName": "Parker Singh",
+                "unitId": "H1-U5",
+                "location": "Surgical ICU",
+                "role": "RN",
+                "a": 420,
+                "b": 1140
+              },
+              {
+                "id": "dF591sGLQsRqrMKlowFXQPVW0aRh8TLzjhQfvPQ2F6Q",
+                "employeeId": "H1-RN126",
+                "employeeName": "Olivia Singh",
+                "unitId": "H1-U5",
+                "location": "Surgical ICU",
+                "role": "RN",
+                "a": 1140,
+                "b": 1860
+              },
+              {
+                "id": "B84q2pBfn9RPjznoyawAbNF7eNsR_zlfl3S24jzWCto",
+                "employeeId": "H1-RN127",
+                "employeeName": "June Singh",
+                "unitId": "H1-U5",
+                "location": "Surgical ICU",
+                "role": "RN",
+                "a": 420,
+                "b": 1140
+              },
+              {
+                "id": "ETJAAllqwIeYk6F0tnwqfRlTGE-EX4Ph31e-ySMLsio",
+                "employeeId": "H1-RN128",
+                "employeeName": "Lucas Singh",
+                "unitId": "H1-U5",
+                "location": "Surgical ICU",
+                "role": "RN",
+                "a": 1140,
+                "b": 1860
+              },
+              {
+                "id": "5dxI-a0cYadg4HmzFugbYT2oggKFV3GXNCrTMWrlIcI",
+                "employeeId": "H1-RN129",
+                "employeeName": "Fatima Singh",
+                "unitId": "H1-U5",
+                "location": "Surgical ICU",
+                "role": "RN",
+                "a": 420,
+                "b": 1140
+              },
+              {
+                "id": "0gPP5GBUUWkbVuZ1ztyy6Wlc-1A_TuTzyTMVE7FrxcY",
+                "employeeId": "H1-RN130",
+                "employeeName": "Jonah Singh",
+                "unitId": "H1-U5",
+                "location": "Surgical ICU",
+                "role": "RN",
+                "a": 1140,
+                "b": 1860
+              },
+              {
+                "id": "B6aWGaqV-6yZ8f14J7a-MVtqXKQ-DeqnvaT6RF7eWo8",
+                "employeeId": "H1-RN131",
+                "employeeName": "Lily Singh",
+                "unitId": "H1-U5",
+                "location": "Surgical ICU",
+                "role": "RN",
+                "a": 420,
+                "b": 1140
+              },
+              {
+                "id": "X7HRpG5jlpO-Z4JZcQJEW3yLczLYSKBLZ1ZwItR9_eM",
+                "employeeId": "H1-RN132",
+                "employeeName": "Jade Singh",
+                "unitId": "H1-U5",
+                "location": "Surgical ICU",
+                "role": "RN",
+                "a": 1140,
+                "b": 1860
+              },
+              {
+                "id": "pYztvzjY3GoXhWBhzEH-e7wMe5pRiMhmQzDPvOI5FdM",
+                "employeeId": "H1-RN133",
+                "employeeName": "Kira Singh",
+                "unitId": "H1-U5",
+                "location": "Surgical ICU",
+                "role": "RN",
+                "a": 420,
+                "b": 1140
+              },
+              {
+                "id": "00ngSrx1EfTPIbnneMbq2NJZRhxBLaFHnVw510H5Cfc",
+                "employeeId": "H1-RN134",
+                "employeeName": "Mateo Singh",
+                "unitId": "H1-U5",
+                "location": "Surgical ICU",
+                "role": "RN",
+                "a": 1140,
+                "b": 1860
+              },
+              {
+                "id": "gsbJecdy9kx7oPMMW9cJSqgPwEWnxVgaXQUZIrfmMPs",
+                "employeeId": "H1-RN146",
+                "employeeName": "Priya Singh",
+                "unitId": "H1-U6",
+                "location": "Oncology",
+                "role": "RN",
+                "a": 420,
+                "b": 900
+              },
+              {
+                "id": "M_nalceRsJ4LVFpuAlqZ-Wpga_c1EwcJxve0whqow5w",
+                "employeeId": "H1-RN147",
+                "employeeName": "Omar Singh",
+                "unitId": "H1-U6",
+                "location": "Oncology",
+                "role": "RN",
+                "a": 900,
+                "b": 1380
+              },
+              {
+                "id": "Tlpr20hL6IvrH2j3NcPNQ0C1uDcsYlQAGpuESNuI-74",
+                "employeeId": "H1-RN148",
+                "employeeName": "Lina Singh",
+                "unitId": "H1-U6",
+                "location": "Oncology",
+                "role": "RN",
+                "a": 1380,
+                "b": 1860
+              },
+              {
+                "id": "POhUIIq4pDTQSow65PAjzMFm_HGCB1p_cunhcFWpQBw",
+                "employeeId": "H1-RN149",
+                "employeeName": "Eli Singh",
+                "unitId": "H1-U6",
+                "location": "Oncology",
+                "role": "RN",
+                "a": 420,
+                "b": 1140
+              },
+              {
+                "id": "JilWrPjDBnfZUJFR18jUpdAqHAC83L_28AQ-tMY_Vus",
+                "employeeId": "H1-RN150",
+                "employeeName": "Ana Singh",
+                "unitId": "H1-U6",
+                "location": "Oncology",
+                "role": "RN",
+                "a": 1140,
+                "b": 1860
+              },
+              {
+                "id": "mgiYEFU9KUUhYlG1SnRIPEkjaRTHfGJNVT6kXZ85xAg",
+                "employeeId": "H1-RN151",
+                "employeeName": "Alex Shaw",
+                "unitId": "H1-U6",
+                "location": "Oncology",
+                "role": "RN",
+                "a": 420,
+                "b": 1140
+              },
+              {
+                "id": "yyenvt2zElFUgnS_FqU4_QXg838DsEmiDI0MRKu4DTY",
+                "employeeId": "H1-RN152",
+                "employeeName": "Jamie Shaw",
+                "unitId": "H1-U6",
+                "location": "Oncology",
+                "role": "RN",
+                "a": 1140,
+                "b": 1860
+              },
+              {
+                "id": "Bz3-5kKUDAEUIxBb4f8Ek4zdFG6j_pcOsJ0nuBAhmS8",
+                "employeeId": "H1-RN153",
+                "employeeName": "Riley Shaw",
+                "unitId": "H1-U6",
+                "location": "Oncology",
+                "role": "RN",
+                "a": 420,
+                "b": 1140
+              },
+              {
+                "id": "9hdAeDCWM3pcGEPQcOtqlPJfiU95zsbFJR4mvy5dHAo",
+                "employeeId": "H1-RN154",
+                "employeeName": "Taylor Shaw",
+                "unitId": "H1-U6",
+                "location": "Oncology",
+                "role": "RN",
+                "a": 1140,
+                "b": 1860
+              },
+              {
+                "id": "VEaMPAUZZZj1qN9DDly_B8iW5EggJb1thfn4Zb6EcLc",
+                "employeeId": "H1-RN155",
+                "employeeName": "Parker Shaw",
+                "unitId": "H1-U6",
+                "location": "Oncology",
+                "role": "RN",
+                "a": 420,
+                "b": 1140
+              },
+              {
+                "id": "Ifeay688oMduDORAKfBXVEvr0d4bHlk8VUVnaYt_rOM",
+                "employeeId": "H1-RN156",
+                "employeeName": "Olivia Shaw",
+                "unitId": "H1-U6",
+                "location": "Oncology",
+                "role": "RN",
+                "a": 1140,
+                "b": 1860
+              },
+              {
+                "id": "lBk13qDn5Ll9bIWkT8eKhzvHDK2pnZ-dQTj-o04Q3yI",
+                "employeeId": "H1-RN157",
+                "employeeName": "June Shaw",
+                "unitId": "H1-U6",
+                "location": "Oncology",
+                "role": "RN",
+                "a": 420,
+                "b": 1140
+              },
+              {
+                "id": "-nmzi0l71O6rMwwHfWbJO7o93FwHHGGWPsrYprXGs0s",
+                "employeeId": "H1-RN158",
+                "employeeName": "Lucas Shaw",
+                "unitId": "H1-U6",
+                "location": "Oncology",
+                "role": "RN",
+                "a": 1140,
+                "b": 1860
+              },
+              {
+                "id": "K-57EfkKupeLI809QSrS0_BV99CDD29GsHOEM0Xy5Sw",
+                "employeeId": "H1-RN159",
+                "employeeName": "Fatima Shaw",
+                "unitId": "H1-U6",
+                "location": "Oncology",
+                "role": "RN",
+                "a": 420,
+                "b": 1140
+              },
+              {
+                "id": "B_9F3vdr42Tz8D_wTdGONBiga9A7bZbJEM-vR8KKcpI",
+                "employeeId": "H1-RN160",
+                "employeeName": "Jonah Shaw",
+                "unitId": "H1-U6",
+                "location": "Oncology",
+                "role": "RN",
+                "a": 1140,
+                "b": 1860
+              },
+              {
+                "id": "vZy3L5c8sNd5ibqM0wWmK9DBVhLKcJyBJFzKL30l1xQ",
+                "employeeId": "H1-RN172",
+                "employeeName": "Emma Shaw",
+                "unitId": "H1-U7",
+                "location": "Orthopedics",
+                "role": "RN",
+                "a": 420,
+                "b": 900
+              },
+              {
+                "id": "KU-151eWxf14HBTawZBuZb3BR8N365JsQevfJ0YMaXg",
+                "employeeId": "H1-RN173",
+                "employeeName": "Vivian Shaw",
+                "unitId": "H1-U7",
+                "location": "Orthopedics",
+                "role": "RN",
+                "a": 900,
+                "b": 1380
+              },
+              {
+                "id": "i5X83K8dtzJJ0idLbC6v81PucSvPvB95MFsSGtotxzY",
+                "employeeId": "H1-RN174",
+                "employeeName": "Ava Shaw",
+                "unitId": "H1-U7",
+                "location": "Orthopedics",
+                "role": "RN",
+                "a": 1380,
+                "b": 1860
+              },
+              {
+                "id": "ueox5gDF1Os8c9OJPFqWSJUn6oTIcjHl0Wlws_-arj0",
+                "employeeId": "H1-RN175",
+                "employeeName": "Miles Shaw",
+                "unitId": "H1-U7",
+                "location": "Orthopedics",
+                "role": "RN",
+                "a": 420,
+                "b": 1140
+              },
+              {
+                "id": "c5WrdimBm85LzA2U2suaX0Cy_BG6gDFba3E2Pb2NCAk",
+                "employeeId": "H1-RN176",
+                "employeeName": "Priya Shaw",
+                "unitId": "H1-U7",
+                "location": "Orthopedics",
+                "role": "RN",
+                "a": 1140,
+                "b": 1860
+              },
+              {
+                "id": "XFAR7UL6PfZlSQq3DTAzw6qRy8cksIwNUb49h56kCHI",
+                "employeeId": "H1-RN177",
+                "employeeName": "Omar Shaw",
+                "unitId": "H1-U7",
+                "location": "Orthopedics",
+                "role": "RN",
+                "a": 420,
+                "b": 1140
+              },
+              {
+                "id": "hNszLtcpMAUsG9mBBUv6QX8Q-olRafQuex44lj0zf7A",
+                "employeeId": "H1-RN178",
+                "employeeName": "Lina Shaw",
+                "unitId": "H1-U7",
+                "location": "Orthopedics",
+                "role": "RN",
+                "a": 1140,
+                "b": 1860
+              },
+              {
+                "id": "rTnYGjhnGu2vFs9ReVJOjP_Ak4FoV0DL19cvKD3I3-M",
+                "employeeId": "H1-RN179",
+                "employeeName": "Eli Shaw",
+                "unitId": "H1-U7",
+                "location": "Orthopedics",
+                "role": "RN",
+                "a": 420,
+                "b": 1140
+              },
+              {
+                "id": "vapK9_4U0ucOuTDMh6ESeOWpq7rMc1nEut4aKI_w0Is",
+                "employeeId": "H1-RN180",
+                "employeeName": "Ana Shaw",
+                "unitId": "H1-U7",
+                "location": "Orthopedics",
+                "role": "RN",
+                "a": 1140,
+                "b": 1860
+              },
+              {
+                "id": "WiSHUZB7jrxvnpfOXLIi8BtJIca1yMD6l4u7-75I9UA",
+                "employeeId": "H1-RN181",
+                "employeeName": "Alex Brown",
+                "unitId": "H1-U7",
+                "location": "Orthopedics",
+                "role": "RN",
+                "a": 420,
+                "b": 1140
+              },
+              {
+                "id": "pq9dykUVU9gCqiIPhAnRInGD09UcZd2q4Dxz0RJmtBo",
+                "employeeId": "H1-RN182",
+                "employeeName": "Jamie Brown",
+                "unitId": "H1-U7",
+                "location": "Orthopedics",
+                "role": "RN",
+                "a": 1140,
+                "b": 1860
+              },
+              {
+                "id": "RfSRpkEPxbb4hNyoEqGUgqnkdh1dKVIx8YAdONITjk8",
+                "employeeId": "H1-RN183",
+                "employeeName": "Riley Brown",
+                "unitId": "H1-U7",
+                "location": "Orthopedics",
+                "role": "RN",
+                "a": 420,
+                "b": 1140
+              },
+              {
+                "id": "SXG0toUbpF8hiUhtt6g3KhFxtyf9IfcjVmTBAd3KxB8",
+                "employeeId": "H1-RN184",
+                "employeeName": "Taylor Brown",
+                "unitId": "H1-U7",
+                "location": "Orthopedics",
+                "role": "RN",
+                "a": 1140,
+                "b": 1860
+              },
+              {
+                "id": "LcrcXcvG7Z8IZNkcqt5wvi2AthPeggnqfN2yjMo45LQ",
+                "employeeId": "H1-RN185",
+                "employeeName": "Parker Brown",
+                "unitId": "H1-U7",
+                "location": "Orthopedics",
+                "role": "RN",
+                "a": 420,
+                "b": 1140
+              },
+              {
+                "id": "lQATMSsg26z5xFpD2JfdCrK20cRMBw1ZwJh9wC-DFyA",
+                "employeeId": "H1-RN186",
+                "employeeName": "Olivia Brown",
+                "unitId": "H1-U7",
+                "location": "Orthopedics",
+                "role": "RN",
+                "a": 1140,
+                "b": 1860
+              },
+              {
+                "id": "xGEu3WAbdfqgHVgpnE0kBBTbtcvQZSG-ICbGBIYvc2o",
+                "employeeId": "H1-RN198",
+                "employeeName": "James Brown",
+                "unitId": "H1-U8",
+                "location": "Emergency",
+                "role": "RN",
+                "a": 420,
+                "b": 900
+              },
+              {
+                "id": "X8ZkqGzsgbeDgyKJu0pXMf-NHyqKKpzjrQzsTlNf9VU",
+                "employeeId": "H1-RN199",
+                "employeeName": "Nadia Brown",
+                "unitId": "H1-U8",
+                "location": "Emergency",
+                "role": "RN",
+                "a": 900,
+                "b": 1380
+              },
+              {
+                "id": "HqWZtlEwbZc0SWx8RJZ8txxWxVe0hvWxTlgBWxLSsB0",
+                "employeeId": "H1-RN200",
+                "employeeName": "Ben Brown",
+                "unitId": "H1-U8",
+                "location": "Emergency",
+                "role": "RN",
+                "a": 1380,
+                "b": 1860
+              },
+              {
+                "id": "Fccm0Cb-M2vM1f09ta32zS6xiVy7qdr9def-LvQ9Blc",
+                "employeeId": "H1-RN201",
+                "employeeName": "Ruby Brown",
+                "unitId": "H1-U8",
+                "location": "Emergency",
+                "role": "RN",
+                "a": 420,
+                "b": 1140
+              },
+              {
+                "id": "8HKt-obkmlf-L7x49rLrxJmPxs9Cj1OA-z8plH7NlbM",
+                "employeeId": "H1-RN202",
+                "employeeName": "Emma Brown",
+                "unitId": "H1-U8",
+                "location": "Emergency",
+                "role": "RN",
+                "a": 1140,
+                "b": 1860
+              },
+              {
+                "id": "DfUN3lNJRhoV-iv4eSvtzeehze66h1lPrsROP51sGdI",
+                "employeeId": "H1-RN203",
+                "employeeName": "Vivian Brown",
+                "unitId": "H1-U8",
+                "location": "Emergency",
+                "role": "RN",
+                "a": 420,
+                "b": 1140
+              },
+              {
+                "id": "eacSVK8RrLWckGxcrzNul8OXOdAzLz5y4H0AVtb5q98",
+                "employeeId": "H1-RN204",
+                "employeeName": "Ava Brown",
+                "unitId": "H1-U8",
+                "location": "Emergency",
+                "role": "RN",
+                "a": 1140,
+                "b": 1860
+              },
+              {
+                "id": "8V8_cJnB-hSm5rEysFtF81B3898qOUO6Fl0aVJDIpbA",
+                "employeeId": "H1-RN205",
+                "employeeName": "Miles Brown",
+                "unitId": "H1-U8",
+                "location": "Emergency",
+                "role": "RN",
+                "a": 420,
+                "b": 1140
+              },
+              {
+                "id": "e54PAUr5RnlocqgOA67GldbnXSVfoeHhsKBHKRoQmTw",
+                "employeeId": "H1-RN206",
+                "employeeName": "Priya Brown",
+                "unitId": "H1-U8",
+                "location": "Emergency",
+                "role": "RN",
+                "a": 1140,
+                "b": 1860
+              },
+              {
+                "id": "ZMdmbHmulwIcROiBOEVl5MujJH_TQSZRMYkJMsdrKxs",
+                "employeeId": "H1-RN207",
+                "employeeName": "Omar Brown",
+                "unitId": "H1-U8",
+                "location": "Emergency",
+                "role": "RN",
+                "a": 420,
+                "b": 1140
+              },
+              {
+                "id": "NKW7gdzrvdeDT62Xk33qxq6NHaot1zt-qf1MwLH5L8Q",
+                "employeeId": "H1-RN208",
+                "employeeName": "Lina Brown",
+                "unitId": "H1-U8",
+                "location": "Emergency",
+                "role": "RN",
+                "a": 1140,
+                "b": 1860
+              },
+              {
+                "id": "Vj4trJ7efytElyU8ISgTj8RIncQuUWjZDCOMGOkIqgE",
+                "employeeId": "H1-RN209",
+                "employeeName": "Eli Brown",
+                "unitId": "H1-U8",
+                "location": "Emergency",
+                "role": "RN",
+                "a": 420,
+                "b": 1140
+              },
+              {
+                "id": "10KbgpGG1QR3Zw9PfDXNBSpU_C3vA1ElrJbbnF9N0yw",
+                "employeeId": "H1-RN210",
+                "employeeName": "Ana Brown",
+                "unitId": "H1-U8",
+                "location": "Emergency",
+                "role": "RN",
+                "a": 1140,
+                "b": 1860
+              },
+              {
+                "id": "Xp-I1W-73wPAm3Kx6sqFcWQPwNHx_BGEBKKkU2P2vVY",
+                "employeeId": "H1-RN211",
+                "employeeName": "Alex Ali",
+                "unitId": "H1-U8",
+                "location": "Emergency",
+                "role": "RN",
+                "a": 420,
+                "b": 1140
+              },
+              {
+                "id": "XLtgazOKdOIhoYAOKnW_dJUcthzW61ZOpumKIqbfDrk",
+                "employeeId": "H1-RN212",
+                "employeeName": "Jamie Ali",
+                "unitId": "H1-U8",
+                "location": "Emergency",
+                "role": "RN",
+                "a": 1140,
+                "b": 1560
+              }
+            ],
+            "issues": [
+              "James Wilson · Telemetry · 07:00–19:00 · Approved leave conflicts with this interval."
+            ],
+            "vacancies": [
+              {
+                "unitId": "H1-U2",
+                "location": "Stepdown",
+                "a": 675,
+                "b": 900,
+                "n": 1
+              },
+              {
+                "unitId": "H1-U8",
+                "location": "Emergency",
+                "a": 1560,
+                "b": 1860,
+                "n": 1
+              }
+            ],
+            "demand": "Synthetic workload and saved assessments"
+          },
+          "approvedBy": "Priya Shah — Nurse Manager",
+          "approvedAt": "2026-12-15T05:50:00Z",
+          "publishedBy": "Priya Shah — Nurse Manager",
+          "publishedAt": "2026-12-15T05:55:00Z",
+          "followUp": {
+            "owner": "Central Staffing",
+            "plan": "Synthetic coverage review for open unit intervals."
+          },
+          "notices": [
+            {
+              "employeeId": "H1-RN001",
+              "deadline": "2026-12-15T12:00:00Z",
+              "history": [
+                {
+                  "state": "Sent",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                },
+                {
+                  "state": "Delivered",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                }
+              ]
+            },
+            {
+              "employeeId": "H1-RN002",
+              "deadline": "2026-12-15T12:00:00Z",
+              "history": [
+                {
+                  "state": "Sent",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                },
+                {
+                  "state": "Delivered",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                },
+                {
+                  "state": "Viewed",
+                  "at": "2026-12-15T06:15:00Z",
+                  "actor": "James Wilson — Staff Nurse"
+                },
+                {
+                  "state": "Acknowledged",
+                  "at": "2026-12-15T06:15:00Z",
+                  "actor": "James Wilson — Staff Nurse"
+                }
+              ]
+            },
+            {
+              "employeeId": "H1-RN003",
+              "deadline": "2026-12-15T12:00:00Z",
+              "history": [
+                {
+                  "state": "Sent",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                },
+                {
+                  "state": "Delivered",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                }
+              ]
+            },
+            {
+              "employeeId": "H1-RN004",
+              "deadline": "2026-12-15T12:00:00Z",
+              "history": [
+                {
+                  "state": "Sent",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                },
+                {
+                  "state": "Delivered",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                }
+              ]
+            },
+            {
+              "employeeId": "H1-RN005",
+              "deadline": "2026-12-15T12:00:00Z",
+              "history": [
+                {
+                  "state": "Sent",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                },
+                {
+                  "state": "Delivered",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                }
+              ]
+            },
+            {
+              "employeeId": "H1-RN006",
+              "deadline": "2026-12-15T12:00:00Z",
+              "history": [
+                {
+                  "state": "Sent",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                },
+                {
+                  "state": "Delivered",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                }
+              ]
+            },
+            {
+              "employeeId": "H1-RN007",
+              "deadline": "2026-12-15T12:00:00Z",
+              "history": [
+                {
+                  "state": "Sent",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                },
+                {
+                  "state": "Delivered",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                }
+              ]
+            },
+            {
+              "employeeId": "H1-RN008",
+              "deadline": "2026-12-15T12:00:00Z",
+              "history": [
+                {
+                  "state": "Sent",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                },
+                {
+                  "state": "Delivered",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                }
+              ]
+            },
+            {
+              "employeeId": "H1-RN009",
+              "deadline": "2026-12-15T12:00:00Z",
+              "history": [
+                {
+                  "state": "Sent",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                },
+                {
+                  "state": "Delivered",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                }
+              ]
+            },
+            {
+              "employeeId": "H1-RN010",
+              "deadline": "2026-12-15T12:00:00Z",
+              "history": [
+                {
+                  "state": "Sent",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                },
+                {
+                  "state": "Delivered",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                }
+              ]
+            },
+            {
+              "employeeId": "H1-RN011",
+              "deadline": "2026-12-15T12:00:00Z",
+              "history": [
+                {
+                  "state": "Sent",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                },
+                {
+                  "state": "Delivered",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                }
+              ]
+            },
+            {
+              "employeeId": "H1-RN012",
+              "deadline": "2026-12-15T12:00:00Z",
+              "history": [
+                {
+                  "state": "Sent",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                },
+                {
+                  "state": "Delivered",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                }
+              ]
+            },
+            {
+              "employeeId": "H1-RN013",
+              "deadline": "2026-12-15T12:00:00Z",
+              "history": [
+                {
+                  "state": "Sent",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                },
+                {
+                  "state": "Delivered",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                }
+              ]
+            },
+            {
+              "employeeId": "H1-RN014",
+              "deadline": "2026-12-15T12:00:00Z",
+              "history": [
+                {
+                  "state": "Sent",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                },
+                {
+                  "state": "Delivered",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                }
+              ]
+            },
+            {
+              "employeeId": "H1-RN016",
+              "deadline": "2026-12-15T12:00:00Z",
+              "history": [
+                {
+                  "state": "Sent",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                },
+                {
+                  "state": "Delivered",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                }
+              ]
+            },
+            {
+              "employeeId": "H1-RN017",
+              "deadline": "2026-12-15T12:00:00Z",
+              "history": [
+                {
+                  "state": "Sent",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                },
+                {
+                  "state": "Delivered",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                }
+              ]
+            },
+            {
+              "employeeId": "H1-RN018",
+              "deadline": "2026-12-15T12:00:00Z",
+              "history": [
+                {
+                  "state": "Sent",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                },
+                {
+                  "state": "Delivered",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                }
+              ]
+            },
+            {
+              "employeeId": "H1-RN019",
+              "deadline": "2026-12-15T12:00:00Z",
+              "history": [
+                {
+                  "state": "Sent",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                },
+                {
+                  "state": "Delivered",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                }
+              ]
+            },
+            {
+              "employeeId": "H1-RN042",
+              "deadline": "2026-12-15T12:00:00Z",
+              "history": [
+                {
+                  "state": "Sent",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                },
+                {
+                  "state": "Delivered",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                }
+              ]
+            },
+            {
+              "employeeId": "H1-RN043",
+              "deadline": "2026-12-15T12:00:00Z",
+              "history": [
+                {
+                  "state": "Sent",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                },
+                {
+                  "state": "Delivered",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                }
+              ]
+            },
+            {
+              "employeeId": "H1-RN044",
+              "deadline": "2026-12-15T12:00:00Z",
+              "history": [
+                {
+                  "state": "Sent",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                },
+                {
+                  "state": "Delivered",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                }
+              ]
+            },
+            {
+              "employeeId": "H1-RN045",
+              "deadline": "2026-12-15T12:00:00Z",
+              "history": [
+                {
+                  "state": "Sent",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                },
+                {
+                  "state": "Delivered",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                }
+              ]
+            },
+            {
+              "employeeId": "H1-RN046",
+              "deadline": "2026-12-15T12:00:00Z",
+              "history": [
+                {
+                  "state": "Sent",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                },
+                {
+                  "state": "Delivered",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                }
+              ]
+            },
+            {
+              "employeeId": "H1-RN068",
+              "deadline": "2026-12-15T12:00:00Z",
+              "history": [
+                {
+                  "state": "Sent",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                },
+                {
+                  "state": "Delivered",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                }
+              ]
+            },
+            {
+              "employeeId": "H1-RN069",
+              "deadline": "2026-12-15T12:00:00Z",
+              "history": [
+                {
+                  "state": "Sent",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                },
+                {
+                  "state": "Delivered",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                }
+              ]
+            },
+            {
+              "employeeId": "H1-RN070",
+              "deadline": "2026-12-15T12:00:00Z",
+              "history": [
+                {
+                  "state": "Sent",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                },
+                {
+                  "state": "Delivered",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                }
+              ]
+            },
+            {
+              "employeeId": "H1-RN094",
+              "deadline": "2026-12-15T12:00:00Z",
+              "history": [
+                {
+                  "state": "Sent",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                },
+                {
+                  "state": "Delivered",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                }
+              ]
+            },
+            {
+              "employeeId": "H1-RN095",
+              "deadline": "2026-12-15T12:00:00Z",
+              "history": [
+                {
+                  "state": "Sent",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                },
+                {
+                  "state": "Delivered",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                }
+              ]
+            },
+            {
+              "employeeId": "H1-RN096",
+              "deadline": "2026-12-15T12:00:00Z",
+              "history": [
+                {
+                  "state": "Sent",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                },
+                {
+                  "state": "Delivered",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                }
+              ]
+            },
+            {
+              "employeeId": "H1-RN097",
+              "deadline": "2026-12-15T12:00:00Z",
+              "history": [
+                {
+                  "state": "Sent",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                },
+                {
+                  "state": "Delivered",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                }
+              ]
+            },
+            {
+              "employeeId": "H1-RN098",
+              "deadline": "2026-12-15T12:00:00Z",
+              "history": [
+                {
+                  "state": "Sent",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                },
+                {
+                  "state": "Delivered",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                }
+              ]
+            },
+            {
+              "employeeId": "H1-RN099",
+              "deadline": "2026-12-15T12:00:00Z",
+              "history": [
+                {
+                  "state": "Sent",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                },
+                {
+                  "state": "Delivered",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                }
+              ]
+            },
+            {
+              "employeeId": "H1-RN100",
+              "deadline": "2026-12-15T12:00:00Z",
+              "history": [
+                {
+                  "state": "Sent",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                },
+                {
+                  "state": "Delivered",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                }
+              ]
+            },
+            {
+              "employeeId": "H1-RN101",
+              "deadline": "2026-12-15T12:00:00Z",
+              "history": [
+                {
+                  "state": "Sent",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                },
+                {
+                  "state": "Delivered",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                }
+              ]
+            },
+            {
+              "employeeId": "H1-RN102",
+              "deadline": "2026-12-15T12:00:00Z",
+              "history": [
+                {
+                  "state": "Sent",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                },
+                {
+                  "state": "Delivered",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                }
+              ]
+            },
+            {
+              "employeeId": "H1-RN103",
+              "deadline": "2026-12-15T12:00:00Z",
+              "history": [
+                {
+                  "state": "Sent",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                },
+                {
+                  "state": "Delivered",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                }
+              ]
+            },
+            {
+              "employeeId": "H1-RN104",
+              "deadline": "2026-12-15T12:00:00Z",
+              "history": [
+                {
+                  "state": "Sent",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                },
+                {
+                  "state": "Delivered",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                }
+              ]
+            },
+            {
+              "employeeId": "H1-RN105",
+              "deadline": "2026-12-15T12:00:00Z",
+              "history": [
+                {
+                  "state": "Sent",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                },
+                {
+                  "state": "Delivered",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                }
+              ]
+            },
+            {
+              "employeeId": "H1-RN106",
+              "deadline": "2026-12-15T12:00:00Z",
+              "history": [
+                {
+                  "state": "Sent",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                },
+                {
+                  "state": "Delivered",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                }
+              ]
+            },
+            {
+              "employeeId": "H1-RN107",
+              "deadline": "2026-12-15T12:00:00Z",
+              "history": [
+                {
+                  "state": "Sent",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                },
+                {
+                  "state": "Delivered",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                }
+              ]
+            },
+            {
+              "employeeId": "H1-RN108",
+              "deadline": "2026-12-15T12:00:00Z",
+              "history": [
+                {
+                  "state": "Sent",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                },
+                {
+                  "state": "Delivered",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                }
+              ]
+            },
+            {
+              "employeeId": "H1-RN120",
+              "deadline": "2026-12-15T12:00:00Z",
+              "history": [
+                {
+                  "state": "Sent",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                },
+                {
+                  "state": "Delivered",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                }
+              ]
+            },
+            {
+              "employeeId": "H1-RN121",
+              "deadline": "2026-12-15T12:00:00Z",
+              "history": [
+                {
+                  "state": "Sent",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                },
+                {
+                  "state": "Delivered",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                }
+              ]
+            },
+            {
+              "employeeId": "H1-RN122",
+              "deadline": "2026-12-15T12:00:00Z",
+              "history": [
+                {
+                  "state": "Sent",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                },
+                {
+                  "state": "Delivered",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                }
+              ]
+            },
+            {
+              "employeeId": "H1-RN123",
+              "deadline": "2026-12-15T12:00:00Z",
+              "history": [
+                {
+                  "state": "Sent",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                },
+                {
+                  "state": "Delivered",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                }
+              ]
+            },
+            {
+              "employeeId": "H1-RN124",
+              "deadline": "2026-12-15T12:00:00Z",
+              "history": [
+                {
+                  "state": "Sent",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                },
+                {
+                  "state": "Delivered",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                }
+              ]
+            },
+            {
+              "employeeId": "H1-RN125",
+              "deadline": "2026-12-15T12:00:00Z",
+              "history": [
+                {
+                  "state": "Sent",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                },
+                {
+                  "state": "Delivered",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                }
+              ]
+            },
+            {
+              "employeeId": "H1-RN126",
+              "deadline": "2026-12-15T12:00:00Z",
+              "history": [
+                {
+                  "state": "Sent",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                },
+                {
+                  "state": "Delivered",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                }
+              ]
+            },
+            {
+              "employeeId": "H1-RN127",
+              "deadline": "2026-12-15T12:00:00Z",
+              "history": [
+                {
+                  "state": "Sent",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                },
+                {
+                  "state": "Delivered",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                }
+              ]
+            },
+            {
+              "employeeId": "H1-RN128",
+              "deadline": "2026-12-15T12:00:00Z",
+              "history": [
+                {
+                  "state": "Sent",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                },
+                {
+                  "state": "Delivered",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                }
+              ]
+            },
+            {
+              "employeeId": "H1-RN129",
+              "deadline": "2026-12-15T12:00:00Z",
+              "history": [
+                {
+                  "state": "Sent",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                },
+                {
+                  "state": "Delivered",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                }
+              ]
+            },
+            {
+              "employeeId": "H1-RN130",
+              "deadline": "2026-12-15T12:00:00Z",
+              "history": [
+                {
+                  "state": "Sent",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                },
+                {
+                  "state": "Delivered",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                }
+              ]
+            },
+            {
+              "employeeId": "H1-RN131",
+              "deadline": "2026-12-15T12:00:00Z",
+              "history": [
+                {
+                  "state": "Sent",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                },
+                {
+                  "state": "Delivered",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                }
+              ]
+            },
+            {
+              "employeeId": "H1-RN132",
+              "deadline": "2026-12-15T12:00:00Z",
+              "history": [
+                {
+                  "state": "Sent",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                },
+                {
+                  "state": "Delivered",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                }
+              ]
+            },
+            {
+              "employeeId": "H1-RN133",
+              "deadline": "2026-12-15T12:00:00Z",
+              "history": [
+                {
+                  "state": "Sent",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                },
+                {
+                  "state": "Delivered",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                }
+              ]
+            },
+            {
+              "employeeId": "H1-RN134",
+              "deadline": "2026-12-15T12:00:00Z",
+              "history": [
+                {
+                  "state": "Sent",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                },
+                {
+                  "state": "Delivered",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                }
+              ]
+            },
+            {
+              "employeeId": "H1-RN146",
+              "deadline": "2026-12-15T12:00:00Z",
+              "history": [
+                {
+                  "state": "Sent",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                },
+                {
+                  "state": "Delivered",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                }
+              ]
+            },
+            {
+              "employeeId": "H1-RN147",
+              "deadline": "2026-12-15T12:00:00Z",
+              "history": [
+                {
+                  "state": "Sent",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                },
+                {
+                  "state": "Delivered",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                }
+              ]
+            },
+            {
+              "employeeId": "H1-RN148",
+              "deadline": "2026-12-15T12:00:00Z",
+              "history": [
+                {
+                  "state": "Sent",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                },
+                {
+                  "state": "Delivered",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                }
+              ]
+            },
+            {
+              "employeeId": "H1-RN149",
+              "deadline": "2026-12-15T12:00:00Z",
+              "history": [
+                {
+                  "state": "Sent",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                },
+                {
+                  "state": "Delivered",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                }
+              ]
+            },
+            {
+              "employeeId": "H1-RN150",
+              "deadline": "2026-12-15T12:00:00Z",
+              "history": [
+                {
+                  "state": "Sent",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                },
+                {
+                  "state": "Delivered",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                }
+              ]
+            },
+            {
+              "employeeId": "H1-RN151",
+              "deadline": "2026-12-15T12:00:00Z",
+              "history": [
+                {
+                  "state": "Sent",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                },
+                {
+                  "state": "Delivered",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                }
+              ]
+            },
+            {
+              "employeeId": "H1-RN152",
+              "deadline": "2026-12-15T12:00:00Z",
+              "history": [
+                {
+                  "state": "Sent",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                },
+                {
+                  "state": "Delivered",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                }
+              ]
+            },
+            {
+              "employeeId": "H1-RN153",
+              "deadline": "2026-12-15T12:00:00Z",
+              "history": [
+                {
+                  "state": "Sent",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                },
+                {
+                  "state": "Delivered",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                }
+              ]
+            },
+            {
+              "employeeId": "H1-RN154",
+              "deadline": "2026-12-15T12:00:00Z",
+              "history": [
+                {
+                  "state": "Sent",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                },
+                {
+                  "state": "Delivered",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                }
+              ]
+            },
+            {
+              "employeeId": "H1-RN155",
+              "deadline": "2026-12-15T12:00:00Z",
+              "history": [
+                {
+                  "state": "Sent",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                },
+                {
+                  "state": "Delivered",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                }
+              ]
+            },
+            {
+              "employeeId": "H1-RN156",
+              "deadline": "2026-12-15T12:00:00Z",
+              "history": [
+                {
+                  "state": "Sent",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                },
+                {
+                  "state": "Delivered",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                }
+              ]
+            },
+            {
+              "employeeId": "H1-RN157",
+              "deadline": "2026-12-15T12:00:00Z",
+              "history": [
+                {
+                  "state": "Sent",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                },
+                {
+                  "state": "Delivered",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                }
+              ]
+            },
+            {
+              "employeeId": "H1-RN158",
+              "deadline": "2026-12-15T12:00:00Z",
+              "history": [
+                {
+                  "state": "Sent",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                },
+                {
+                  "state": "Delivered",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                }
+              ]
+            },
+            {
+              "employeeId": "H1-RN159",
+              "deadline": "2026-12-15T12:00:00Z",
+              "history": [
+                {
+                  "state": "Sent",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                },
+                {
+                  "state": "Delivered",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                }
+              ]
+            },
+            {
+              "employeeId": "H1-RN160",
+              "deadline": "2026-12-15T12:00:00Z",
+              "history": [
+                {
+                  "state": "Sent",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                },
+                {
+                  "state": "Delivered",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                }
+              ]
+            },
+            {
+              "employeeId": "H1-RN172",
+              "deadline": "2026-12-15T12:00:00Z",
+              "history": [
+                {
+                  "state": "Sent",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                },
+                {
+                  "state": "Delivered",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                }
+              ]
+            },
+            {
+              "employeeId": "H1-RN173",
+              "deadline": "2026-12-15T12:00:00Z",
+              "history": [
+                {
+                  "state": "Sent",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                },
+                {
+                  "state": "Delivered",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                }
+              ]
+            },
+            {
+              "employeeId": "H1-RN174",
+              "deadline": "2026-12-15T12:00:00Z",
+              "history": [
+                {
+                  "state": "Sent",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                },
+                {
+                  "state": "Delivered",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                }
+              ]
+            },
+            {
+              "employeeId": "H1-RN175",
+              "deadline": "2026-12-15T12:00:00Z",
+              "history": [
+                {
+                  "state": "Sent",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                },
+                {
+                  "state": "Delivered",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                }
+              ]
+            },
+            {
+              "employeeId": "H1-RN176",
+              "deadline": "2026-12-15T12:00:00Z",
+              "history": [
+                {
+                  "state": "Sent",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                },
+                {
+                  "state": "Delivered",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                }
+              ]
+            },
+            {
+              "employeeId": "H1-RN177",
+              "deadline": "2026-12-15T12:00:00Z",
+              "history": [
+                {
+                  "state": "Sent",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                },
+                {
+                  "state": "Delivered",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                }
+              ]
+            },
+            {
+              "employeeId": "H1-RN178",
+              "deadline": "2026-12-15T12:00:00Z",
+              "history": [
+                {
+                  "state": "Sent",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                },
+                {
+                  "state": "Delivered",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                }
+              ]
+            },
+            {
+              "employeeId": "H1-RN179",
+              "deadline": "2026-12-15T12:00:00Z",
+              "history": [
+                {
+                  "state": "Sent",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                },
+                {
+                  "state": "Delivered",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                }
+              ]
+            },
+            {
+              "employeeId": "H1-RN180",
+              "deadline": "2026-12-15T12:00:00Z",
+              "history": [
+                {
+                  "state": "Sent",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                },
+                {
+                  "state": "Delivered",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                }
+              ]
+            },
+            {
+              "employeeId": "H1-RN181",
+              "deadline": "2026-12-15T12:00:00Z",
+              "history": [
+                {
+                  "state": "Sent",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                },
+                {
+                  "state": "Delivered",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                }
+              ]
+            },
+            {
+              "employeeId": "H1-RN182",
+              "deadline": "2026-12-15T12:00:00Z",
+              "history": [
+                {
+                  "state": "Sent",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                },
+                {
+                  "state": "Delivered",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                }
+              ]
+            },
+            {
+              "employeeId": "H1-RN183",
+              "deadline": "2026-12-15T12:00:00Z",
+              "history": [
+                {
+                  "state": "Sent",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                },
+                {
+                  "state": "Delivered",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                }
+              ]
+            },
+            {
+              "employeeId": "H1-RN184",
+              "deadline": "2026-12-15T12:00:00Z",
+              "history": [
+                {
+                  "state": "Sent",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                },
+                {
+                  "state": "Delivered",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                }
+              ]
+            },
+            {
+              "employeeId": "H1-RN185",
+              "deadline": "2026-12-15T12:00:00Z",
+              "history": [
+                {
+                  "state": "Sent",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                },
+                {
+                  "state": "Delivered",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                }
+              ]
+            },
+            {
+              "employeeId": "H1-RN186",
+              "deadline": "2026-12-15T12:00:00Z",
+              "history": [
+                {
+                  "state": "Sent",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                },
+                {
+                  "state": "Delivered",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                }
+              ]
+            },
+            {
+              "employeeId": "H1-RN198",
+              "deadline": "2026-12-15T12:00:00Z",
+              "history": [
+                {
+                  "state": "Sent",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                },
+                {
+                  "state": "Delivered",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                }
+              ]
+            },
+            {
+              "employeeId": "H1-RN199",
+              "deadline": "2026-12-15T12:00:00Z",
+              "history": [
+                {
+                  "state": "Sent",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                },
+                {
+                  "state": "Delivered",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                }
+              ]
+            },
+            {
+              "employeeId": "H1-RN200",
+              "deadline": "2026-12-15T12:00:00Z",
+              "history": [
+                {
+                  "state": "Sent",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                },
+                {
+                  "state": "Delivered",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                }
+              ]
+            },
+            {
+              "employeeId": "H1-RN201",
+              "deadline": "2026-12-15T12:00:00Z",
+              "history": [
+                {
+                  "state": "Sent",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                },
+                {
+                  "state": "Delivered",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                }
+              ]
+            },
+            {
+              "employeeId": "H1-RN202",
+              "deadline": "2026-12-15T12:00:00Z",
+              "history": [
+                {
+                  "state": "Sent",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                },
+                {
+                  "state": "Delivered",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                }
+              ]
+            },
+            {
+              "employeeId": "H1-RN203",
+              "deadline": "2026-12-15T12:00:00Z",
+              "history": [
+                {
+                  "state": "Sent",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                },
+                {
+                  "state": "Delivered",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                }
+              ]
+            },
+            {
+              "employeeId": "H1-RN204",
+              "deadline": "2026-12-15T12:00:00Z",
+              "history": [
+                {
+                  "state": "Sent",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                },
+                {
+                  "state": "Delivered",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                }
+              ]
+            },
+            {
+              "employeeId": "H1-RN205",
+              "deadline": "2026-12-15T12:00:00Z",
+              "history": [
+                {
+                  "state": "Sent",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                },
+                {
+                  "state": "Delivered",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                }
+              ]
+            },
+            {
+              "employeeId": "H1-RN206",
+              "deadline": "2026-12-15T12:00:00Z",
+              "history": [
+                {
+                  "state": "Sent",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                },
+                {
+                  "state": "Delivered",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                }
+              ]
+            },
+            {
+              "employeeId": "H1-RN207",
+              "deadline": "2026-12-15T12:00:00Z",
+              "history": [
+                {
+                  "state": "Sent",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                },
+                {
+                  "state": "Delivered",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                }
+              ]
+            },
+            {
+              "employeeId": "H1-RN208",
+              "deadline": "2026-12-15T12:00:00Z",
+              "history": [
+                {
+                  "state": "Sent",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                },
+                {
+                  "state": "Delivered",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                }
+              ]
+            },
+            {
+              "employeeId": "H1-RN209",
+              "deadline": "2026-12-15T12:00:00Z",
+              "history": [
+                {
+                  "state": "Sent",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                },
+                {
+                  "state": "Delivered",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                }
+              ]
+            },
+            {
+              "employeeId": "H1-RN210",
+              "deadline": "2026-12-15T12:00:00Z",
+              "history": [
+                {
+                  "state": "Sent",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                },
+                {
+                  "state": "Delivered",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                }
+              ]
+            },
+            {
+              "employeeId": "H1-RN211",
+              "deadline": "2026-12-15T12:00:00Z",
+              "history": [
+                {
+                  "state": "Sent",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                },
+                {
+                  "state": "Delivered",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                }
+              ]
+            },
+            {
+              "employeeId": "H1-RN212",
+              "deadline": "2026-12-15T12:00:00Z",
+              "history": [
+                {
+                  "state": "Sent",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                },
+                {
+                  "state": "Delivered",
+                  "at": "2026-12-15T05:55:00Z",
+                  "actor": "Priya Shah — Nurse Manager"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "callouts": [
+        {
+          "id": "sample-callout",
+          "d": "2026-12-15",
+          "unitId": "H1-U1",
+          "employeeId": "H1-RN002",
+          "segmentId": "9E57XdIYL_GyiAfFhkng3iGrQE0lpO0dwiQSpuSnbIM",
+          "publicationId": "sample-publication",
+          "a": 900,
+          "b": 1140,
+          "reportedAt": "2026-12-15T15:00:00Z",
+          "reporter": "James Wilson — Staff Nurse",
+          "reporterRole": 4
+        }
+      ],
+      "staffing": [
+        {
+          "id": "sample-callout-job",
+          "d": "2026-12-15",
+          "u": 0,
+          "unitId": "H1-U1",
+          "a": 900,
+          "b": 1140,
+          "priority": "Urgent",
+          "reason": "Call-out",
+          "employeeId": null,
+          "travel": 0,
+          "sourceId": null,
+          "state": "Open",
+          "calloutId": "sample-callout",
+          "history": [
+            {
+              "state": "Open",
+              "action": "Call-out reported · Replacement requested",
+              "at": "2026-12-15T15:00:00Z",
+              "actor": "James Wilson — Staff Nurse",
+              "employeeId": null
+            }
+          ],
+          "from": null
+        }
+      ],
+      "acuityReviews": [
+        {
+          "id": "sample-acuity-review",
+          "unitId": "H1-U1",
+          "d": "2026-12-15",
+          "a": 420,
+          "floor": 6,
+          "reason": "Synthetic baseline staffing review",
+          "validMinutes": 60,
+          "at": "2026-12-15T07:00:00Z",
+          "actor": "Elena Brooks — Charge Nurse"
+        }
+      ],
+      "incidents": [
+        {
+          "id": "sample-operational-exception",
+          "d": "2026-12-15",
+          "unitId": "H1-U1",
+          "kind": "Operational exception",
+          "a": 900,
+          "severity": "Routine",
+          "responseMinutes": 60,
+          "owner": {
+            "name": "Daniel Reyes — House Supervisor",
+            "role": 3
+          },
+          "reportedBy": {
+            "name": "Jordan Mitchell — Central Staffing Coordinator",
+            "role": 0
+          },
+          "deadline": "2026-12-15T16:01:00Z",
+          "openedAt": "2026-12-15T15:00:00Z",
+          "status": "Resolved",
+          "initialEvidence": {
+            "t": 900
+          },
+          "latestEvidence": {
+            "t": 915
+          },
+          "history": [
+            {
+              "kind": "Opened",
+              "at": "2026-12-15T15:00:00Z",
+              "actor": "Jordan Mitchell — Central Staffing Coordinator",
+              "note": "Synthetic shift briefing follow-up",
+              "evidence": {
+                "t": 900
+              }
+            },
+            {
+              "kind": "Delivered",
+              "at": "2026-12-15T15:00:00Z",
+              "actor": "Jordan Mitchell — Central Staffing Coordinator",
+              "recipient": {
+                "name": "Jordan Mitchell — Central Staffing Coordinator",
+                "role": 0
+              }
+            },
+            {
+              "kind": "Failed",
+              "at": "2026-12-15T15:01:00Z",
+              "actor": "Jordan Mitchell — Central Staffing Coordinator",
+              "recipient": {
+                "name": "Jordan Mitchell — Central Staffing Coordinator",
+                "role": 0
+              },
+              "note": "Synthetic primary contact unavailable"
+            },
+            {
+              "kind": "Escalated",
+              "at": "2026-12-15T15:01:00Z",
+              "actor": "Jordan Mitchell — Central Staffing Coordinator",
+              "recipient": {
+                "name": "Daniel Reyes — House Supervisor",
+                "role": 3
+              },
+              "note": "Delivery failed. Routed to the backup."
+            },
+            {
+              "kind": "Delivered",
+              "at": "2026-12-15T15:01:00Z",
+              "actor": "Jordan Mitchell — Central Staffing Coordinator",
+              "recipient": {
+                "name": "Daniel Reyes — House Supervisor",
+                "role": 3
+              }
+            },
+            {
+              "kind": "Acknowledged",
+              "at": "2026-12-15T15:03:00Z",
+              "actor": "Daniel Reyes — House Supervisor",
+              "recipient": {
+                "name": "Daniel Reyes — House Supervisor",
+                "role": 3
+              }
+            },
+            {
+              "kind": "Resolved",
+              "at": "2026-12-15T15:15:00Z",
+              "actor": "Daniel Reyes — House Supervisor",
+              "note": "Synthetic briefing completed",
+              "evidence": {
+                "t": 915
+              }
+            }
+          ]
         }
       ]
     },

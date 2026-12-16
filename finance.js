@@ -62,5 +62,6 @@ function laborBoard(){
       <progress style="width:100%;accent-color:#087563" aria-label="${g.kind} cost" value="${g.base+g.premium}" max="${total.base+total.premium||1}"></progress>
       <small>${hours(g.minutes)} scheduled · ${hours(g.ot)} OT · ${usd(g.premium)} premium</small></div>`).join('')}</section>
     <p>${scenarios.has(db)?'Custom session rates':'Sample rates'} · Monday–Sunday projections include sample rosters, travel, paid breaks and relief. Each RN earns an illustrative 50% premium above 40 hours. Excludes differentials, benefits and unconfirmed offers. For scenario planning only.</p>
+    ${workPolicyPanel(date)}
     ${coordinator()?'<button class=primary onclick="go(15)">Compare offers in staffing requests →</button>':''}`
 }
