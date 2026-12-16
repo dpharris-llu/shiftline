@@ -32,14 +32,16 @@ function openWard(u){
   go(14)
 }
 function teamAt(u,t){
-  return D.s.filter(x=>x.u===u&&x.a<=t&&x.b>t&&db.staff[x.i].skills.includes(u))
-    .map(x=>({...db.staff[x.i],end:x.b}))
+  return coverageRoster(D).filter(x=>x.u===u&&x.a<=t&&x.b>t&&db.staff[x.i].skills.includes(u))
+    .map(x=>({...db.staff[x.i],relieves:x.relieves,end:x.relieves?x.b:D.s.find(y=>y.i===x.i&&y.u===u&&y.a<=t&&y.b>t).b}))
 }
 function rosterAt(u,t){
   const team=teamAt(u,t)
   const people=scored(D,u,t)
   // A past link cannot cover a later return after a gap in unit duty.
   for(const p of people){
+    const relief=team.find(n=>n.relieves&&n.relieves===p.rn)
+    if(relief&&D.s.some(x=>db.staff[x.i].id===p.rn&&x.u===u&&x.a<=p.a&&x.b>t)){p.rn=relief.id;continue}
     const nurse=team.find(n=>n.id===p.rn)
     if(!nurse||!D.s.some(x=>db.staff[x.i].id===p.rn&&x.u===u&&x.a<=p.a&&x.b>t))p.rn=null
   }
@@ -161,17 +163,18 @@ function timeControls(){
 function assignments(){
   const {team,people}=rosterAt(ward,atMinute)
   const open=people.filter(p=>!p.rn),busy=team.filter(n=>invalidLoad(people.filter(p=>p.rn===n.id)))
-  const write=mayPlan()
+  const temporary=breakRows().some(b=>occupied(b)&&b.u===ward&&b.a<=atMinute&&atMinute<breakEnd(b))
+  const write=mayPlan()&&!temporary
   function lane(n){
     const list=n?people.filter(p=>p.rn===n.id):open
     const error=n?invalidLoad(list):list.length>0
     return `<section class="lane pad" ${write?`ondragover="event.preventDefault();this.classList.add('target')" ondragleave="this.classList.remove('target')" ondrop="dropCase(event,'${n?.id||''}')"`:''}>
-      <div class=row><b>${n?esc(n.n):'Unassigned'}</b><span class="right badge ${error?'warn':''}">${n?laneLoad(list):list.length+' waiting'}</span></div>
+      <div class=row><b>${n?esc(n.n)+(n.relieves?' · covering '+nurseName(n.relieves):''):'Unassigned'}</b><span class="right badge ${error?'warn':''}">${n?laneLoad(list):list.length+' waiting'}</span></div>
       <p>${n?list.length+(list.length===1?' patient':' patients')+' · shift ends '+tm(n.end)+(error?' · Review load':''):'Waiting for an eligible RN'}</p>
       ${list.map(p=>`<button class="caseRow" ${write?`draggable="true" ondragstart="dragCase(event,'${p.id}')" onclick="caseEditor('${p.id}')"`:'disabled'}><span>${esc(p.id)}${p.dedicated?'<small> · 1:1</small>':''}</span><span class="badge right ${p.points>=3?'warn':''}">${p.points} pt</span></button>`).join('')||'<small>No patients</small>'}</section>`
   }
   return `<section class="planbar pad row"><select aria-label="Patient unit" onchange="ward=+this.value;render()">${units(ward)}</select>${timeControls()}
-    ${write?`<button class=right onclick="caseEditor()">＋ Admit</button><button class=primary onclick="balance()" ${!team.length||!people.length?'disabled':''}>Balance workload</button>`:'<small>Read only · switch to Charge Nurse to edit</small>'}</section>
+    ${write?`<button class=right onclick="caseEditor()">＋ Admit</button><button class=primary onclick="balance()" ${!team.length||!people.length?'disabled':''}>Balance workload</button>`:temporary?'<small>Break coverage · edit outside this interval</small>':'<small>Read only · switch to Charge Nurse to edit</small>'}</section>
     <div class=metrics>${[['Patients',people.length],['Scheduled / required RNs',team.length+' / '+required(ward,atMinute)],['Unassigned',open.length],['Overloaded RNs',busy.length]].map(([k,v])=>`<section>${k}<b>${v}</b></section>`).join('')}</div>
     <p>${write?'Drag a patient to a nurse or select a patient to edit. ':''}Capacity ${cap()} points per RN. Dedicated care reserves one RN. This simulated plan uses the scheduled roster. It does not confirm bedside presence.</p>
     <p class=danger role=alert id=careError></p>

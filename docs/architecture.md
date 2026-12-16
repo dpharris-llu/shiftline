@@ -1,6 +1,6 @@
 # Shiftline architecture
 
-The static page loads app.css and five classic scripts in order. JavaScript shares browser scope because existing interactive controls use inline handlers. Serve the entire directory from localhost or HTTPS.
+The static page loads app.css and six classic scripts in order. JavaScript shares browser scope because existing interactive controls use inline handlers. Serve the entire directory from localhost or HTTPS.
 
 | File | Responsibilities |
 | --- | --- |
@@ -9,6 +9,7 @@ The static page loads app.css and five classic scripts in order. JavaScript shar
 | network.js | Hospital setup, sample roster expansion, persistent identifiers, IndexedDB transactions, migration, administration and derived census |
 | clinical.js | Patient intervals, timed assessments, census changes, workload proposals, assignment validation and roster reconciliation |
 | staffing.js | Operational requests, role inbox, offer validation, release and arrival transactions |
+| breaks.js | Break planning, relief eligibility, interval coverage, handback and exception history |
 | start.js | Restore selected role, open database, report startup failures |
 
 ## Operational flow
@@ -41,3 +42,5 @@ Run `python tests/clinical.py http://127.0.0.1:3000/` against the same local ser
 ## Staffing regression
 
 Run `python tests/staffing.py http://127.0.0.1:3000/` against a local server. The isolated test checks the fresh schema, cross-role routing, stale source coverage, transit, delayed arrival, partial return, alternate employees, decline, missed arrival and mobile layout. Use `--fixture` to regenerate the example from a delayed float. The clinical test can independently generate a patient-focused example.
+
+Run `python tests/breaks.py http://127.0.0.1:3000/` for projected relief, handoff, interruptions, missed meals, uncovered minutes and persistence. Use `--fixture` to regenerate a break-focused example.

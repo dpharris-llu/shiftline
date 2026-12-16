@@ -1,6 +1,6 @@
 # Shiftline data dictionary
 
-**Schema 4 · release 3.3** · [JSON Schema](storage.schema.json) · [Complete synthetic example](example.json) · [Code map](architecture.md)
+**Schema 4 · release 3.4** · [JSON Schema](storage.schema.json) · [Complete synthetic example](example.json) · [Code map](architecture.md)
 
 ## Storage and migration
 
@@ -199,5 +199,24 @@ Action counts and latest updates are derived at render time. Open routes to coor
 | 4 · network | IndexedDB migration, stable references, three sites, eight units each, overnight timestamps, employment types, structured audit and configurable divisor. |
 | 4 · release 3.2 | Optional Day.care interval map. Existing data loads unchanged. The prior app cannot interpret saved patient plans. Preserve the IndexedDB snapshot before any rollback. |
 | 4 · release 3.3 | Optional Hospital.staffing, StaffingEvent history and Segment.caseId. Existing data needs no rewrite. Earlier clients do not enforce segment locks. Preserve the current snapshot before rollback. |
+| 4 · release 3.4 | Optional Day.breaks defaults to an empty list. No rewrite or database upgrade. Older clients ignore relief and schedule locks. Reload open tabs before editing. |
 
 For future changes, update this dictionary, the schema and fixture in the same commit. Record defaults, migrations and effects on older data. Verify a fresh load, an upgraded record and a save/reload. A breaking change needs explicit migration and recovery instructions before deployment.
+
+## Breaks and meals (release 3.4)
+
+Each Day may contain a `breaks` array. Records are hospital-local. The staffing day runs from minute 420 to 1860, including the next morning. Intervals include the start and exclude the end.
+
+| Field | Meaning |
+| --- | --- |
+| id, owner, relief | Unique break ID, scheduled employee ID and temporary employee ID. Null relief flags a gap. |
+| u, unitId | Unit index and stable ID. The owner's segment must contain the interval. Travel is excluded. |
+| type, minutes | Rest or Meal and intended duration of 1 to 120 minutes. |
+| a, b, stop | Planned start, planned end and optional actual handback minute. Absent or null stop uses b for projections. |
+| key, parent | Optional automatic planning key from employee, continuous tour start and rule offset. A resumed slot references the interrupted record by parent ID. |
+| status | Planned can become Active after handoff, Missed or Canceled. Active ends as Completed or Interrupted after handback. |
+| history | Array of actor display name and role, ISO timestamp at, action and reason strings. Automatic generation starts with empty histories and one batch audit entry. Use synthetic reasons only. |
+
+Adjacent pieces, including travel, form a tour. At 4, 6, 8 and 11 hours the planner targets offsets of 105, 240, 390 and 570 minutes respectively. The second slot is a 30-minute meal. Others are 15-minute rests. Generation is per unit, skips existing noncanceled keys, and may omit windows that cannot fit. Review short segments manually. These examples do not represent hospital or legal policy.
+
+The projected roster splits the original segment around the absence and adds a qualified, free relief employee for that interval. Missing relief reduces headcount. Missed and canceled records leave headcount unchanged. Interrupted records use the actual stop and allow a linked slot for remaining minutes. Recorded intervals reserve both employees against conflicting work. The timeline retains scheduled shift hours. Patient assignment views substitute the relief ID on a copy and are read-only during the interval. The original clinical record remains intact. No time clock, location or passkey fields change.

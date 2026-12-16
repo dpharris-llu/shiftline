@@ -7,7 +7,17 @@ Shiftline is a browser-based nursing scheduling prototype. It shows how partial 
 
 ## Project status
 
-[Open the interactive demo](https://dpharris-llu.github.io/shiftline/) on GitHub Pages. Release 3.3 uses browser schema 4. [Architecture](docs/architecture.md) · [Migration and data dictionary](docs/data-model.md)
+[Open the interactive demo](https://dpharris-llu.github.io/shiftline/) on GitHub Pages. Release 3.4 uses browser schema 4. [Architecture](docs/architecture.md) · [Migration and data dictionary](docs/data-model.md)
+
+## Try Release 3.4 break management
+
+1. Choose **Elena Brooks · Charge Nurse**. In **Patient assignments**, balance Telemetry workloads and apply the proposal.
+2. Open **Break management**, choose **Generate plan**, review relief assignments and save. Use **Add break** for a custom interval.
+3. Pick a covered slot and choose **Start**. Confirm the synthetic handoff. In **Patient assignments**, compare the roster during the break and at its end.
+4. Use **Interrupt**, record a reason and confirm handback. **Resume** schedules the remaining minutes. Or mark a planned meal **Missed** and open **Review**.
+5. Switch to **Staff Nurse** to see the selected employee’s own breaks and relief duties.
+
+The demo treats qualified employees without a conflicting assignment as possible relief. Confirm availability separately. Planning rules are illustrative. Coverage projections use planned times until handback is recorded. Breaks do not create punches or payroll transactions.
 
 ## Try Release 3.3 staffing requests
 

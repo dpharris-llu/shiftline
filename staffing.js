@@ -47,6 +47,7 @@ function candidate(r,i,travel){
   if(x&&(overlap.length>1||x.u===r.u||x.u===8||x.group||x.caseId||x.a>r.a||x.b<r.b))return {error:'Conflicting assignment or partial overlap.'}
   const depart=x?r.a-travel:r.a
   const back=x&&r.b<x.b?r.b+travel:r.b
+  if(reliefBusy(day,p.id,depart,back)||x&&breakDuty(day,x))return {error:'Break or relief conflict.'}
   if(x&&(depart<x.a||back>x.b))return {error:'Travel exceeds the source shift.'}
   if(jobs().some(y=>y!==r&&!closed(y)&&y.employeeId===p.id&&y.d===r.d&&y.a-y.travel<back&&y.b+y.travel>depart))return {error:'Another offer is pending.'}
   if(x&&gaps(x.u,day.s.filter(y=>y!==x),day).some(g=>g.a<back&&g.b>depart))return {error:'Sending unit needs replacement coverage.'}
@@ -134,6 +135,7 @@ function runJob(id,action){
       if(!db.staff[i].skills.includes(r.u))return 'Competency changed. Review with staffing.'
       const hold=day.s.find(x=>x.caseId===r.id&&x.u===8)
       if(r.from!==null&&!hold)return 'Missing travel record. Review with staffing.'
+      if(reliefBusy(day,db.staff[i].id,t,r.b))return "Conflicting relief duty."
       if(day.s.some(x=>x!==hold&&x.i===i&&x.a<r.b&&x.b>t))return 'New schedule conflict. Resolve it before confirming.'
       if(hold){
         const back=hold.b
