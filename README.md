@@ -6,17 +6,17 @@ Shiftline is a browser-based nursing scheduling prototype. It shows how partial 
 
 ## Project status
 
-[GitHub Pages](https://dpharris-llu.github.io/shiftline/) currently displays this README. The interactive demo is a separate, self-contained HTML file. To publish it here, add the demo as `index.html` alongside this README in the Pages publishing source.
+[Open the interactive demo](https://dpharris-llu.github.io/shiftline/) on GitHub Pages. The complete application is in `index.html`.
 
 ## Run the demo locally
 
-Open the standalone `Shiftline.html` in a browser. For a consistent browser storage location, put the file in its own folder, open a terminal there and run the following command with Python 3.
+Open the standalone `index.html` in a browser. For a consistent browser storage location, put the file in its own folder, open a terminal there and run the following command with Python 3.
 
 ```sh
 python3 -m http.server 3000 --bind 127.0.0.1
 ```
 
-Open [Shiftline on localhost](http://127.0.0.1:3000/Shiftline.html). No database, package installation or time clock hardware is required.
+Open [Shiftline on localhost](http://127.0.0.1:3000/index.html). No database, package installation or time clock hardware is required.
 
 ## Try a same-day float
 
