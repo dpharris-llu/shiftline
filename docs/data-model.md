@@ -1,6 +1,6 @@
 # Shiftline data dictionary
 
-**Schema 4 · release 3.5** · [JSON Schema](storage.schema.json) · [Complete synthetic example](example.json) · [Code map](architecture.md)
+**Schema 4 · release 3.6** · [JSON Schema](storage.schema.json) · [Complete synthetic example](example.json) · [Code map](architecture.md)
 
 ## Storage and migration
 
@@ -201,6 +201,7 @@ Action counts and latest updates are derived at render time. Open routes to coor
 | 4 · release 3.3 | Optional Hospital.staffing, StaffingEvent history and Segment.caseId. Existing data needs no rewrite. Earlier clients do not enforce segment locks. Preserve the current snapshot before rollback. |
 | 4 · release 3.4 | Optional Day.breaks defaults to an empty list. No rewrite or database upgrade. Older clients ignore relief and schedule locks. Reload open tabs before editing. |
 | 4 · release 3.5 | Derived command center only. No migration or new stored fields. Default lookahead is four hours with all units visible. |
+| 4 · release 3.6 | Temporary recommendation rows only. Schema 4 stays unchanged. No migration. Travel defaults to 15 minutes each way. |
 
 For future changes, update this dictionary, the schema and fixture in the same commit. Record defaults, migrations and effects on older data. Verify a fresh load, an upgraded record and a save/reload. A breaking change needs explicit migration and recovery instructions before deployment.
 
@@ -227,3 +228,11 @@ The projected roster splits the original segment around the absence and adds a q
 The selected hospital and staffing date supply the roster, patient demand, relief records and staffing requests. Board time starts at 07:00 and is shared with patient views. Lookahead and filtering are transient. The forecast ends at the earlier of the chosen horizon or 07:00 next day. Each unit row contains its index u, effective RN count have, required count need, clipped shortage windows, status and qualified pool. Each window [a,b) has deficit n. RN-hours sum (b − a) × n across windows divided by 60. Units short at board time are excluded from the later-risk count. Filtering does not change totals.
 
 The header counts distinct float pool employees free throughout the window. Each unit lists qualified employees free for its first shortage, or the whole window when covered. Overlapping shifts, travel, relief duty and unresolved staffing offers or assignments exclude candidates. The same person may qualify for several units. These lists cannot establish willingness, attendance or legal eligibility. Request one RN opens the existing staffing form with the clipped times and unit. Only submission creates a staffing record. The executive view is read-only.
+
+## Coverage recommendations (release 3.6)
+
+Opening an offer or changing travel time computes a new list for that hospital and staffing date. The existing candidate check excludes missing unit skills, incompatible shifts, travel outside the source shift, break or relief conflicts, overlapping offers and moves that would leave the source short. Submission checks eligibility again.
+
+Each temporary row has employee index i, projected minutes daily and weekly, minutes ot above 2,400 per Monday–Sunday staffing week, distinct patient count handoffs, booleans pool and transfer, and display text route. Totals use saved days or the same sample days as the calendar. They include travel and valid relief duties. Original shifts retain break minutes. A pickup adds the request duration. A transfer uses existing minutes. Unconfirmed offers on other dates do not count. Handoffs count distinct patient IDs assigned to the source RN during departure through return. Zero recorded assignments may reflect incomplete charting.
+
+Order by lowest ot, then fewest handoffs, shortest projected day, float pool membership first, pickups before transfers, shortest week and finally staff index. Unit qualification is mandatory. The 40-hour indicator is an illustrative workload estimate. It cannot calculate payroll, contractual overtime or fatigue limits. Confirm actual workload and availability before offering. Rankings are never saved. Only the chosen offer uses the existing staffing request and history fields.

@@ -7,7 +7,11 @@ Shiftline is a browser-based nursing scheduling prototype. It shows how partial 
 
 ## Project status
 
-[Open the interactive demo](https://dpharris-llu.github.io/shiftline/) on GitHub Pages. Release 3.5 uses browser schema 4. [Architecture](docs/architecture.md) · [Migration and data dictionary](docs/data-model.md)
+[Open the interactive demo](https://dpharris-llu.github.io/shiftline/) on GitHub Pages. Release 3.6 uses browser schema 4. [Architecture](docs/architecture.md) · [Migration and data dictionary](docs/data-model.md)
+
+## Try Release 3.6 staffing recommendations
+
+As **House Supervisor**, open **Staffing requests**, choose **Request RN** and submit a sample request. Select **Choose nurse** to compare the top three recommendations. Select a card or use the full ranked list. Change travel time to recheck eligibility. Expand **How rankings work** or **Unavailable** to inspect the decision. **Send offer** records your choice locally. The nurse must still accept and the receiving unit must confirm arrival.
 
 ## Try Release 3.5 hospital command center
 

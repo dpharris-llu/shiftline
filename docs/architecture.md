@@ -47,3 +47,5 @@ Run `python tests/staffing.py http://127.0.0.1:3000/` against a local server. Th
 Run `python tests/breaks.py http://127.0.0.1:3000/` for projected relief, handoff, interruptions, missed meals, uncovered minutes and persistence. Use `--fixture` to regenerate a break-focused example.
 
 Run `python tests/command.py http://127.0.0.1:3105/` with a local server on port 3105 to check the command center, request persistence, overnight bounds and mobile width.
+
+Release 3.6 adds rankCoverage and showRanking in staffing.js. Run `python tests/ranking.py http://127.0.0.1:3106/` with the app served on port 3106 to verify eligibility, overtime ordering, alternate selection, schema compatibility and reload.
