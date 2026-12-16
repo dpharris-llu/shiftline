@@ -7,7 +7,24 @@ Shiftline is a browser-based nursing scheduling prototype. It shows how partial 
 
 ## Project status
 
-[Open the interactive demo](https://dpharris-llu.github.io/shiftline/) on GitHub Pages. Release 3.2 use browser schema 4. [Architecture](docs/architecture.md) · [Migration and data dictionary](docs/data-model.md)
+[Open the interactive demo](https://dpharris-llu.github.io/shiftline/) on GitHub Pages. Release 3.3 uses browser schema 4. [Architecture](docs/architecture.md) · [Migration and data dictionary](docs/data-model.md)
+
+## Try Release 3.3 staffing requests
+
+Stay in one browser tab at Valley Medical Center. Use the upper-left picker to act for different people. These are simulated in-app notifications. No messages go to real nurses.
+
+1. As **Charge Nurse**, select **Request RN**. Request Stepdown coverage from 11:00 to 15:00 and select a priority and reason.
+2. As **Central Staffing Coordinator**, choose **Open inbox →**, then **Choose nurse**. Select an available RN such as Owen Cruz on a fresh roster. Send the offer.
+3. Switch to **Staff Nurse**. Set **Demo employee** to the person offered the shift, open the inbox and accept. A declined offer goes back to staffing.
+4. As **Charge Nurse** for Stepdown, confirm arrival and handoff. Enter 11:15 to simulate a delay. The first 15 minutes of the request receive no coverage from this RN. Inspect the schedule and history.
+
+### Try a float with a sending-unit handoff
+
+On Valley’s initial demo date, use **Add shift** to assign Rosa Diaz to Telemetry from 11:00 to 15:00. Request Stepdown coverage for **11:15–14:45**. Choose Maya Chen with 15 minutes of travel each way. Maya needs relief on Telemetry from 11:00 through 15:00. If she has assigned patients during that interval, reassign them on the patient board before release.
+
+After Maya accepts, use **Review release** as the Telemetry charge nurse, then **Confirm arrival** as the Stepdown charge nurse. The same charge nurse persona simulates both unit representatives. During transit Maya contributes to neither unit. The schedule assumes return at 15:00. New requests and offers are separate from employee marketplace approvals. The existing **Float nurse** control remains a direct planning shortcut for the original demo.
+
+The dashboard shows the most recent visible update and the number of requests requiring action. The hospital inbox spans all dates. The date picker sets the date for new requests. Request-owned roster pieces are locked. The demo does not support editing a confirmed handoff, verifying a return, sending external alerts or automatically escalating urgent issues. Use fictional data only.
 
 ## Try Release 3.2 patient assignments
 

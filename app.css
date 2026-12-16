@@ -107,3 +107,5 @@ button.caseRow:disabled{opacity:1}
 .lane .badge{white-space:nowrap}
 #careError{color:#c04a29}
 .planbar label{margin:0}
+
+.jobUpdate{flex-basis:100%;overflow-wrap:anywhere;border-top:1px solid var(--line);padding-top:10px}

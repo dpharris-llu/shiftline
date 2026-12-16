@@ -151,6 +151,9 @@
         "end": {
           "type": "string",
           "pattern": "^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d$"
+        },
+        "caseId": {
+          "type": "string"
         }
       },
       "dependentRequired": {
@@ -517,6 +520,12 @@
           "items": {
             "$ref": "#/$defs/Audit"
           }
+        },
+        "staffing": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/StaffingRequest"
+          }
         }
       }
     },
@@ -564,6 +573,156 @@
           ]
         }
       }
+    },
+    "StaffingEvent": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "state": {
+          "enum": [
+            "Open",
+            "Offered",
+            "Accepted",
+            "Arriving",
+            "Confirmed",
+            "Canceled",
+            "Missed"
+          ]
+        },
+        "action": {
+          "type": "string"
+        },
+        "at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "actor": {
+          "type": "string"
+        },
+        "employeeId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "state",
+        "action",
+        "at",
+        "actor",
+        "employeeId"
+      ]
+    },
+    "StaffingRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "d": {
+          "type": "string",
+          "format": "date"
+        },
+        "u": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 7
+        },
+        "unitId": {
+          "type": "string"
+        },
+        "a": {
+          "type": "integer",
+          "minimum": 420,
+          "maximum": 1860
+        },
+        "b": {
+          "type": "integer",
+          "minimum": 420,
+          "maximum": 1860
+        },
+        "priority": {
+          "enum": [
+            "Routine",
+            "Urgent",
+            "Critical"
+          ]
+        },
+        "reason": {
+          "enum": [
+            "Increased acuity",
+            "Call-out",
+            "Break relief",
+            "New admission",
+            "Open shift"
+          ]
+        },
+        "state": {
+          "enum": [
+            "Open",
+            "Offered",
+            "Accepted",
+            "Arriving",
+            "Confirmed",
+            "Canceled",
+            "Missed"
+          ]
+        },
+        "employeeId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "sourceId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "travel": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 120
+        },
+        "history": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/StaffingEvent"
+          }
+        },
+        "from": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 7
+        },
+        "arrival": {
+          "type": "integer",
+          "minimum": 420,
+          "maximum": 1860
+        }
+      },
+      "required": [
+        "id",
+        "d",
+        "u",
+        "unitId",
+        "a",
+        "b",
+        "priority",
+        "reason",
+        "state",
+        "employeeId",
+        "sourceId",
+        "travel",
+        "history",
+        "from"
+      ]
     }
   }
 }

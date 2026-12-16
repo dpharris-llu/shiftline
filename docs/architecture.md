@@ -1,6 +1,6 @@
 # Shiftline architecture
 
-The static page loads app.css and four classic scripts in order. JavaScript shares browser scope because existing interactive controls use inline handlers. Serve the entire directory from localhost or HTTPS.
+The static page loads app.css and five classic scripts in order. JavaScript shares browser scope because existing interactive controls use inline handlers. Serve the entire directory from localhost or HTTPS.
 
 | File | Responsibilities |
 | --- | --- |
@@ -8,6 +8,7 @@ The static page loads app.css and four classic scripts in order. JavaScript shar
 | app.js | Role views, scheduling, approval, float and clock workflows, credential checks, geographic lookup and interval calculations |
 | network.js | Hospital setup, sample roster expansion, persistent identifiers, IndexedDB transactions, migration, administration and derived census |
 | clinical.js | Patient intervals, timed assessments, census changes, workload proposals, assignment validation and roster reconciliation |
+| staffing.js | Operational requests, role inbox, offer validation, release and arrival transactions |
 | start.js | Restore selected role, open database, report startup failures |
 
 ## Operational flow
@@ -36,3 +37,7 @@ From the repository root, start the local server described in the README. In a P
 ## Clinical regression
 
 Run `python tests/clinical.py http://127.0.0.1:3000/` against the same local server. It checks assignment capacity, dedicated-care conflicts, proposal approval, reload, timed admission, transfer, discharge, drag and drop, early release, mobile width and schema validation. The optional `--fixture` switch regenerates the synthetic example from an isolated test browser.
+
+## Staffing regression
+
+Run `python tests/staffing.py http://127.0.0.1:3000/` against a local server. The isolated test checks the fresh schema, cross-role routing, stale source coverage, transit, delayed arrival, partial return, alternate employees, decline, missed arrival and mobile layout. Use `--fixture` to regenerate the example from a delayed float. The clinical test can independently generate a patient-focused example.
