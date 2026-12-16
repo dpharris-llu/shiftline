@@ -470,6 +470,6 @@ Line attempts hold allocation, revision, state, actor, time and reason. The simu
 
 ## Configurable hospital policy
 
-The [rules and settings guide](../rules-and-settings.md) lists each in-app policy screen and the fixed rules. Optional `Hospital.hospitalPolicy` holds a revision and saved scheduling, payroll, escalation, clinical and break settings. Missing groups use demo defaults. The active hospital’s browser snapshot holds the policy and its local change audit. Existing payroll batches and open incident windows keep the decisions captured when they were created. Older incidents without a captured route follow the original backup order.
+The [rules and settings guide](../rules-and-settings.md) separates fixed system rules from configurable hospital policies and identifies settings still pending. Optional `Hospital.hospitalPolicy` holds a revision and saved scheduling, payroll, escalation, clinical and break settings. Missing groups use demo defaults. The active hospital’s browser snapshot holds the policy and its local change audit. Existing payroll batches and open incident windows keep the decisions captured when they were created. Older incidents without a captured route follow the original backup order.
 
 Optional unit settings replace the sample credential requirements and high-acuity window direction. Work limits retain their separate policy revision. Existing configuration for workload capacity, unit ratios, pay cost centers and staffing minimums keeps its original representation.

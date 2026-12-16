@@ -1,6 +1,6 @@
 # Shiftline capabilities by stakeholder
 
-This guide describes the browser demo through Releases 3.18 and 3.19 and the hospital policy settings in this branch. Role switching simulates access. Use synthetic data. See [Rules and settings](rules-and-settings.md) for defaults, configuration screens, and rules fixed in this build.
+This guide describes the browser demo through Releases 3.18 and 3.19 and the hospital policy settings in this branch. Role switching simulates access. Use synthetic data. See [Rules and settings](rules-and-settings.md) for fixed system rules, configurable hospital policies, and settings still pending.
 
 ## Staff nurses, float pool and per-diem nurses
 
