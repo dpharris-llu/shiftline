@@ -56,6 +56,12 @@ function render(){
 day()
 $('#persona').innerHTML=roles.map((_,i)=>opt(i,identity(i),role)).join('')
 shell()
+if(tab===aboutTab){
+  $('main').innerHTML=aboutPage()
+  refreshRosterDeadline()
+  refreshIncidentDeadline()
+  return
+}
 $('main').innerHTML=`<div class=row><div><h1>${[roles[role][3],'Census & acuity','Nursing team','Virtual time clock','Change history',roles[role][3],'My schedule',pageNames[role],tabs[8],tabs[9],tabs[10],tabs[11],tabs[12],tabs[13],tabs[14],tabs[15],tabs[16],tabs[17],tabs[18],tabs[19],tabs[20],tabs[21],tabs[22],tabs[23],tabs[24],tabs[25],tabs[26]][tab]}</h1><small>${tab===4||tab===10||tab===11||tab===12?'All dates':'07:00 – 07:00 next day · +1 means tomorrow'}</small></div><div class="row right">${tab===7&&role===0?'<button onclick="go(12)">Hospital network</button>':''}${tab===7&&role===2?'<button class=primary onclick="go(1)">Update acuity</button><button onclick="go(14)">Patient assignments</button>':''}${tab>=8&&tab<=11&&role===4?'<button class=primary onclick="requestForm(dates().find(d=>d>=todayKey()&&!readDay(d).s.some(x=>x.i===selfId))||todayKey(),1,660,900)">＋ Request shift</button>':''}${tab!==4&&tab<8||tab>=13?`<input aria-label="Schedule date" type=date value="${date}" onchange="if(this.value){date=this.value;render()}">`:''}${(!tab&&role!==2||tab===7&&[0,1,3].includes(role))?(role===1?'':'<button onclick="floatForm()">⇄ &nbsp; Float nurse</button>')+'<button class=primary onclick="edit()">＋ Add shift</button>':tab===2?'<button class=primary onclick="profile()">＋ Add nurse</button>':''}</div></div>${role===4?`<div class="next row"><b>Demo employee</b><select aria-label="Demo employee" onchange="selfId=+this.value;switchRole(4)">${staff(selfId)}</select></div>`:''}${tab===7?commandLink()+jobNotice()+breakNotice()+overrunNotice()+publicationAlerts()+calloutAlerts()+safeguardAlerts()+incidentNotifications()+([0,1,3,4].includes(role)?'<button class="link next" onclick="go(21)">Leave &amp; swaps →</button>':''):""}${tab===7&&[0,1,4].includes(role)?`<section class="planbar row pad"><button class=link onclick="go(8)">${icon('schedule')} Six-week calendar</button><button class=link onclick="go(9)">Shift marketplace</button><button class="right link" onclick="go(${role===4?11:10})">${role===4?'My requests':'Approvals'} · ${pending().length} pending</button></section>`:''}${tab<2||tab===5?cards():''}${[schedule,acuity,directory,timeClock.view,historyView,overview,mySchedule,dashboard,calendar,market,inbox,inbox,hospitalBoard,clinicalCensus,assignments,jobBoard,breaksBoard,commandBoard,laborBoard,credentialBoard,demandBoard,workforceBoard,rosterPublicationBoard,calloutBoard,liveBoard,safeguardsBoard,incidentBoard][tab]()}<footer class=row><small>${saved?'● Local browser storage':'⚠ Storage unavailable · session only'} &nbsp; · &nbsp; Synthetic demo only &nbsp; · &nbsp; New dates start with a sample roster.</small><button class="link right" onclick="resetSite()">Reset hospital</button></footer>`
 if(role!==0)$('footer button').remove()
 if([1,3,5].includes(role))document.querySelectorAll('.card').forEach(c=>{c.disabled=true;c.style.cursor='default'})
@@ -97,6 +103,7 @@ const paths={
  moon:'M21 14A10 10 0 0 1 10 3a9.4 9.4 0 1 0 11 11Z',
  hospital:'M4 21V3h16v18H4 M9 21v-6h6v6 M9 9h6 M12 6v6',
  alert:'M12 3L1.8 21h20.4z M12 10v4 M12 17v.2',
+ info:'M12 11v6 M12 7h.01 M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0',
  chevron:'M8 10l4 4 4-4',arrow:'M4 12h16 M14 6l6 6-6 6',
  swap:'M3 7h18l-4-4 M21 17H3l4 4'
 }
@@ -113,6 +120,7 @@ function go(i){
   document.body.classList.remove('drawer')
   render()
   window.scrollTo(0,0)
+  if(i===aboutTab)$('main h1').focus({preventScroll:true})
 }
 function toggleView(cls){
   let on=document.body.classList.toggle(cls)
@@ -128,7 +136,7 @@ function shell(){
   const item=i=>`<button title="${tabs[i]}" aria-label="${tabs[i]}" ${tab===i?'aria-current="page" class="on"':''} onclick="go(${i})">${icon(navIcons[i])}<span>${tabs[i]}${i===15&&attention().length?' ('+attention().length+')':''}${(i===10||i===11)&&pending().length?' ('+pending().length+')':''}</span></button>`
   $('nav').innerHTML=roles[role][2].map((i,j)=>(!j?'<label>Workspace</label>':i===2||i===3&&!roles[role][2].includes(2)?'<label>Workforce</label>':'')+item(i)).join('')
   $('#dock').innerHTML=roles[role][2].slice(0,3).map(item).join('')+`<button onclick="document.body.classList.toggle('drawer')">${icon('menu')}More</button>`
-  $('#tools').innerHTML=`<button class=collapse aria-label="${compact?'Expand':'Collapse'} sidebar" onclick="toggleView('compact')">${icon('collapse')}</button><button class=hamburger aria-label="Navigation" onclick="document.body.classList.toggle('drawer')">${icon('menu')}</button><div class=facility>${icon('hospital')}<select aria-label="Hospital" onchange="navigateSite(+this.value)">${network.sites.map((h,i)=>opt(i,h.name,site)).join('')}</select></div><span class="right demo">Demo</span><button aria-label="Switch color theme" onclick="toggleView('night')">${icon(night?'sun':'moon')}</button>`
+  $('#tools').innerHTML=`<button class=collapse aria-label="${compact?'Expand':'Collapse'} sidebar" onclick="toggleView('compact')">${icon('collapse')}</button><button class=hamburger aria-label="Navigation" onclick="document.body.classList.toggle('drawer')">${icon('menu')}</button><div class=facility>${icon('hospital')}<select aria-label="Hospital" onchange="navigateSite(+this.value)">${network.sites.map((h,i)=>opt(i,h.name,site)).join('')}</select></div><button type=button class="right demo" aria-label="About Shiftline demo" onclick="go(aboutTab)">Demo</button><button aria-label="Switch color theme" onclick="toggleView('night')">${icon(night?'sun':'moon')}</button>`
 }
 const pageNames=['Staffing command center','Unit planning','Charge nurse dashboard','Hospital operations','My day','Nursing overview']
 function upcomingShifts(){
