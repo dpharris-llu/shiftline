@@ -177,10 +177,6 @@ function rules(){
     db.points=+v.points;persist('Workload points per RN set to '+db.points)
   })
 }
-function censusBoard(){
-  return `<section class=next><div class="row pad"><h2>${D.acu.reduce((n,x)=>n+x[0],0)} synthetic patients</h2><small>Generated from the selected census · No clinical records</small></div>
-    ${D.acu.map(([c,h],u)=>`<details class=list><summary>${U[u]} · ${c} patients · ${h} high acuity</summary>${Array.from({length:c},(_,i)=>`<div class="row list">${db.units[u].id}-P${String(i+1).padStart(3,'0')}<span class="right badge ${i<h?'warn':''}">${i<h?'High acuity':'Standard'}</span></div>`).join('')}</details>`).join('')}</section>`
-}
 function directory(){
   return `<section class="next pad"><div class=row><input aria-label="Find nurse" placeholder="Search name or ID" oninput="searchTeam()" id=query><select aria-label="Employment type" id=kind onchange="searchTeam()">${opt('','All employment types','')+classes.map(k=>opt(k,k,'')).join('')}</select><span id=matches></span></div></section>`+team()
 }

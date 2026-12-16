@@ -1,12 +1,13 @@
 # Shiftline architecture
 
-The static page loads app.css and three classic scripts in order. JavaScript shares browser scope because existing interactive controls use inline handlers. Serve the entire directory from localhost or HTTPS.
+The static page loads app.css and four classic scripts in order. JavaScript shares browser scope because existing interactive controls use inline handlers. Serve the entire directory from localhost or HTTPS.
 
 | File | Responsibilities |
 | --- | --- |
 | index.html | Shell, navigation, modal container and storage error banner |
 | app.js | Role views, scheduling, approval, float and clock workflows, credential checks, geographic lookup and interval calculations |
 | network.js | Hospital setup, sample roster expansion, persistent identifiers, IndexedDB transactions, migration, administration and derived census |
+| clinical.js | Patient intervals, timed assessments, census changes, workload proposals, assignment validation and roster reconciliation |
 | start.js | Restore selected role, open database, report startup failures |
 
 ## Operational flow
@@ -31,3 +32,7 @@ The static page loads app.css and three classic scripts in order. JavaScript sha
 ## Run the browser regression
 
 From the repository root, start the local server described in the README. In a Python environment with Playwright, Chromium and jsonschema available, run `python tests/network.py http://127.0.0.1:3000/`. The test uses isolated browser contexts for the fresh dataset and legacy fixture.
+
+## Clinical regression
+
+Run `python tests/clinical.py http://127.0.0.1:3000/` against the same local server. It checks assignment capacity, dedicated-care conflicts, proposal approval, reload, timed admission, transfer, discharge, drag and drop, early release, mobile width and schema validation. The optional `--fixture` switch regenerates the synthetic example from an isolated test browser.

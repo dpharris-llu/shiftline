@@ -7,14 +7,25 @@ Shiftline is a browser-based nursing scheduling prototype. It shows how partial 
 
 ## Project status
 
-[Open the interactive demo](https://dpharris-llu.github.io/shiftline/) on GitHub Pages. Releases 3.0–3.1 use browser schema 4. [Architecture](docs/architecture.md) · [Migration and data dictionary](docs/data-model.md)
+[Open the interactive demo](https://dpharris-llu.github.io/shiftline/) on GitHub Pages. Release 3.2 use browser schema 4. [Architecture](docs/architecture.md) · [Migration and data dictionary](docs/data-model.md)
+
+## Try Release 3.2 patient assignments
+
+1. Choose **Elena Brooks — Charge Nurse**. Open **Patient assignments** on the dashboard. Start with Valley Medical Center, Telemetry, 07:00 on a fresh demo day.
+2. Select **Balance workload**. Review the proposed nurse assignments and any unassigned cases. **Apply plan** saves the reviewed proposal. The initial 16 patients fit five RNs in this example.
+3. Select a patient. Choose four points and **Dedicated RN**. Choose **Unassigned** if the current nurse has other patients. Save and review the revised RN requirement. Balance again to see unmet needs. A dedicated patient must be the nurse’s only case.
+4. Drag a patient between nurses or tap the patient to change the responsible nurse. Drag to Unassigned to release a case. Incompatible assignments are blocked.
+5. Set **Board time** to 11:00. Admit a synthetic patient or select an existing patient and choose **Transfer or discharge**. A transfer requires a new assignment at the destination. Set the time back to 10:59 to inspect earlier coverage.
+6. Review the dashboard and staffing schedule. A scheduled RN count alone cannot ensure every patient has a qualified assignment. Recheck the plan at each handoff.
+
+Nurse managers and charge nurses can edit. Central staffing, supervisors and executives can review. The model uses unit eligibility and illustrative points only. It has no real patient records, clinical orders, validated ratios, specialty verification or actual handoff confirmation. Patient plans apply within one staffing day. Do not use this demonstration for care decisions.
 
 ## Try a night shift
 
 1. As Central Staffing Coordinator, use the hospital picker in the toolbar. **Hospital network** lists all three hospitals, eight units each, their departments, cost centers and local float pools. Edit a unit or change the synthetic workload divisor here.
 2. At Valley, choose **Add shift**. On a fresh date, choose Rosa Diaz, Telemetry and the 19:00–07:00 night pattern. Save. The following morning is marked +1. Select the assignment to edit it. Use 23:00–03:00 for an overnight partial.
 3. Switch to Staff Nurse and use **Demo employee** to choose Rosa. Check her itinerary on the same staffing date. Time punches after midnight up to 07:00 belong to that date.
-4. Use **Patient census** to inspect synthetic patient slots derived from the census. The default counts total 500 across the network. These are simulated census entries, not longitudinal clinical records.
+4. Use **Patient census** to inspect the initial census and any saved changes. The default counts total 500 across the network. These are simulated census entries, not longitudinal clinical records.
 
 The initial population is 750 RNs across three hospitals. Existing user-added nurses migrate as well. Employment categories are full-time, part-time, per diem, traveler and float pool. Staff, requests and float moves are scoped to one hospital. The 07:00 day boundary requires splitting any assignment that extends beyond the following 07:00. The demo uses wall-clock minutes without DST pay adjustments.
 
@@ -56,7 +67,7 @@ To test the release check, try the float before adding the Telemetry pickup on a
 | Time clock | Simulate clock-in, transfer, meal and clock-out events. Punches remain separate from planned coverage. |
 | Activity | Review changes across demo dates. |
 
-The example covers the **07:00–07:00 staffing day**. Each patient contributes one workload point. During the higher workload window, each high-acuity patient adds one extra point. The demo divides the total by the hospital setting (default four), rounds up and applies the unit minimum. It calculates shortages minute by minute. One missing RN for 15 minutes equals 15 RN-minutes.
+The example covers the **07:00–07:00 staffing day**. Before individual assessments, each patient contributes one workload point. During the higher workload window, each high-acuity patient adds one extra point. The demo divides the total by the hospital setting (default four), rounds up and applies the unit minimum. It calculates shortages minute by minute. One missing RN for 15 minutes equals 15 RN-minutes.
 
 ## Where changes are saved
 

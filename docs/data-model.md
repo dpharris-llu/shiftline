@@ -1,6 +1,6 @@
 # Shiftline data dictionary
 
-**Schema 4 · releases 3.0 and 3.1** · [JSON Schema](storage.schema.json) · [Complete synthetic example](example.json) · [Code map](architecture.md)
+**Schema 4 · release 3.2** · [JSON Schema](storage.schema.json) · [Complete synthetic example](example.json) · [Code map](architecture.md)
 
 ## Storage and migration
 
@@ -25,6 +25,8 @@ flowchart LR
   Days --> Segments
   Days --> Events
   Days --> Acuity
+  Days -->|optional care| PatientIntervals
+  PatientIntervals -->|rn| Staff
   Acuity -->|derived| Census
   Requests -->|employeeId| Staff
   Segments -->|employeeId| Staff
@@ -77,7 +79,7 @@ Profiles have no separate license, credential expiry, FTE or pay data. Never reo
 
 ### Day and scheduled segments
 
-Each Day has three arrays. `s` contains planned segments. `acu` contains eight unit workload tuples in unit-code order. `events` contains simulated punches. These streams serve different purposes. Punches do not automatically change scheduled coverage.
+Each Day has three required arrays and an optional care map. `s` contains planned segments. `acu` contains eight unit workload tuples in unit-code order. `events` contains simulated punches. These streams serve different purposes. Punches do not automatically change scheduled coverage.
 
 | Segment field | Type | Meaning |
 | --- | --- | --- |
@@ -101,7 +103,7 @@ Each `acu[u]` is an ordered four-integer tuple. For example, `[13,4,4,660]` for 
 
 For each minute, add one point per high-acuity patient during the applicable window to census. Divide by the hospital points setting, round up and apply the minimum floor. Subtract scheduled clinical segments and retain only positive deficits. `gaps()` merges consecutive minutes with the same deficit into transient records `{u,a,b,n}`, where n is missing RNs. The marketplace adds d for the date. There is no persisted vacancy table. Total uncovered RN-minutes equal the sum of n × (b − a). Coverage percentages cap available capacity at demand in each minute.
 
-This synthetic rule is not a validated clinical model. There are no patient identifiers or individual patient assignments.
+This synthetic rule is not a validated clinical model. The following patient interval rules take precedence for units with individual plans.
 
 ### Requests and decisions
 
@@ -132,9 +134,26 @@ Punches append in entry order. For each nurse on a date, times must increase. Cl
 
 Location received does not prove campus presence. Verification is client-side only. Latitude, longitude, place labels, accuracy, biometric data and private keys are not written to this dataset. The browser loads static Census boundaries from california.json and reference points from places.json for display. Never put real staff, patient or payroll data into free text.
 
-### Derived patients and operating limits
+### Patient plans and acuity intervals
 
-Each unit renders one slot per census count. A slot label combines the unit ID and a one-based padded sequence. The first high-acuity-count slots are marked high. Labels are not patient IDs across days. These rows are never persisted. Separate facilities cannot exchange nurses or approve each other’s requests.
+Release 3.2 keeps database version 1 and schema 4. Older Day records lack `care`. No eager migration is needed. A missing unit key generates synthetic slots from the original acuity tuple. The first edit, admission, transfer, assignment or applied proposal stores that unit’s full plan in `Day.care`. Keys are string unit slots 0–7. Values are arrays of PatientInterval. An empty array means zero remaining patients. Never substitute the baseline when a key is present but empty.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| id | string | Synthetic case label scoped to the hospital and staffing date. A transfer retains the originating label. Generated slots use the unit ID plus P and a sequence. Admissions use A and a random suffix. |
+| a, b | integers | Half-open minute interval within [420,1860). Multiple disjoint intervals can have the same case label. |
+| level | integer 0–4 | Zero follows the baseline window. Explicit 1–4 is the current synthetic workload score. |
+| extra | boolean | A baseline high-acuity slot earns a second point during its unit window if level is zero. |
+| dedicated | boolean | Requires an exclusive nurse. The case consumes one dedicated RN regardless of points. |
+| rn | string or null | Hospital employee ID for the scheduled responsible RN. Null indicates an unassigned case. |
+
+For a given unit and minute, use intervals containing the minute. Calculate the larger of the unit floor and the sum of dedicated cases plus the rounded-up quotient of shared points divided by hospital capacity. Recalculate gaps at each interval edge, schedule change and workload window boundary. The minimum is an aggregate estimate. Indivisible workloads can leave patients unassigned even when the count is met. Patient census and dashboard snapshots use the selected board minute, initially 07:00. Board time and unit selection are transient.
+
+Only a nurse scheduled in the unit with the matching unit skill can receive an assignment. A dedicated case cannot share a nurse. A shared load cannot exceed the configured divisor at assignment time. An increase later can leave an overloaded lane that requires review. Proposals place dedicated cases first, then descending scores on the least loaded eligible nurse, preferring continuity on ties. The preview does not write changes. Applying it replaces the current assignments and explicitly shows residual gaps. This heuristic does not guarantee an optimal solution.
+
+Edits split a patient interval at the board time and preserve earlier history. Responsibility ends at the next patient interval or the scheduled RN segment end, whichever comes first. Any remaining interval keeps the assessment and clears rn. A roster change clips invalid links when persisted. Releasing a float never transfers patients automatically. An admission starts at the board minute. A transfer or discharge ends responsibility and removes same-unit future plans for that case. A later cross-unit move blocks the operation. Transfers create an unassigned destination interval with the current score through day end. No patient identities carry over to a new staffing day.
+
+The baseline tuple remains available for the floor and inherited window. Once a plan exists, change census through admissions, transfers and discharges. Later aggregate edits cannot overwrite individual plans in the UI. Assignments are planned, not proof of bedside presence. Only fictional IDs are used. There are no free-text clinical notes.
 
 ## Change history and maintenance
 
@@ -143,5 +162,6 @@ Each unit renders one slot per census count. A slot label combines the unit ID a
 | Legacy browser 3.0 | Staff, date records and log. Optional public credential and punch checks may be absent. |
 | Legacy browser 3.1 | Additive requests, anchor and optional segment requestId. Existing dates remain intact. No storage key change. |
 | 4 · network | IndexedDB migration, stable references, three sites, eight units each, overnight timestamps, employment types, structured audit and configurable divisor. |
+| 4 · release 3.2 | Optional Day.care interval map. Existing data loads unchanged. The prior app cannot interpret saved patient plans. Preserve the IndexedDB snapshot before any rollback. |
 
 For future changes, update this dictionary, the schema and fixture in the same commit. Record defaults, migrations and effects on older data. Verify a fresh load, an upgraded record and a save/reload. A breaking change needs explicit migration and recovery instructions before deployment.

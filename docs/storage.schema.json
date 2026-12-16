@@ -289,6 +289,18 @@
           "items": {
             "$ref": "#/$defs/Punch"
           }
+        },
+        "care": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^[0-7]$"
+          },
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/PatientInterval"
+            }
+          }
         }
       }
     },
@@ -505,6 +517,51 @@
           "items": {
             "$ref": "#/$defs/Audit"
           }
+        }
+      }
+    },
+    "PatientInterval": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "a",
+        "b",
+        "level",
+        "dedicated",
+        "extra",
+        "rn"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "a": {
+          "type": "integer",
+          "minimum": 420,
+          "maximum": 1859
+        },
+        "b": {
+          "type": "integer",
+          "minimum": 421,
+          "maximum": 1860
+        },
+        "level": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4
+        },
+        "dedicated": {
+          "type": "boolean"
+        },
+        "extra": {
+          "type": "boolean"
+        },
+        "rn": {
+          "type": [
+            "string",
+            "null"
+          ]
         }
       }
     }

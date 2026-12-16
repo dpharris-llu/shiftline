@@ -99,3 +99,11 @@ details summary{cursor:pointer;font-weight:600}
 .cards{grid-template-columns:repeat(auto-fit,minmax(min(235px,100%),1fr))}
 .strip{gap:1px}.strip i{min-width:0}.employee small{display:block}
 @media(max-width:720px){.facility select{max-width:54vw}.cards{display:flex;overflow-x:auto}.cards .card{min-width:245px}.mini .strip{gap:0}.grid{min-width:1020px}}
+.lanes{align-items:start;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr))}
+.lane.target{outline:3px solid var(--accent)}
+button.caseRow{width:100%;justify-content:space-between;margin-top:6px;background:var(--base);min-height:44px;overflow-wrap:anywhere}
+button.caseRow[draggable=true]{cursor:grab}
+button.caseRow:disabled{opacity:1}
+.lane .badge{white-space:nowrap}
+#careError{color:#c04a29}
+.planbar label{margin:0}
