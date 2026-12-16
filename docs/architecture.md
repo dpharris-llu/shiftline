@@ -1,6 +1,6 @@
 # Shiftline architecture
 
-The static page loads app.css and six classic scripts in order. JavaScript shares browser scope because existing interactive controls use inline handlers. Serve the entire directory from localhost or HTTPS.
+The static page loads app.css and seven classic scripts in order. JavaScript shares browser scope because existing interactive controls use inline handlers. Serve the entire directory from localhost or HTTPS.
 
 | File | Responsibilities |
 | --- | --- |
@@ -10,6 +10,7 @@ The static page loads app.css and six classic scripts in order. JavaScript share
 | clinical.js | Patient intervals, timed assessments, census changes, workload proposals, assignment validation and roster reconciliation |
 | staffing.js | Operational requests, role inbox, offer validation, release and arrival transactions |
 | breaks.js | Break planning, relief eligibility, interval coverage, handback and exception history |
+| command.js | Hospital forecast, interval-specific float candidates and links to staffing requests |
 | start.js | Restore selected role, open database, report startup failures |
 
 ## Operational flow
@@ -44,3 +45,5 @@ Run `python tests/clinical.py http://127.0.0.1:3000/` against the same local ser
 Run `python tests/staffing.py http://127.0.0.1:3000/` against a local server. The isolated test checks the fresh schema, cross-role routing, stale source coverage, transit, delayed arrival, partial return, alternate employees, decline, missed arrival and mobile layout. Use `--fixture` to regenerate the example from a delayed float. The clinical test can independently generate a patient-focused example.
 
 Run `python tests/breaks.py http://127.0.0.1:3000/` for projected relief, handoff, interruptions, missed meals, uncovered minutes and persistence. Use `--fixture` to regenerate a break-focused example.
+
+Run `python tests/command.py http://127.0.0.1:3105/` with a local server on port 3105 to check the command center, request persistence, overnight bounds and mobile width.

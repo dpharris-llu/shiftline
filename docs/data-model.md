@@ -1,6 +1,6 @@
 # Shiftline data dictionary
 
-**Schema 4 · release 3.4** · [JSON Schema](storage.schema.json) · [Complete synthetic example](example.json) · [Code map](architecture.md)
+**Schema 4 · release 3.5** · [JSON Schema](storage.schema.json) · [Complete synthetic example](example.json) · [Code map](architecture.md)
 
 ## Storage and migration
 
@@ -200,6 +200,7 @@ Action counts and latest updates are derived at render time. Open routes to coor
 | 4 · release 3.2 | Optional Day.care interval map. Existing data loads unchanged. The prior app cannot interpret saved patient plans. Preserve the IndexedDB snapshot before any rollback. |
 | 4 · release 3.3 | Optional Hospital.staffing, StaffingEvent history and Segment.caseId. Existing data needs no rewrite. Earlier clients do not enforce segment locks. Preserve the current snapshot before rollback. |
 | 4 · release 3.4 | Optional Day.breaks defaults to an empty list. No rewrite or database upgrade. Older clients ignore relief and schedule locks. Reload open tabs before editing. |
+| 4 · release 3.5 | Derived command center only. No migration or new stored fields. Default lookahead is four hours with all units visible. |
 
 For future changes, update this dictionary, the schema and fixture in the same commit. Record defaults, migrations and effects on older data. Verify a fresh load, an upgraded record and a save/reload. A breaking change needs explicit migration and recovery instructions before deployment.
 
@@ -220,3 +221,9 @@ Each Day may contain a `breaks` array. Records are hospital-local. The staffing 
 Adjacent pieces, including travel, form a tour. At 4, 6, 8 and 11 hours the planner targets offsets of 105, 240, 390 and 570 minutes respectively. The second slot is a 30-minute meal. Others are 15-minute rests. Generation is per unit, skips existing noncanceled keys, and may omit windows that cannot fit. Review short segments manually. These examples do not represent hospital or legal policy.
 
 The projected roster splits the original segment around the absence and adds a qualified, free relief employee for that interval. Missing relief reduces headcount. Missed and canceled records leave headcount unchanged. Interrupted records use the actual stop and allow a linked slot for remaining minutes. Recorded intervals reserve both employees against conflicting work. The timeline retains scheduled shift hours. Patient assignment views substitute the relief ID on a copy and are read-only during the interval. The original clinical record remains intact. No time clock, location or passkey fields change.
+
+## Hospital command center (release 3.5)
+
+The selected hospital and staffing date supply the roster, patient demand, relief records and staffing requests. Board time starts at 07:00 and is shared with patient views. Lookahead and filtering are transient. The forecast ends at the earlier of the chosen horizon or 07:00 next day. Each unit row contains its index u, effective RN count have, required count need, clipped shortage windows, status and qualified pool. Each window [a,b) has deficit n. RN-hours sum (b − a) × n across windows divided by 60. Units short at board time are excluded from the later-risk count. Filtering does not change totals.
+
+The header counts distinct float pool employees free throughout the window. Each unit lists qualified employees free for its first shortage, or the whole window when covered. Overlapping shifts, travel, relief duty and unresolved staffing offers or assignments exclude candidates. The same person may qualify for several units. These lists cannot establish willingness, attendance or legal eligibility. Request one RN opens the existing staffing form with the clipped times and unit. Only submission creates a staffing record. The executive view is read-only.

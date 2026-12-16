@@ -7,7 +7,11 @@ Shiftline is a browser-based nursing scheduling prototype. It shows how partial 
 
 ## Project status
 
-[Open the interactive demo](https://dpharris-llu.github.io/shiftline/) on GitHub Pages. Release 3.4 uses browser schema 4. [Architecture](docs/architecture.md) · [Migration and data dictionary](docs/data-model.md)
+[Open the interactive demo](https://dpharris-llu.github.io/shiftline/) on GitHub Pages. Release 3.5 uses browser schema 4. [Architecture](docs/architecture.md) · [Migration and data dictionary](docs/data-model.md)
+
+## Try Release 3.5 hospital command center
+
+Choose **Daniel Reyes · House Supervisor** and open **Hospital command center**. Select a board time and look ahead two, four or eight hours, or through the end of the staffing day. Red means short at board time, amber signals a later shortage and green means covered throughout. Expand a unit’s float list or review its gaps to request an RN. Requests stay local and do not fill a gap until arrival is confirmed.
 
 ## Try Release 3.4 break management
 
