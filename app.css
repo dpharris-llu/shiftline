@@ -126,3 +126,6 @@ button.caseRow:disabled{opacity:1}
 #why summary{cursor:pointer;margin-top:10px}
 .metrics.laborStats{grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr))}.metrics.laborStats b{font-size:clamp(17px,2vw,24px);overflow-wrap:anywhere}
 .outlook{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px}.outlook details{background:#f3f7fa;border-radius:12px;padding:12px}.outlook summary{cursor:pointer}.outlook progress{display:block;width:100%;accent-color:#087563;margin:10px 0}.outlook p{margin:6px 0}
+.upcoming-shift{display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left}
+.upcoming-shift small{display:block;margin-top:4px}
+.upcoming-shift svg{flex-shrink:0}
