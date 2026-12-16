@@ -79,6 +79,18 @@ button.bar{display:block}
  .brand{margin-left:0;margin-right:4px}
 }
 @media(prefers-reduced-motion:reduce){dialog[open]{animation:none}}
+.planbar{margin-top:20px}.planbar select{max-width:100%}.offers{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(270px,100%),1fr));gap:14px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));overflow:hidden}
+.cal>b{padding:13px 5px;text-align:center;color:var(--sub);font-size:12px}
+.cal button{border-radius:0;border-width:1px 1px 0 0;flex-direction:column;align-items:start;padding:12px;gap:6px;justify-content:start;text-align:left;font-size:13px}
+.cal button:nth-child(7n),.cal button:nth-child(7n-1){background:var(--base)}
+.cal button:hover,.cal button.today{box-shadow:inset 0 0 0 2px var(--accent)}
+.calday span span{display:block}.calday small{font-size:11px}.shortage{color:#b9441b}.night .shortage{color:#ffac8b}
+.calday span{font-size:12px;color:var(--sub);font-weight:500}
+@media(max-width:1200px){.cal button{padding:8px 4px}.calday .dot{display:none}.calday span{font-size:11px}}
+@media(max-width:760px){.cal button{padding:8px 2px;align-items:center;text-align:center;font-size:11px;overflow-wrap:anywhere}
+.calday span,.calday small{font-size:10px;line-height:1.4}.planbar .right{margin-left:0}.calday span span{max-width:38px}.planbar{gap:5px}.planbar .link{min-height:32px}.planbar select{width:100%}}
+.list{overflow-wrap:anywhere}
 </style>
 <header><div class="row right brand" style="order:-1"><svg width="34" height="34" viewBox="0 0 34 34"><rect width="34" height="34" rx="10" fill="#59dec5"/><path d="M4 18h7l4-10 5 18 4-8h6" fill="none" stroke="#122440" stroke-width="3" stroke-linejoin="round"/></svg><strong>Shiftline</strong></div><div class=picker><div id=identity></div><select id="persona" aria-label="Switch demo user and role" onchange="switchRole(+this.value)"></select></div><nav></nav></header>
 <div id=shade onclick="document.body.classList.remove('drawer')"></div><div id=tools></div><div id=dock></div><main></main><dialog><form><div class=row><h2 id=title></h2><button class="right link" type=button onclick="dlg.close()">✕</button></div><div id=fields></div><p id=err role=alert></p><div class=row><div id=extras></div><button class="right primary" id=submitBtn>Save</button></div></form></dialog><div id=toast hidden></div>
@@ -87,11 +99,15 @@ const $=x=>document.querySelector(x),dlg=$('dialog'),K='shiftline.demo.3',U=['Te
 function seed(){return {staff:['Maya Chen','James Wilson','Aisha Patel','Noah Lee','Sofia Rivera','Elena Ortiz','Eli Martin','Grace Kim','Liam Carter','Anna Ford','Ben Park','Jade Lewis','Owen Cruz','Rosa Diaz','Amir Shah'].map((n,i)=>({n,skills:i===0||i>=12?[0,1,2]:i<5?[0]:i<9?[1]:[2,0]})),d:{},log:[]}}
 let db=seed(),saved=true,tab=0,unit=-1,date=new Date().toLocaleDateString('sv-SE'),D,timer
 try{db=JSON.parse(localStorage.getItem(K))||db}catch{saved=false}
-function day(){D=db.d[date]??={s:Array.from({length:12},(_,i)=>({i,u:i<5?0:i<9?1:2,a:420,b:1140})),acu:[[16,4,4,900],[13,4,4,660],[10,2,3,1140]],events:[]}}
+function day(){
+  db.requests??=[]
+  db.anchor??=todayKey()
+  D=db.d[date]??=sample(date)
+}
 function persist(msg){if(msg)db.log.unshift(identity(role)+" · "+date+' · '+msg);try{localStorage.setItem(K,JSON.stringify(db));saved=true}catch{saved=false}dlg.close();render();if(msg){$('#toast').hidden=false;$('#toast').textContent=msg;clearTimeout(timer);timer=setTimeout(()=>$('#toast').hidden=true,2500)}}
-function required(u,t){let [c,h,f,end]=D.acu[u];return Math.max(f,Math.ceil((c+((u===1?t>=end:t<end)?h:0))/4))}
+function required(u,t,day=D){let [c,h,f,end]=day.acu[u];return Math.max(f,Math.ceil((c+((u===1?t>=end:t<end)?h:0))/4))}
 function count(u,t,s=D.s){return s.filter(x=>x.u===u&&x.a<=t&&t<x.b).length}
-function gaps(u,s=D.s){let out=[];for(let t=420;t<1140;t++){let n=required(u,t)-count(u,t,s);if(n>0){let p=out.at(-1);if(p&&p.b===t&&p.n===n)p.b++;else out.push({a:t,b:t+1,n,u})}}return out}
+function gaps(u,s=D.s,day=D){let out=[];for(let t=420;t<1140;t++){let n=required(u,t,day)-count(u,t,s);if(n>0){let p=out.at(-1);if(p&&p.b===t&&p.n===n)p.b++;else out.push({a:t,b:t+1,n,u})}}return out}
 const amount=g=>g.reduce((n,x)=>n+(x.b-x.a)*x.n,0),opt=(v,t,k)=>`<option value="${v}" ${v==k?'selected':''}>${esc(t)}</option>`,units=k=>U.slice(0,3).map((n,i)=>opt(i,n,k)).join(''),staff=k=>db.staff.map((p,i)=>opt(i,p.n,k)).join(''),person=i=>`<div class=person><span class=avatar>${esc(db.staff[i].n.split(' ').map(x=>x[0]).join('').slice(0,2))}</span><div><b>${esc(db.staff[i].n)}</b><br><small>RN · ${db.staff[i].skills.length===3?'Float pool':U[db.staff[i].skills[0]]}</small></div></div>`
 const roles=[
   ['Jordan Mitchell','Central Staffing Coordinator',[0,1,2,3,4],'Staffing schedule'],
@@ -105,6 +121,7 @@ tabs.push('Overview','My schedule')
 let role=0
 function switchRole(id){
   document.body.classList.remove('drawer')
+  queueFilter='All';filterUnit=-1;filterStaff=-1
   role=id
   tab=roles[id][2][0]
   unit=id===1?0:id===2?1:-1
@@ -127,7 +144,7 @@ function render(){
 day()
 $('#persona').innerHTML=roles.map((_,i)=>opt(i,identity(i),role)).join('')
 shell()
-$('main').innerHTML=`<div class=row><div><h1>${[roles[role][3],'Census & acuity','Nursing team','Virtual time clock','Change history',roles[role][3],'My schedule',pageNames[role]][tab]}</h1><small>${tab===4?'All dates':'Day shift · 07:00 – 19:00'}</small></div><div class="row right">${tab===7&&role===2?'<button class=primary onclick="go(1)">Update acuity</button>':''}${tab!==4?`<input aria-label="Schedule date" type=date value="${date}" onchange="if(this.value){date=this.value;render()}">`:''}${(!tab&&role!==2||tab===7&&[0,1,3].includes(role))?(role===1?'':'<button onclick="floatForm()">⇄ &nbsp; Float nurse</button>')+'<button class=primary onclick="edit()">＋ Add shift</button>':tab===2?'<button class=primary onclick="profile()">＋ Add nurse</button>':''}</div></div>${tab<2||tab===5?cards():''}${[schedule,acuity,team,clock,historyView,overview,mySchedule,dashboard][tab]()}<footer class=row><small>${saved?'● Local browser storage':'⚠ Storage unavailable · session only'} &nbsp; · &nbsp; Synthetic demo only &nbsp; · &nbsp; New dates start with a sample roster.</small><button class="link right" onclick="if(confirm('Replace all demo changes on every date?')){db=seed();switchRole(0);persist()}">Reset demo</button></footer>`
+$('main').innerHTML=`<div class=row><div><h1>${[roles[role][3],'Census & acuity','Nursing team','Virtual time clock','Change history',roles[role][3],'My schedule',pageNames[role],tabs[8],tabs[9],tabs[10],tabs[11]][tab]}</h1><small>${tab===4||tab>=10?'All dates':'Day shift · 07:00 – 19:00'}</small></div><div class="row right">${tab===7&&role===2?'<button class=primary onclick="go(1)">Update acuity</button>':''}${tab>=8&&role===4?'<button class=primary onclick="requestForm(dates().find(d=>d>=todayKey()&&!readDay(d).s.some(x=>x.i===0))||todayKey(),1,660,900)">＋ Request shift</button>':''}${tab!==4&&tab<8?`<input aria-label="Schedule date" type=date value="${date}" onchange="if(this.value){date=this.value;render()}">`:''}${(!tab&&role!==2||tab===7&&[0,1,3].includes(role))?(role===1?'':'<button onclick="floatForm()">⇄ &nbsp; Float nurse</button>')+'<button class=primary onclick="edit()">＋ Add shift</button>':tab===2?'<button class=primary onclick="profile()">＋ Add nurse</button>':''}</div></div>${tab===7&&[0,1,4].includes(role)?`<section class="planbar row pad"><button class=link onclick="go(8)">${icon('schedule')} Six-week calendar</button><button class=link onclick="go(9)">Shift marketplace</button><button class="right link" onclick="go(${role===4?11:10})">${role===4?'My requests':'Approvals'} · ${pending().length} pending</button></section>`:''}${tab<2||tab===5?cards():''}${[schedule,acuity,team,clock,historyView,overview,mySchedule,dashboard,calendar,market,inbox,inbox][tab]()}<footer class=row><small>${saved?'● Local browser storage':'⚠ Storage unavailable · session only'} &nbsp; · &nbsp; Synthetic demo only &nbsp; · &nbsp; New dates start with a sample roster.</small><button class="link right" onclick="if(confirm('Replace all demo changes on every date?')){db=seed();switchRole(0);persist()}">Reset demo</button></footer>`
 if(role!==0)$('footer button').remove()
 if([1,3,5].includes(role))document.querySelectorAll('.card').forEach(c=>{c.disabled=true;c.style.cursor='default'})
 if(role===2&&tab===0){
@@ -355,6 +372,10 @@ tabs.push('Dashboard')
 for(const r of roles)r[2].unshift(7)
 const navIcons=['schedule','pulse','users','clock','history','graph','schedule','home']
 function go(i){
+  if(i===8||i===9){
+    if(tab!==8&&tab!==9)period=monday(date)
+  }
+
   tab=i
   document.body.classList.remove('drawer')
   render()
@@ -371,7 +392,7 @@ function shell(){
   const compact=document.body.classList.contains('compact')
   const night=document.body.classList.contains('night')
   $('#identity').innerHTML=`<span class=avatar>${esc(name.split(' ').map(x=>x[0]).join('').slice(0,2))}</span><span class=details>${esc(name)}<small>${roles[role][1]}</small></span>${icon('chevron')}`
-  const item=i=>`<button title="${tabs[i]}" aria-label="${tabs[i]}" ${tab===i?'aria-current="page" class="on"':''} onclick="go(${i})">${icon(navIcons[i])}<span>${tabs[i]}</span></button>`
+  const item=i=>`<button title="${tabs[i]}" aria-label="${tabs[i]}" ${tab===i?'aria-current="page" class="on"':''} onclick="go(${i})">${icon(navIcons[i])}<span>${tabs[i]}${(i===10||i===11)&&pending().length?' ('+pending().length+')':''}</span></button>`
   $('nav').innerHTML=roles[role][2].map((i,j)=>(!j?'<label>Workspace</label>':i===2||i===3&&!roles[role][2].includes(2)?'<label>Workforce</label>':'')+item(i)).join('')
   $('#dock').innerHTML=roles[role][2].slice(0,3).map(item).join('')+`<button onclick="document.body.classList.toggle('drawer')">${icon('menu')}More</button>`
   $('#tools').innerHTML=`<button class=collapse aria-label="${compact?'Expand':'Collapse'} sidebar" onclick="toggleView('compact')">${icon('collapse')}</button><button class=hamburger aria-label="Navigation" onclick="document.body.classList.toggle('drawer')">${icon('menu')}</button><div class=facility>${icon('hospital')} Valley Medical Center</div><span class="right demo">Demo</span><button aria-label="Switch color theme" onclick="toggleView('night')">${icon(night?'sun':'moon')}</button>`
@@ -380,7 +401,7 @@ const pageNames=['Staffing command center','Unit planning','Charge nurse dashboa
 function dashboard(){
   if(role===4){
     let ev=D.events.filter(e=>e.i===0).at(-1)
-    return `<section class="hero pad"><small>${esc(db.staff[0].n)} · Registered nurse</small><h2>${ev?ev.type+' · '+tm(ev.t):'No punches recorded'}</h2><button class=primary onclick="go(3)">${icon('clock')} Open time clock</button></section>${mySchedule()}<h2 class=next>Next scheduled shifts</h2><section>${Object.keys(db.d).sort().filter(d=>d>date&&db.d[d].s.some(x=>!x.i)).slice(0,4).map(d=>`<button class="list wide" onclick="date='${d}';render()">${d} ${icon('arrow')}</button>`).join('')||'<p class=pad>No later shifts saved in this browser.</p>'}</section>`
+    return `<section class="hero pad"><small>${esc(db.staff[0].n)} · Registered nurse</small><h2>${ev?ev.type+' · '+tm(ev.t):'No punches recorded'}</h2><button class=primary onclick="go(3)">${icon('clock')} Open time clock</button></section>${mySchedule()}<h2 class=next>Next scheduled shifts</h2><section>${Array.from({length:42},(_,i)=>plus(date,i+1)).filter(d=>readDay(d).s.some(x=>!x.i)).slice(0,4).map(d=>`<button class="list wide" onclick="date='${d}';render()">${d} ${icon('arrow')}</button>`).join('')||'<p class=pad>No later shifts saved in this browser.</p>'}</section>`
   }
   const groups=D.acu.map((_,u)=>gaps(u)),miss=groups.flat(),short=amount(miss)
   const total=D.s.reduce((n,x)=>n+x.b-x.a,0)
@@ -407,6 +428,160 @@ function dashboard(){
 }
 
 document.addEventListener('keydown',e=>{if(e.key==='Escape')document.body.classList.remove('drawer')})
+// Planning shares the daily board's assignments and acuity rules.
+tabs.push('Six-week calendar','Shift marketplace','Approvals','My requests')
+navIcons.push('schedule','swap','history','history')
+for(const id of [0,1])roles[id][2].splice(2,0,8,9,10)
+roles[4][2].push(8,9,11)
+const todayKey=()=>new Date().toLocaleDateString('sv-SE')
+function plus(d,n){
+  const dt=new Date(d+'T12:00:00')
+  dt.setDate(dt.getDate()+n)
+  return dt.toLocaleDateString('sv-SE')
+}
+const pretty=d=>new Date(d+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})
+const monday=d=>plus(d,-((new Date(d+'T12:00:00').getDay()+6)%7))
+let period=monday(date),filterUnit=-1,filterStaff=-1,availableOnly=true,queueFilter='All'
+const dates=()=>Array.from({length:42},(_,i)=>plus(period,i))
+function sample(d){
+  const regular=d===db.anchor||[1,3,5].includes(new Date(d+'T12:00:00').getDay())
+  const s=Array.from({length:12},(_,i)=>({i:i===0&&!regular?12:i,u:i<5?0:i<9?1:2,a:420,b:1140}))
+  // Vary unvisited dates without replacing saved rosters or the initial float scenario.
+  if(d!==db.anchor){
+    const weekday=new Date(d+'T12:00:00').getDay()
+    if(weekday===1||weekday===3)s.push({i:13,u:1,a:660,b:weekday===1?1140:900})
+    if(weekday===5)s[9].b=900
+    if(weekday===0)s[3].a=540
+  }
+  return {s:s.filter(x=>db.staff[x.i].skills.includes(x.u)),acu:[[16,4,4,900],[13,4,4,660],[10,2,3,1140]],events:[]}
+}
+const readDay=d=>db.d[d]??sample(d)
+const pending=()=>db.requests.filter(r=>r.status==='Pending')
+function openings(d){
+  const day=readDay(d)
+  return day.acu.flatMap((_,u)=>filterUnit<0||u===filterUnit?gaps(u,day.s,day).map(g=>({...g,d})):[])
+}
+function periodBar(){
+  return `<section class="planbar row pad">
+    <button aria-label="Previous six weeks" onclick="period=plus(period,-42);render()">‹</button>
+    <button onclick="period=monday(todayKey());render()">Today</button>
+    <button aria-label="Next six weeks" onclick="period=plus(period,42);render()">›</button>
+    <b>${pretty(period)} – ${pretty(plus(period,41))}</b>
+    <select class=right aria-label="Planning unit" onchange="filterUnit=+this.value;render()">${opt(-1,'All units',filterUnit)+units(filterUnit)}</select>
+    ${role!==4&&tab===8?`<select aria-label="Roster nurse" onchange="filterStaff=+this.value;render()">${opt(-1,'All nurses',filterStaff)+staff(filterStaff)}</select>`:''}
+    </section>`
+}
+function daily(d,u=-1){
+  date=d;unit=u;go(role===4?6:0)
+}
+function calendar(){
+  const self=role===4,personId=self?0:filterStaff
+  return periodBar()+`<div class="row pad"><b>${personId<0?'Master schedule':esc(db.staff[personId].n)}</b>
+    <small>${self?'Select a day to request hours or review assignments.':'Select any date to review coverage or edit the daily roster.'}</small>
+    <button class="right link" onclick="go(9)">Browse openings →</button></div>
+    <section class=cal>${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(x=>'<b>'+x+'</b>').join('')}
+    ${dates().map(d=>{
+      const shifts=readDay(d).s.filter(x=>(filterUnit<0||x.u===filterUnit)&&(personId<0||x.i===personId)).sort((x,y)=>x.a-y.a)
+      const missing=amount(openings(d))
+      const pend=pending().some(x=>x.d===d&&(filterUnit<0||x.u===filterUnit)&&personId<=0)
+      const n=new Set(shifts.map(x=>x.i)).size
+      const label=personId<0?n+' RNs':shifts.length?shifts.map(x=>`<span style="${css(x.u)}">${dot(x.u)}${tm(x.a)}–${tm(x.b)}</span>`).join(''):'Off'
+      return `<button class="calday ${d===todayKey()?'today':''}" aria-label="${pretty(d)}" onclick="inspectDay('${d}')">
+      <b>${+d.slice(-2)===1||d===period?pretty(d).split(',')[0]:+d.slice(-2)}${pend?' •':''}</b>
+      <span>${label}</span>
+      ${pend?'<small>Pending</small>':missing?`<small class=shortage>${+(missing/60).toFixed(2)}h open</small>`:'<small>Covered</small>'}</button>`
+    }).join('')}</section>
+    <p>Open hours are total uncovered RN-hours for the selected units. Pending requests do not count toward coverage.</p>`
+}
+function inspectDay(d){
+  const shifts=readDay(d).s.filter(x=>(role===4?x.i===0:filterStaff<0||x.i===filterStaff)&&(filterUnit<0||filterUnit===x.u))
+  const rows=openings(d)
+  modal(pretty(d),`<h3>Open coverage</h3>${rows.map(x=>`<p>${U[x.u]} · ${tm(x.a)}–${tm(x.b)} · ${x.n} RN needed</p>`).join('')||'<p>Covered</p>'}
+  <h3>${role===4?'My assignments':'Daily roster'}</h3>${shifts.map(x=>`<p>${esc(db.staff[x.i].n)} · ${U[x.u]} · ${tm(x.a)}–${tm(x.b)}</p>`).join('')||'<p>No shifts in this view.</p>'}`,
+  ()=>{dlg.close();daily(d,filterUnit)},role===4?'My schedule':'Edit daily roster',
+  role===4?`<button type=button onclick="dlg.close();requestForm('${d}',${rows[0]?.u??Math.max(0,filterUnit)},${rows[0]?.a??420},${rows[0]?.b??1140})">Request shift</button>`:'')
+}
+function conflicts(r){
+  return readDay(r.d).s.some(x=>x.i===0&&x.a<r.b&&x.b>r.a)
+}
+function invalid(r){
+  if(!r.d||r.d<todayKey())return 'Choose today or a future date.'
+  if(!(r.a>=420&&r.b<=1140&&r.a<r.b))return 'Choose a valid interval between 07:00 and 19:00.'
+  if(!db.staff[0].skills.includes(r.u))return 'Missing unit qualification.'
+  if(conflicts(r))return 'This overlaps an existing assignment.'
+  const day=readDay(r.d)
+  if(r.pickup){
+    for(let t=r.a;t<r.b;t++)if(count(r.u,t,day.s)>=required(r.u,t,day))return 'This interval is no longer fully open. Review current coverage.'
+  }
+  return ''
+}
+function requestForm(d,u,a,b,pickup=false){
+  if(role!==4)return
+  modal(pickup?'Request pickup':'Self-schedule',`<p>${esc(db.staff[0].n)} · RN</p>
+    ${pickup?`<b>${pretty(d)} · ${U[u]}</b><p>Choose all or part of ${tm(a)}–${tm(b)}.</p>`:
+    `<label>Date<input type=date required name=d min="${todayKey()}" value="${d}"></label>${sel('Unit','u',units(u))}`}
+    <div class=pair>${time('Start','a',a)+time('End','b',b)}</div>
+    <label>Note (optional)<input name=note maxlength=150 placeholder="Scheduling preference"></label>
+    <p>${pickup?'Unfilled time will stay open.':'You can request hours even if coverage is already met.'} A manager or staffing coordinator must approve before the shift is scheduled.</p>`,v=>{
+      const r={id:encoded(randomBytes()),d:v.d||d,u:pickup?u:+v.u,a:min(v.a),b:min(v.b),note:v.note.trim(),pickup,status:'Pending'}
+      if(pickup&&(r.a<a||r.b>b))return 'Stay inside the posted interval.'
+      const error=invalid(r)
+      if(error)return error
+      if(pending().some(x=>x.d===r.d&&x.a<r.b&&x.b>r.a))return 'A pending request overlaps. Withdraw it first in My requests.'
+      db.requests.unshift(r);date=r.d;tab=11;queueFilter='All'
+      persist('Requested '+U[r.u]+' '+tm(r.a)+'–'+tm(r.b))
+    },'Submit request')
+}
+function market(){
+  const self=role===4
+  const rows=dates().filter(d=>d>=todayKey()).flatMap(openings).filter(r=>!self||!availableOnly||(!conflicts(r)&&db.staff[0].skills.includes(r.u)))
+  return periodBar()+`<div class="row pad"><b>${rows.length} open intervals</b><small>From scheduled staffing gaps · day shift</small>
+    ${self?`<label class=right><input type=checkbox ${availableOnly?'checked':''} onchange="availableOnly=this.checked;render()"> Qualified &amp; free for full interval</label>`:''}</div>
+    <div class=offers>${rows.map(r=>{
+      const {u,d,a,b}=r
+      return `<section class=pad style="${css(u)}"><div class=row><b>${dot(u)}${U[u]}</b><span class="right badge warn">${r.n} RN needed</span></div>
+      <p>${pretty(d)} · ${new Date(d+'T12:00:00').toLocaleDateString('en-US',{weekday:'long'})}</p><h2>${tm(a)} – ${tm(b)}</h2>
+      <p>${+((b-a)/60).toFixed(2)} hours · Partial pickup allowed</p>
+      ${self?`<button class=primary onclick="requestForm('${d}',${u},${a},${b},true)">Request pickup</button>`:`<button onclick="daily('${d}',${u})">Review roster</button>`}</section>`
+    }).join('')||'<section class=pad>No matching openings. Change the period or filters.</section>'}</div>`
+}
+function inbox(){
+  const self=role===4
+  const rows=db.requests.filter(r=>queueFilter==='All'||r.status===queueFilter).sort((a,b)=>Number(b.status==='Pending')-Number(a.status==='Pending'))
+  return `<section class="planbar row pad"><b>${pending().length} pending</b>${person(0)}<small>Staff nurse demo</small>
+  <select class=right aria-label="Request status" onchange="queueFilter=this.value;render()">${['All','Pending','Approved','Declined','Withdrawn'].map(x=>opt(x,x,queueFilter)).join('')}</select></section>
+  <section class=next>${rows.map(r=>{
+    const fresh=r.status==='Pending',error=fresh?invalid(r):''
+    return `<div class=list><div class=row><b>${pretty(r.d)} · ${U[r.u]}</b><span class="badge ${fresh?'warn':''}">${r.status}</span>
+    <small>${r.pickup?'Marketplace pickup':'Self-scheduling'}</small></div><p>${tm(r.a)} – ${tm(r.b)} · ${+((r.b-r.a)/60).toFixed(2)} hours ${r.note?' · '+esc(r.note):''}</p>
+    ${r.by?`<p>${esc(r.by)} ${esc(r.reason||'')}</p>`:''}
+    ${error?`<p class=danger>${error}</p>`:''}
+    <div class=row>${fresh?(self?`<button onclick="decide('${r.id}','Withdrawn')">Withdraw</button>`:`<button class=primary ${error?'disabled':''} onclick="decide('${r.id}','Approved')">Approve</button><button onclick="decide('${r.id}','Declined')">Decline</button>`):''}
+    <button class=link onclick="daily('${r.d}',${r.u})">View schedule →</button></div></div>`
+  }).join('')||'<p class=pad>No requests here. Use the Staff Nurse role to submit a request from the calendar or marketplace.</p>'}</section>`
+}
+function decide(id,status){
+  const r=db.requests.find(x=>x.id===id)
+  if(!r||r.status!=='Pending'||(status==='Withdrawn'?role!==4:![0,1].includes(role)))return
+  const approve=status==='Approved',day=readDay(r.d)
+  let extra=0
+  for(let t=r.a;t<r.b;t++)if(count(r.u,t,day.s)>=required(r.u,t,day))extra++
+  modal(approve?'Approve request':status==='Declined'?'Decline request':'Withdraw request',`<p>${esc(db.staff[0].n)} · ${U[r.u]}</p><b>${pretty(r.d)} · ${tm(r.a)}–${tm(r.b)}</b>
+    ${approve?`<p>${r.b-r.a-extra} minutes fill a gap. ${extra} minutes add coverage above demand.</p>`:''}
+    ${status==='Declined'?'<label>Reason<input required name=reason maxlength=150></label>':''}`,v=>{
+      if(r.status!=='Pending')return 'Already resolved.'
+      if(approve){
+        const error=invalid(r)
+        if(error)return error
+        db.d[r.d]??=day
+        db.d[r.d].s.push({i:0,u:r.u,a:r.a,b:r.b,requestId:r.id})
+      }
+      r.status=status;r.by=identity(role);r.reason=v.reason?.trim()||''
+      date=r.d
+      persist(status+' · '+U[r.u]+' '+tm(r.a)+'–'+tm(r.b))
+    },'Confirm')
+}
+
 let initialRole=0
 try{initialRole=Number(localStorage.getItem(K+'.role'))}catch{}
 switchRole(roles[initialRole]?initialRole:0)

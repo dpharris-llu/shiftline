@@ -76,3 +76,15 @@ This is a client-side demonstration on a shared GitHub Pages origin. Only use de
 ### Location display
 
 Coordinates, estimated accuracy and place appear only in the clock-in dialog. The browser uses [2024 Census California place boundaries](https://www2.census.gov/geo/tiger/GENZ2024/shp/cb_2024_06_place_500k.zip) and falls back to the nearest [U.S. Census Gazetteer place](https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2024_Gazetteer/2024_Gaz_place_national.zip) within approximately 25 km. Nearby names can differ from the actual municipality. Both JSON files load without sending coordinates. Serve them beside index.html over HTTP on localhost or HTTPS for place names.
+
+## Six-week scheduling walkthrough
+
+Use the same browser profile and tab for the entire walkthrough. These roles share local demo data. Independent devices do not exchange requests.
+
+1. Choose **Maya Chen — Staff Nurse** and open **Shift marketplace** from the dashboard. Openings are calculated from day-shift coverage gaps. By default, only intervals Maya can work in full are shown. Clear that filter to browse partial opportunities.
+2. Find an 11:00–19:00 Stepdown opening, choose **Request pickup**, change the end to 15:00 and submit. Pending requests do not change staffing. **My requests** allows withdrawal.
+3. Switch to **Priya Shah — Nurse Manager** or **Jordan Mitchell — Central Staffing Coordinator**. Open **Approvals**. Review the impact and approve, or decline with a reason. Approval rechecks competency, overlaps and remaining pickup demand.
+4. Choose **View schedule**. The daily roster now includes the approved pickup. The remaining 15:00–19:00 gap is available in the marketplace.
+5. Switch back to Staff Nurse and open **Six-week calendar**. Select a free day and use **Request shift** to propose your own hours, including hours above projected demand. The approver sees how much of the request exceeds demand.
+
+The manager calendar filters by unit or nurse. Select a date to inspect assignments and edit the daily roster. The starting day retains the original float example. New sample dates vary Maya’s availability and coverage. Existing saved dates are preserved. Approval updates the demo roster immediately. There is no separate publication step or labor-rule validation.
