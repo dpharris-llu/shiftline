@@ -1,6 +1,6 @@
 # Shiftline data dictionary
 
-**Schema 4 · release 3.6** · [JSON Schema](storage.schema.json) · [Complete synthetic example](example.json) · [Code map](architecture.md)
+**Schema 4 · release 3.7** · [JSON Schema](storage.schema.json) · [Complete synthetic example](example.json) · [Code map](architecture.md)
 
 ## Storage and migration
 
@@ -202,6 +202,7 @@ Action counts and latest updates are derived at render time. Open routes to coor
 | 4 · release 3.4 | Optional Day.breaks defaults to an empty list. No rewrite or database upgrade. Older clients ignore relief and schedule locks. Reload open tabs before editing. |
 | 4 · release 3.5 | Derived command center only. No migration or new stored fields. Default lookahead is four hours with all units visible. |
 | 4 · release 3.6 | Temporary recommendation rows only. Schema 4 stays unchanged. No migration. Travel defaults to 15 minutes each way. |
+| 4 · release 3.7 | Derived labor report and incremental offer costs. No stored fields or migration. Rate scenarios reset on reload. |
 
 For future changes, update this dictionary, the schema and fixture in the same commit. Record defaults, migrations and effects on older data. Verify a fresh load, an upgraded record and a save/reload. A breaking change needs explicit migration and recovery instructions before deployment.
 
@@ -236,3 +237,13 @@ Opening an offer or changing travel time computes a new list for that hospital a
 Each temporary row has employee index i, projected minutes daily and weekly, minutes ot above 2,400 per Monday–Sunday staffing week, distinct patient count handoffs, booleans pool and transfer, and display text route. Totals use saved days or the same sample days as the calendar. They include travel and valid relief duties. Original shifts retain break minutes. A pickup adds the request duration. A transfer uses existing minutes. Unconfirmed offers on other dates do not count. Handoffs count distinct patient IDs assigned to the source RN during departure through return. Zero recorded assignments may reflect incomplete charting.
 
 Order by lowest ot, then fewest handoffs, shortest projected day, float pool membership first, pickups before transfers, shortest week and finally staff index. Unit qualification is mandatory. The 40-hour indicator is an illustrative workload estimate. It cannot calculate payroll, contractual overtime or fatigue limits. Confirm actual workload and availability before offering. Rankings are never saved. Only the chosen offer uses the existing staffing request and history fields.
+
+## Labor costs (release 3.7)
+
+The weekly report and recommendations share laborMinutes(d), which returns daily and weekly scheduled minutes per staff index using the 3.6 rules above. The selected date determines the Monday–Sunday staffing week. Sample rosters fill unsaved days. All scheduled breaks are modeled as paid. Punches, benefits, differentials and agency contract terms are excluded.
+
+Each employment group and the hospital total accumulate minutes, base dollars, ot minutes and premium dollars. For each employee, base equals weekly hours times the rate. Only hours above 40 receive an additional half rate. Grouping follows the employee calculation. Projected cost equals base plus premium. Agency share equals Traveler minutes divided by all scheduled minutes, or zero for an empty week. Traveler is a proxy for agency labor.
+
+Illustrative hourly USD rates are 60 full-time, 60 part-time, 72 per diem, 115 traveler and 68 float pool. A session-only map keyed by hospital object holds overrides of 1 to 1,000 USD with cent precision. Reset rates removes that hospital's override. Reload clears all overrides. No rate or cost data enters IndexedDB or the audit trail.
+
+Temporary recommendation field cost is the added weekly dollars for a pickup including only new overtime. Transfers add zero hours under this model. For example a two-hour pickup from 39 to 41 hours at $60 adds $120 base and $30 premium. Amounts are rounded for display. Cost has no effect on eligibility or ordering.

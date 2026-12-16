@@ -1,6 +1,6 @@
 # Shiftline architecture
 
-The static page loads app.css and seven classic scripts in order. JavaScript shares browser scope because existing interactive controls use inline handlers. Serve the entire directory from localhost or HTTPS.
+The static page loads app.css and eight classic scripts in order. JavaScript shares browser scope because existing interactive controls use inline handlers. Serve the entire directory from localhost or HTTPS.
 
 | File | Responsibilities |
 | --- | --- |
@@ -11,6 +11,7 @@ The static page loads app.css and seven classic scripts in order. JavaScript sha
 | staffing.js | Operational requests, role inbox, offer validation, release and arrival transactions |
 | breaks.js | Break planning, relief eligibility, interval coverage, handback and exception history |
 | command.js | Hospital forecast, interval-specific float candidates and links to staffing requests |
+| finance.js | Shared weekly minutes, labor scenarios, agency utilization and incremental offer costs |
 | start.js | Restore selected role, open database, report startup failures |
 
 ## Operational flow
@@ -49,3 +50,5 @@ Run `python tests/breaks.py http://127.0.0.1:3000/` for projected relief, handof
 Run `python tests/command.py http://127.0.0.1:3105/` with a local server on port 3105 to check the command center, request persistence, overnight bounds and mobile width.
 
 Release 3.6 adds rankCoverage and showRanking in staffing.js. Run `python tests/ranking.py http://127.0.0.1:3106/` with the app served on port 3106 to verify eligibility, overtime ordering, alternate selection, schema compatibility and reload.
+
+Run `python tests/finance.py http://127.0.0.1:3107/` against a local server to verify weekly totals, overtime boundaries, agency use, rate scenarios, mobile width, offer comparisons and persistence.

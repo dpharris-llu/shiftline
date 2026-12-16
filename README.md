@@ -7,7 +7,13 @@ Shiftline is a browser-based nursing scheduling prototype. It shows how partial 
 
 ## Project status
 
-[Open the interactive demo](https://dpharris-llu.github.io/shiftline/) on GitHub Pages. Release 3.6 uses browser schema 4. [Architecture](docs/architecture.md) · [Migration and data dictionary](docs/data-model.md)
+[Open the interactive demo](https://dpharris-llu.github.io/shiftline/) on GitHub Pages. Release 3.7 uses browser schema 4. [Architecture](docs/architecture.md) · [Migration and data dictionary](docs/data-model.md)
+
+## Try Release 3.7 labor costs
+
+Choose **House Supervisor → Labor costs**. Pick a date to inspect its Monday–Sunday week. Change illustrative hourly rates and compare the weekly totals. In **Staffing requests**, open **Choose nurse** to compare the added cost of eligible pickups and transfers. Rate edits reset on reload. Traveler hours represent agency use.
+
+Shiftline is ready for synthetic workflow demonstrations. Production use requires shared transactional storage, enforced identity and permissions, validated clinical and payroll rules, integration with hospital systems, privacy review and operational testing.
 
 ## Try Release 3.6 staffing recommendations
 

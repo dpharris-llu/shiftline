@@ -61,19 +61,7 @@ function checkJob(r){
 }
 // All calculations use staffing dates and scheduled minutes.
 function rankCoverage(r,travel){
-  const week=Array.from({length:7},(_,k)=>readDay(plus(monday(r.d),k)))
-  const totals=db.staff.map(()=>({daily:0,weekly:0}))
-  for(const day of week){
-    function add(i,n){
-      totals[i].weekly+=n
-      if(day===db.d[r.d])totals[i].daily+=n
-    }
-    for(const x of day.s)add(x.i,x.b-x.a)
-    for(const b of breakRows(day)){
-      const i=db.staff.findIndex(p=>p.id===b.relief)
-      if(i>=0&&occupied(b)&&!coverageError(b,day))add(i,breakEnd(b)-b.a)
-    }
-  }
+  const totals=laborMinutes(r.d)
   const choices=[],blocked=[]
   db.staff.forEach((p,i)=>{
     const c=candidate(r,i,travel)
@@ -81,12 +69,13 @@ function rankCoverage(r,travel){
     const extra=c.x?0:r.b-r.a
     const weekly=totals[i].weekly+extra,daily=totals[i].daily+extra
     const ot=Math.max(0,weekly-2400)
+    const cost=addedCost(p.kind,weekly,extra)
     const source=c.x?.u
     const patients=c.x?(db.d[r.d].care?.[source]||[]).filter(x=>x.rn===p.id&&intersects(x.a,x.b,c.depart,c.back)):[]
     const handoffs=new Set(patients.map(x=>x.id)).size
     const pool=p.kind==='Float pool'
     const route=c.x?db.units[source].name+' · leave '+tm(c.depart):p.kind+' · pickup'
-    choices.push({i,weekly,daily,ot,handoffs,pool,route,transfer:!!c.x})
+    choices.push({i,cost,weekly,daily,ot,handoffs,pool,route,transfer:!!c.x})
   })
   choices.sort((a,b)=>a.ot-b.ot||a.handoffs-b.handoffs||a.daily-b.daily||
     b.pool-a.pool||a.transfer-b.transfer||a.weekly-b.weekly||a.i-b.i)
@@ -97,7 +86,7 @@ function showRanking(r,minutes){
   const picker=$('#fields [name=i]')
   const prior=picker.value||'-1'
   const hours=n=>Math.floor(n/60)+'h'+(n%60?' '+n%60+'m':'')
-  picker.innerHTML=choices.map((o,k)=>opt(o.i,(k+1)+'. '+db.staff[o.i].n+' · '+o.route,prior)).join('')
+  picker.innerHTML=choices.map((o,k)=>opt(o.i,(k+1)+'. '+db.staff[o.i].n+' · '+usd(o.cost)+' added · '+o.route,prior)).join('')
   $('#submitBtn').disabled=!choices.length
   function compare(){
     const selected=choices.find(o=>o.i===+picker.value)
@@ -107,8 +96,10 @@ function showRanking(r,minutes){
       ${shortlist.map(o=>`<button type=button class="list wide" data-pick="${o.i}" aria-pressed="${o===selected}">
         <span class=row><b>#${choices.indexOf(o)+1} · ${esc(db.staff[o.i].n)}</b><span class="badge right ${o.ot?'warn':''}">${o.ot?hours(o.ot)+' over 40h':'Within 40h'}</span></span>
         <small>${esc(o.route)} · ${hours(o.daily)} day · ${hours(o.weekly)} week</small>
+        <br><b>${usd(o.cost)} additional weekly cost</b>
         ${o.transfer?`<br><small>${o.handoffs} assigned patients to hand off${o.pool?' · Float pool':''}</small>`:''}
         ${o===selected?'<br>✓ Selected':''}</button>`).join('')}
+      <p>Illustrative rates · Includes extra overtime premium. Transfers reuse scheduled hours. Cost does not affect rank.</p>
       <details><summary>How rankings work</summary><p>Unit qualification and conflict checks come first. We favor less time above 40 scheduled hours this Monday–Sunday, fewer recorded patient handoffs, shorter days, float pool staff, pickups and lighter weeks. Hours include this offer and sample rosters. Verify actual availability and patient assignments. This estimate is for planning only.</p></details>
       <details><summary>${blocked.length} unavailable</summary><p>${blocked.join('<br>')}</p></details>`
     for(const button of $('#why').querySelectorAll('[data-pick]'))button.onclick=()=>{picker.value=button.dataset.pick;compare()}
