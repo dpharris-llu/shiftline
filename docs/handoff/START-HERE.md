@@ -46,10 +46,12 @@ Staffing safeguards add optional synthetic patient limits, specialty matching an
 
 Incidents track projected and live shortages, acuity review and operational exceptions with a named owner, response deadline and local escalation history. See the [walkthrough](../../README.md#try-release-317-incidents-and-escalation) and [browser regression](../architecture.md#incident-regression).
 
-## Proposed roadmap after 3.17
+## Releases 3.18 and 3.19
 
-- 3.18 worked time and payroll reconciliation
-- 3.19 reporting and original GFR acceptance tests
-- 4.0 shared database, identity, authorization and integration foundations alongside the demo
+Payroll reconciliation provides a synthetic punch-based ledger, cost-center allocations, a 40-hour premium rule, CSV batches, line acknowledgment, rejected-line retry and linked corrections. Operations reports show verified coverage, unverified time, worked versus planned minutes, base cost variance and missed relief. A report can be saved as it was known at run time. Staffing adjustment decisions retain the request, rule, actor and time. See the [payroll walkthrough](../../README.md#try-release-318-worked-time-and-payroll), [report walkthrough](../../README.md#try-release-319-operations-reports) and [acceptance regression](../architecture.md#payroll-and-reporting-regression).
+
+## Roadmap after 3.19
+
+Release 4.0 covers shared database, identity, authorization and integration foundations alongside the demo. The [traceability matrix](../traceability.md) lists remaining hospital acceptance, approved policy and source integration work.
 
 No hardware build. Provide mobile-readable summaries in chat. Confirm organizational permissions before moving repository ownership or publishing work materials.

@@ -36,7 +36,7 @@ function projectedLoad(day,u,t,events){
   const points=volume(shared)+sums[0]-sums[1]+sums[2]-sums[3]
   const load=Math.min(patients*4,Math.max(patients,points))
   return {census:patients+dedicated,load,limited:raw<0||load!==points,
-    need:protectedStaffingMinimum(day,u,t,Math.max(day.acu[u][2],dedicated+Math.ceil(load/cap())),{census:patients+dedicated,dedicated})}
+    need:adjustedRequirement(day,u,t,protectedStaffingMinimum(day,u,t,Math.max(day.acu[u][2],dedicated+Math.ceil(load/cap())),{census:patients+dedicated,dedicated}))}
 }
 function sampleFlow(acu){
   const patients=Math.ceil(acu[0]*0.1)
@@ -55,7 +55,7 @@ function demandTimeline(){
       if(forecastUnit!==-1&&forecastUnit!==u)return []
       const shifts=roster.filter(x=>x.u===u)
       const events=forecastMode==='Sample surge'?sampleFlow(acu):forecastMode==='Plan'?flowRows().filter(x=>x.unitId===db.units[u].id&&x.d===d):[]
-      mark(acu[3]);staffingReviewTicks(day,u).forEach(mark)
+      mark(acu[3]);staffingReviewTicks(day,u).forEach(mark);demandAdjustmentTicks(day,u).forEach(mark)
       for(const x of shifts.concat(day.care?.[u]||[])){mark(x.a);mark(x.b)}
       events.forEach(e=>mark(e.a))
       return [{u,shifts,events}]
