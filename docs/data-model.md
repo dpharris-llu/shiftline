@@ -1,0 +1,137 @@
+# Shiftline data dictionary
+
+**Browser model 3.1 · implemented in [index.html](../index.html) · scheduling release [94e7acd](https://github.com/dpharris-llu/shiftline/commit/94e7acd)**
+
+Use the [JSON Schema](storage.schema.json) to check a saved document and the [fictional example](example.json) to trace a pickup. The 3.1 label identifies this document revision. The storage key remains on version 3 to preserve existing demos.
+
+## Where records live
+
+GitHub Pages hosts the application files. The browser stores the following strings under the site origin. Different paths on the same origin share storage. There is no database server, cross-device synchronization, authenticated user directory or concurrency control. Use one browser tab for a walkthrough. A stale tab can overwrite newer changes.
+
+| localStorage key | Format | Meaning |
+| --- | --- | --- |
+| shiftline.demo.3 | JSON object | The complete working dataset described below |
+| shiftline.demo.3.role | Decimal string 0–5 | Selected demo identity |
+| shiftline.demo.3.compact | true or false as text | Collapsed desktop navigation |
+| shiftline.demo.3.night | true or false as text | Dark theme |
+
+The selected date, six-week period, filters, active tab and open dialogs live in memory. The app writes the whole dataset on an edit via `persist()` and on passkey enrollment. A failed write can leave changes only in memory. Reset replaces the demo dataset, selects role 0 and preserves theme preferences. It does not delete passkeys from a credential manager.
+
+## Relationships
+
+```mermaid
+flowchart LR
+  DB[Browser dataset] --> Staff[staff array]
+  DB --> Dates[Date dictionary d]
+  DB --> Requests[requests array]
+  DB --> Log[log strings]
+  Dates --> Roster[s segments]
+  Dates --> Demand[acu tuples]
+  Dates --> Punches[events]
+  Roster -->|i| Staff
+  Punches -->|i| Staff
+  Requests -->|implicit index 0| Staff
+  Requests -->|d| Dates
+  Roster -. optional requestId .-> Requests
+  Staff -->|optional| Credential[demoKey]
+```
+
+### Root object
+
+| Field | Type | Purpose |
+| --- | --- | --- |
+| staff | Nurse[] | Ordered roster shared by all dates. Array position is the employee identifier. Append only. |
+| d | Object keyed by YYYY-MM-DD | Each value is one Day. Dates follow the browser’s local calendar. |
+| requests | Request[] | Newest submissions first. Missing in earlier data, initialized to an empty list. |
+| anchor | YYYY-MM-DD | Initial day for the sample rotation. Defaults to the current local date on first use or upgrade. |
+| log | string[] | Newest activity first. Includes display identity, selected schedule date and message. No reliable event timestamps or tamper protection. |
+
+`readDay(d)` computes a sample for an unsaved date without writing 42 days. `day()` materializes the selected date in memory. A later save persists it. Blank dates are therefore **sample rosters**, not confirmed empty schedules. The anchor keeps the original float exercise. Other days vary the first RN’s rotation and coverage. Saved dates take precedence over generated data.
+
+### Identifiers and time
+
+| Code | Meaning |
+| --- | --- |
+| i | Zero-based index in staff. Index 0 is the self-service nurse, initially Maya Chen. |
+| u | 0 Telemetry, 1 Stepdown, 2 Med-Surg, 3 Transit. Only planned segments allow 3. |
+| a, b | Start inclusive and end exclusive, integer minutes after local midnight. A day shift runs from 420 (07:00) through 1140 (19:00). Require a < b. |
+| t | Punch minute on the containing date. A punch can occur at 1140. |
+| role | 0 Central Staffing Coordinator, 1 Nurse Manager, 2 Charge Nurse, 3 House Supervisor, 4 Staff Nurse, 5 Nursing Executive. |
+
+Role names and navigation are hardcoded in `roles`. Only role 4 uses a roster identity. Role selection changes demo controls. It does not authorize access. No overnight segments, facility timezone, campus IDs or stable employee UUIDs exist in this model.
+
+### Nurse
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| n | string | Display name, up to 32 characters from the editor |
+| skills | integer[] | One or more qualified clinical unit codes. The application uses the first as the default punch unit. |
+| demoKey | optional object | id contains WebAuthn credential ID bytes and pk contains the public key in SPKI format. Both are JSON arrays of integers 0–255. |
+
+Profiles have no separate license, credential expiry, FTE or pay data. Never reorder staff or unit codes without migrating every reference, including embedded float originals.
+
+### Day and scheduled segments
+
+Each Day has three arrays. `s` contains planned segments. `acu` contains three unit workload tuples in unit-code order. `events` contains simulated punches. These streams serve different purposes. Punches do not automatically change scheduled coverage.
+
+| Segment field | Type | Meaning |
+| --- | --- | --- |
+| i, u, a, b | integers | Nurse, unit, start and end as defined above |
+| group | optional integer | Millisecond timestamp generated by Date.now() for a float. All pieces of the move share it. |
+| original | optional Segment | Snapshot of the original assignment on each float piece. Cancellation restores one copy. |
+| requestId | optional string | ID of the approved request that created this segment. Manual editing replaces a segment and can remove this link. Floating retains the original link inside original. |
+
+One nurse can have adjacent assignments but cannot occupy overlapping intervals. Float example for RN 0: Telemetry [420,660), Transit [660,675), Stepdown [675,1140). A return float adds another travel interval and any remaining origin coverage. Transit counts toward scheduled hours and neither clinical unit. A group ID is local to the date and is not a durable transaction ID.
+
+### Acuity and coverage
+
+Each `acu[u]` is an ordered four-integer tuple. For example, `[13,4,4,660]` for Stepdown.
+
+| Position | Field | Validation and interpretation |
+| --- | --- | --- |
+| 0 | Census | 0–100 patients |
+| 1 | High-acuity count | 0 through census |
+| 2 | Minimum RN floor | 0–100 |
+| 3 | Change minute | 420–1140. Stepdown’s high workload starts here. Telemetry and Med-Surg high workload ends here. |
+
+For each minute, add one point per high-acuity patient during the applicable window to census. Divide by four, round up and apply the minimum floor. Subtract scheduled clinical segments and retain only positive deficits. `gaps()` merges consecutive minutes with the same deficit into transient records `{u,a,b,n}`, where n is missing RNs. The marketplace adds d for the date. There is no persisted vacancy table. Total uncovered RN-minutes equal the sum of n × (b − a). Coverage percentages cap available capacity at demand in each minute.
+
+This synthetic rule is not a validated clinical model. There are no patient identifiers or individual patient assignments.
+
+### Requests and decisions
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| id | string | 32 random bytes encoded as unpadded base64url |
+| d | YYYY-MM-DD | Target day |
+| u, a, b | integers | Clinical unit and requested interval |
+| pickup | boolean | True requires an open gap throughout. False allows a self-scheduled proposal above demand. |
+| note | string | Optional user text represented as an empty string when omitted, up to 150 characters |
+| status | enum | Pending, Approved, Declined or Withdrawn |
+| by | optional string | Display identity captured when resolved |
+| reason | optional string | Decline explanation or empty on other decisions |
+
+All current requests implicitly belong to nurse 0. Submissions check date, qualification, shift overlap and overlapping pending requests. Pending claims reserve no capacity. Only Pending can transition. The staff nurse can withdraw. A manager or coordinator can decline or approve. Approval repeats eligibility checks and rechecks pickup demand minute by minute. An invalid request remains pending for withdrawal or decline. An approval writes a single segment immediately. Decisions are historical even if the schedule changes later.
+
+**Example.** A Stepdown request for 660–900 covers 11:00–15:00. With a deficit of one RN from 660–1140, approval leaves 900–1140 available, or 240 RN-minutes. The same segment drives the calendar, daily board and marketplace. No payroll or clock event is created by approval.
+
+### Punch events
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| i, t, u | integers | Nurse, minute and clinical unit |
+| type | enum | Clock in, Start meal, End meal, Transfer or Clock out |
+| checks | optional object | Clock-in outcomes only. located, verified and review are booleans. Older punches can omit checks. |
+
+Punches append in entry order. For each nurse on a date, times must increase. Clock in opens a work interval. Transfer changes its unit. Start meal pauses accumulated work until End meal. Clock out ends work. Displayed totals stop at the last punch. Review is a local flag, separate from scheduling approvals.
+
+Location received does not prove campus presence. Verification is client-side only. Latitude, longitude, place labels, accuracy, biometric data and private keys are not written to this dataset. The browser loads static Census boundaries from california.json and reference points from places.json for display. Never put real staff, patient or payroll data into free text.
+
+## Change history and maintenance
+
+| Revision | Storage impact |
+| --- | --- |
+| 3.0 legacy demo | Staff, date records and log. Optional public credential and punch checks may be absent. |
+| 3.1 scheduling release | Additive requests, anchor and optional segment requestId. Existing dates remain intact. No storage key change. |
+
+For future changes, update this dictionary, the schema and fixture in the same commit. Record defaults, migrations and effects on older data. Verify a fresh load, an upgraded record and a save/reload. A breaking change needs explicit migration and recovery instructions before deployment.

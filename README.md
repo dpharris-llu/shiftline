@@ -1,5 +1,6 @@
 # Shiftline
 
+[Data dictionary and relationships](docs/data-model.md) · [JSON Schema](docs/storage.schema.json) · [Example dataset](docs/example.json)
 Shiftline is a browser-based nursing scheduling prototype. It shows how partial shifts, patient acuity and travel time affect planned RN coverage across Telemetry, Stepdown and Med-Surg.
 
 **Use synthetic data only.** The sample staffing model is for demonstration. It has not been validated for patient care, staffing compliance or payroll.

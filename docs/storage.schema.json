@@ -1,0 +1,319 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Shiftline browser dataset 3.1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "staff",
+    "d",
+    "log"
+  ],
+  "properties": {
+    "staff": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Nurse"
+      },
+      "minItems": 1
+    },
+    "d": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "format": "date"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/Day"
+      }
+    },
+    "log": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "requests": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Request"
+      }
+    },
+    "anchor": {
+      "type": "string",
+      "format": "date"
+    }
+  },
+  "$defs": {
+    "Nurse": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "n",
+        "skills"
+      ],
+      "properties": {
+        "n": {
+          "type": "string"
+        },
+        "skills": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "demoKey": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "pk"
+          ],
+          "properties": {
+            "id": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 255
+              },
+              "minItems": 1
+            },
+            "pk": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 255
+              },
+              "minItems": 1
+            }
+          }
+        }
+      }
+    },
+    "Segment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "i",
+        "u",
+        "a",
+        "b"
+      ],
+      "properties": {
+        "i": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "u": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 3
+        },
+        "a": {
+          "type": "integer",
+          "minimum": 420,
+          "maximum": 1140
+        },
+        "b": {
+          "type": "integer",
+          "minimum": 420,
+          "maximum": 1140
+        },
+        "requestId": {
+          "type": "string"
+        },
+        "group": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "original": {
+          "$ref": "#/$defs/Segment"
+        }
+      },
+      "dependentRequired": {
+        "group": [
+          "original"
+        ],
+        "original": [
+          "group"
+        ]
+      }
+    },
+    "Acuity": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 4,
+      "prefixItems": [
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        {
+          "type": "integer",
+          "minimum": 420,
+          "maximum": 1140
+        }
+      ]
+    },
+    "Punch": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "i",
+        "u",
+        "t",
+        "type"
+      ],
+      "properties": {
+        "i": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "u": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2
+        },
+        "t": {
+          "type": "integer",
+          "minimum": 420,
+          "maximum": 1140
+        },
+        "type": {
+          "enum": [
+            "Clock in",
+            "Start meal",
+            "End meal",
+            "Transfer",
+            "Clock out"
+          ]
+        },
+        "checks": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "located",
+            "verified",
+            "review"
+          ],
+          "properties": {
+            "located": {
+              "type": "boolean"
+            },
+            "verified": {
+              "type": "boolean"
+            },
+            "review": {
+              "type": "boolean"
+            }
+          }
+        }
+      }
+    },
+    "Day": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "s",
+        "acu",
+        "events"
+      ],
+      "properties": {
+        "s": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Segment"
+          }
+        },
+        "acu": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Acuity"
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "events": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Punch"
+          }
+        }
+      }
+    },
+    "Request": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "d",
+        "u",
+        "a",
+        "b",
+        "pickup",
+        "note",
+        "status"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "d": {
+          "type": "string",
+          "format": "date"
+        },
+        "u": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2
+        },
+        "a": {
+          "type": "integer",
+          "minimum": 420,
+          "maximum": 1140
+        },
+        "b": {
+          "type": "integer",
+          "minimum": 420,
+          "maximum": 1140
+        },
+        "pickup": {
+          "type": "boolean"
+        },
+        "note": {
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "Pending",
+            "Approved",
+            "Declined",
+            "Withdrawn"
+          ]
+        },
+        "by": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

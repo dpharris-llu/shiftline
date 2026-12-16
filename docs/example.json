@@ -1,0 +1,241 @@
+{
+  "staff": [
+    {
+      "n": "Maya Chen",
+      "skills": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "n": "James Wilson",
+      "skills": [
+        0
+      ]
+    },
+    {
+      "n": "Aisha Patel",
+      "skills": [
+        0
+      ]
+    },
+    {
+      "n": "Noah Lee",
+      "skills": [
+        0
+      ]
+    },
+    {
+      "n": "Sofia Rivera",
+      "skills": [
+        0
+      ]
+    },
+    {
+      "n": "Elena Ortiz",
+      "skills": [
+        1
+      ]
+    },
+    {
+      "n": "Eli Martin",
+      "skills": [
+        1
+      ]
+    },
+    {
+      "n": "Grace Kim",
+      "skills": [
+        1
+      ]
+    },
+    {
+      "n": "Liam Carter",
+      "skills": [
+        1
+      ]
+    },
+    {
+      "n": "Anna Ford",
+      "skills": [
+        2,
+        0
+      ]
+    },
+    {
+      "n": "Ben Park",
+      "skills": [
+        2,
+        0
+      ]
+    },
+    {
+      "n": "Jade Lewis",
+      "skills": [
+        2,
+        0
+      ]
+    },
+    {
+      "n": "Owen Cruz",
+      "skills": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "n": "Rosa Diaz",
+      "skills": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "n": "Amir Shah",
+      "skills": [
+        0,
+        1,
+        2
+      ]
+    }
+  ],
+  "d": {
+    "2027-03-11": {
+      "s": [
+        {
+          "i": 12,
+          "u": 0,
+          "a": 420,
+          "b": 1140
+        },
+        {
+          "i": 1,
+          "u": 0,
+          "a": 420,
+          "b": 1140
+        },
+        {
+          "i": 2,
+          "u": 0,
+          "a": 420,
+          "b": 1140
+        },
+        {
+          "i": 3,
+          "u": 0,
+          "a": 420,
+          "b": 1140
+        },
+        {
+          "i": 4,
+          "u": 0,
+          "a": 420,
+          "b": 1140
+        },
+        {
+          "i": 5,
+          "u": 1,
+          "a": 420,
+          "b": 1140
+        },
+        {
+          "i": 6,
+          "u": 1,
+          "a": 420,
+          "b": 1140
+        },
+        {
+          "i": 7,
+          "u": 1,
+          "a": 420,
+          "b": 1140
+        },
+        {
+          "i": 8,
+          "u": 1,
+          "a": 420,
+          "b": 1140
+        },
+        {
+          "i": 9,
+          "u": 2,
+          "a": 420,
+          "b": 1140
+        },
+        {
+          "i": 10,
+          "u": 2,
+          "a": 420,
+          "b": 1140
+        },
+        {
+          "i": 11,
+          "u": 2,
+          "a": 420,
+          "b": 1140
+        },
+        {
+          "i": 0,
+          "u": 1,
+          "a": 660,
+          "b": 900,
+          "requestId": "iHbisQaz5Q6f0-M9AKkuoCi1XuOe-7KxssJnPjjcIuY"
+        }
+      ],
+      "acu": [
+        [
+          16,
+          4,
+          4,
+          900
+        ],
+        [
+          13,
+          4,
+          4,
+          660
+        ],
+        [
+          10,
+          2,
+          3,
+          1140
+        ]
+      ],
+      "events": [
+        {
+          "i": 0,
+          "t": 660,
+          "u": 1,
+          "type": "Clock in",
+          "checks": {
+            "located": false,
+            "verified": false,
+            "review": true
+          }
+        }
+      ]
+    }
+  },
+  "log": [
+    "Jordan Mitchell \u2014 Central Staffing Coordinator \u00b7 2027-03-11 \u00b7 Example pickup"
+  ],
+  "requests": [
+    {
+      "id": "iHbisQaz5Q6f0-M9AKkuoCi1XuOe-7KxssJnPjjcIuY",
+      "d": "2027-03-11",
+      "u": 1,
+      "a": 660,
+      "b": 900,
+      "pickup": true,
+      "status": "Approved",
+      "note": "Four hours",
+      "by": "Priya Shah \u2014 Nurse Manager",
+      "reason": ""
+    }
+  ],
+  "anchor": "2027-03-10"
+}
