@@ -47,3 +47,14 @@ The example covers the **07:00–19:00 day shift**. Each patient contributes one
 Shiftline uses browser `localStorage`. Changes stay in the current browser profile for the site where you made them. Local files, localhost and GitHub Pages have separate storage. Changes do not sync across devices or get committed to GitHub.
 
 Clearing site data or closing a private browsing session can erase changes. **Reset demo** replaces all saved demo dates, profiles and activity for this site. If storage is unavailable, changes last only for the current session.
+
+## Switch roles
+
+Use the top-left name and role picker. The selection persists in this browser. All six views use the same local roster. These are simulated workflows without authentication or security enforcement.
+
+- **Central Staffing Coordinator** manages shifts, floats and demo data.
+- **Nurse Manager** starts with Telemetry scheduling and can edit nurse profiles.
+- **Charge Nurse** starts with acuity and can review the schedule.
+- **House Supervisor** reviews shortages and opens unit schedules to coordinate coverage.
+- **Staff Nurse** sees the first nurse’s itinerary and personal time clock.
+- **Nursing Executive** reviews projected shortages and activity.

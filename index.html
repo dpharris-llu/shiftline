@@ -2,8 +2,11 @@
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f4f6fa;color:#192941;font:14px Arial,sans-serif}header,.row,nav,.pair{display:flex;align-items:center;gap:12px}header{background:#122440;color:white;padding:0 4%;min-height:70px;gap:4vw}strong{font-size:21px;letter-spacing:-.8px}nav{gap:20px}button,input,select{font:inherit;color:inherit;padding:10px 14px;border:1px solid #d9e0ea;border-radius:8px;background:white;min-width:0}button{cursor:pointer;font-weight:600;font-size:13px}button:hover{filter:brightness(.95);box-shadow:0 1px 5px #18345e21}nav button{background:none;color:#bfcbe0;border:0;padding:25px 3px;border-radius:0;border-bottom:3px solid transparent}nav .on{color:white;border-color:#5dddd0}main{max-width:1500px;margin:auto;padding:30px 4%}h1{font-size:29px;letter-spacing:-1px;margin:0 0 6px}h2{font-size:18px;margin:0;letter-spacing:-.4px}small,p,.muted{color:#65758c;font-size:13px;line-height:1.5}.right{margin-left:auto}.primary{background:#14665f;color:white;border-color:#14665f}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:22px 0}section,.card,dialog{background:white;border:1px solid #dfe5ee;border-radius:14px;box-shadow:0 2px 5px #23355005}.card{text-align:left;padding:18px 20px;font-size:15px;font-weight:600}.card b{font-size:26px}.card small{font-weight:400}.badge{font-size:12px;padding:5px 9px;border-radius:20px;background:#e4f6ee;color:#167456}.warn{background:#ffebe4;color:#b94728}.dot{display:inline-block;height:10px;width:10px;border-radius:3px;background:var(--c);margin-right:7px}.pad{padding:17px 20px}.strip{display:flex;height:9px;gap:2px;margin:13px 0 5px}.strip i{flex:1;background:var(--c);border-radius:2px}.strip .short{background:#ef7858}.axis,.line{display:grid;grid-template-columns:205px 1fr 75px;align-items:center;border-top:1px solid #e6ebf2;min-height:57px;padding:0 18px}.axis{min-height:39px;background:#f8fafc;font-size:12px;color:#697a92}.axis div{display:flex;justify-content:space-between}.track{height:100%;position:relative;background:linear-gradient(to right,#e8edf4 1px,transparent 1px) 0 0/8.33333% 100%;border-right:1px solid #e8edf4}.bar{position:absolute;top:10px;height:36px;background:var(--bg);color:var(--c);border:none;border-left:4px solid var(--c);border-radius:5px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 9px}.avatar{border-radius:50%;background:#e9edf6;color:#486084;width:34px;height:34px;display:grid;place-items:center;font-size:12px;font-weight:bold}.person{display:flex;gap:10px;align-items:center;font-size:13px}.person small{font-size:11px}.scroll{overflow:auto}.grid{min-width:850px}.row{flex-wrap:wrap}.gap{background:#fff5ef;color:#af4021;border:1px dashed #ea896b;text-align:center}.tight{padding:0;border:0}.soft{background:#f8fafc}.pair>*{flex:1}dialog{width:450px;max-width:94vw;color:inherit;padding:24px}dialog::backdrop{background:#10223c70}label{display:block;font-size:13px;font-weight:bold;margin:15px 0}label input:not([type=checkbox]),label select{width:100%;margin-top:6px;font-weight:400}#err{color:#b33a21}.danger{color:#b33a21}footer{margin:18px 0}.list{border-top:1px solid #e5e9ef;padding:16px 20px}.link{border:none;background:transparent;color:#14665f;padding:6px}#toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#142a43;color:white;padding:12px 20px;border-radius:10px;z-index:5}
 @media(max-width:850px){header{flex-wrap:wrap;padding-top:14px;gap:4px}nav{order:3;width:100%;overflow:auto}nav button{padding:14px 2px;white-space:nowrap}.cards{grid-template-columns:1fr;gap:8px}.card{padding:12px}.card b{font-size:19px}.strip{margin-top:6px}main{padding-top:18px}.right{margin-left:auto}.row{gap:8px}.pad{padding:13px}.axis,.line{grid-template-columns:165px 1fr 55px}.person{position:sticky;left:0;z-index:1;background:white;height:100%}}
+header{gap:24px}#persona{background:#233b5d;color:white;border-color:#506781;font-weight:600;max-width:100%;width:350px}nav{order:1}.brand{order:2}
+@media(max-width:1070px){header{flex-wrap:wrap;padding-top:12px;gap:6px}nav{order:3;width:100%;overflow:auto}nav button{padding:12px 3px;white-space:nowrap}}
+@media(max-width:580px){.brand{display:none}#persona{width:100%}}
 </style>
-<header><div class=row><svg width="34" height="34" viewBox="0 0 34 34"><rect width="34" height="34" rx="10" fill="#59dec5"/><path d="M4 18h7l4-10 5 18 4-8h6" fill="none" stroke="#122440" stroke-width="3" stroke-linejoin="round"/></svg><strong>Shiftline</strong></div><nav></nav><div class="row right"><span style="color:#bcd0e7;font-size:12px">Central staffing</span><div class=avatar>JM</div></div></header>
+<header><select id="persona" aria-label="Switch demo user and role" onchange="switchRole(+this.value)"></select><div class="row right brand"><svg width="34" height="34" viewBox="0 0 34 34"><rect width="34" height="34" rx="10" fill="#59dec5"/><path d="M4 18h7l4-10 5 18 4-8h6" fill="none" stroke="#122440" stroke-width="3" stroke-linejoin="round"/></svg><strong>Shiftline</strong></div><nav></nav></header>
 <main></main><dialog><form><div class=row><h2 id=title></h2><button class="right link" type=button onclick="dlg.close()">✕</button></div><div id=fields></div><p id=err role=alert></p><div class=row><div id=extras></div><button class="right primary" id=submitBtn>Save</button></div></form></dialog><div id=toast hidden></div>
 <script>
 const $=x=>document.querySelector(x),dlg=$('dialog'),K='shiftline.demo.3',U=['Telemetry','Stepdown','Med-Surg','Transit'],colors=['#127d72','#425fc1','#8050ad','#68758c'],bg=['#d7f3ed','#e1e9ff','#eee2fa','#dce1e8'],css=u=>`--c:${colors[u]};--bg:${bg[u]}`,dot=u=>`<i class=dot style="${css(u)}"></i>`,pad=x=>String(x).padStart(2,'0'),tm=n=>pad(Math.floor(n/60))+':'+pad(n%60),min=s=>+s.slice(0,2)*60 + +s.slice(3),esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;'),tabs=['Schedule','Acuity','Nurses','Time clock','Activity']
@@ -11,13 +14,53 @@ function seed(){return {staff:['Maya Chen','James Wilson','Aisha Patel','Noah Le
 let db=seed(),saved=true,tab=0,unit=-1,date=new Date().toLocaleDateString('sv-SE'),D,timer
 try{db=JSON.parse(localStorage.getItem(K))||db}catch{saved=false}
 function day(){D=db.d[date]??={s:Array.from({length:12},(_,i)=>({i,u:i<5?0:i<9?1:2,a:420,b:1140})),acu:[[16,4,4,900],[13,4,4,660],[10,2,3,1140]],events:[]}}
-function persist(msg){if(msg)db.log.unshift(date+' · '+msg);try{localStorage.setItem(K,JSON.stringify(db));saved=true}catch{saved=false}dlg.close();render();if(msg){$('#toast').hidden=false;$('#toast').textContent=msg;clearTimeout(timer);timer=setTimeout(()=>$('#toast').hidden=true,2500)}}
+function persist(msg){if(msg)db.log.unshift(identity(role)+" · "+date+' · '+msg);try{localStorage.setItem(K,JSON.stringify(db));saved=true}catch{saved=false}dlg.close();render();if(msg){$('#toast').hidden=false;$('#toast').textContent=msg;clearTimeout(timer);timer=setTimeout(()=>$('#toast').hidden=true,2500)}}
 function required(u,t){let [c,h,f,end]=D.acu[u];return Math.max(f,Math.ceil((c+((u===1?t>=end:t<end)?h:0))/4))}
 function count(u,t,s=D.s){return s.filter(x=>x.u===u&&x.a<=t&&t<x.b).length}
 function gaps(u,s=D.s){let out=[];for(let t=420;t<1140;t++){let n=required(u,t)-count(u,t,s);if(n>0){let p=out.at(-1);if(p&&p.b===t&&p.n===n)p.b++;else out.push({a:t,b:t+1,n,u})}}return out}
 const amount=g=>g.reduce((n,x)=>n+(x.b-x.a)*x.n,0),opt=(v,t,k)=>`<option value="${v}" ${v==k?'selected':''}>${esc(t)}</option>`,units=k=>U.slice(0,3).map((n,i)=>opt(i,n,k)).join(''),staff=k=>db.staff.map((p,i)=>opt(i,p.n,k)).join(''),person=i=>`<div class=person><span class=avatar>${esc(db.staff[i].n.split(' ').map(x=>x[0]).join('').slice(0,2))}</span><div><b>${esc(db.staff[i].n)}</b><br><small>RN · ${db.staff[i].skills.length===3?'Float pool':U[db.staff[i].skills[0]]}</small></div></div>`
-function render(){day();$('nav').innerHTML=tabs.map((t,i)=>`<button class="${i===tab?'on':''}" onclick="tab=${i};render()">${t}</button>`).join('')
-$('main').innerHTML=`<div class=row><div><h1>${['Staffing schedule','Census & acuity','Nursing team','Virtual time clock','Change history'][tab]}</h1><small>Valley Medical Center &nbsp; / &nbsp; ${tab===4?'All dates':'Day shift · 07:00 – 19:00'}</small></div><div class="row right">${tab<4?`<input aria-label="Schedule date" type=date value="${date}" onchange="if(this.value){date=this.value;render()}">`:''}${!tab?'<button onclick="floatForm()">⇄ &nbsp; Float nurse</button><button class=primary onclick="edit()">＋ Add shift</button>':tab===2?'<button class=primary onclick="profile()">＋ Add nurse</button>':''}</div></div>${tab<2?cards():''}${[schedule,acuity,team,clock,historyView][tab]()}<footer class=row><small>${saved?'● Local browser storage':'⚠ Storage unavailable · session only'} &nbsp; · &nbsp; Synthetic demo only &nbsp; · &nbsp; New dates start with a sample roster.</small><button class="link right" onclick="if(confirm('Replace all demo changes on every date?')){db=seed();unit=-1;tab=0;persist()}">Reset demo</button></footer>`}
+const roles=[
+  ['Jordan Mitchell','Central Staffing Coordinator',[0,1,2,3,4],'Staffing schedule'],
+  ['Priya Shah','Nurse Manager',[0,2,4],'Unit scheduling'],
+  ['Elena Brooks','Charge Nurse',[1,0,4],'Unit coverage'],
+  ['Daniel Reyes','House Supervisor',[5,0,4],'Hospital staffing'],
+  [null,'Staff Nurse',[6,3],'My schedule'],
+  ['Victoria James','Nursing Executive',[5,4],'Coverage overview']
+]
+tabs.push('Overview','My schedule')
+let role=0
+function switchRole(id){
+  role=id
+  tab=roles[id][2][0]
+  unit=id===1?0:id===2?1:-1
+  who=0
+  try{localStorage.setItem(K+'.role',String(id))}catch{}
+  render()
+}
+function identity(i){return (roles[i][0]??db.staff[0].n)+' — '+roles[i][1]}
+function overview(){
+  return '<section><h2 class=pad>Projected shortages by unit</h2>'+D.acu.map((_,u)=>{
+    let g=gaps(u)
+    return `<div class="list row"><b>${U[u]}</b><span>${g.map(x=>tm(x.a)+'–'+tm(x.b)+' · '+x.n+' RN short').join(' / ')||'Covered all shift'}</span><b class=right>${amount(g)} RN-min short</b>${role===3?`<button onclick="tab=0;unit=${u};render()">Review unit</button>`:''}</div>`
+  }).join('')+'</section>'
+}
+function mySchedule(){
+  let shifts=D.s.filter(x=>x.i===0).sort((a,b)=>a.a-b.a)
+  return `<section style="margin-top:20px"><div class=pad>${person(0)}</div>${shifts.map(x=>`<div class="list row">${dot(x.u)}<b>${U[x.u]}</b><span class=right>${tm(x.a)} – ${tm(x.b)}</span></div>`).join('')||'<p class=pad>No shifts scheduled</p>'}</section>`
+}
+function render(){
+day()
+$('#persona').innerHTML=roles.map((_,i)=>opt(i,identity(i),role)).join('')
+$('nav').innerHTML=roles[role][2].map(i=>`<button class="${i===tab?'on':''}" onclick="tab=${i};render()">${tabs[i]}</button>`).join('')
+$('main').innerHTML=`<div class=row><div><h1>${[roles[role][3],'Census & acuity','Nursing team','Virtual time clock','Change history',roles[role][3],'My schedule'][tab]}</h1><small>Valley Medical Center &nbsp; / &nbsp; ${tab===4?'All dates':'Day shift · 07:00 – 19:00'}</small></div><div class="row right">${tab!==4?`<input aria-label="Schedule date" type=date value="${date}" onchange="if(this.value){date=this.value;render()}">`:''}${!tab&&role!==2?(role===1?'':'<button onclick="floatForm()">⇄ &nbsp; Float nurse</button>')+'<button class=primary onclick="edit()">＋ Add shift</button>':tab===2?'<button class=primary onclick="profile()">＋ Add nurse</button>':''}</div></div>${tab<2||tab===5?cards():''}${[schedule,acuity,team,clock,historyView,overview,mySchedule][tab]()}<footer class=row><small>${saved?'● Local browser storage':'⚠ Storage unavailable · session only'} &nbsp; · &nbsp; Synthetic demo only &nbsp; · &nbsp; New dates start with a sample roster.</small><button class="link right" onclick="if(confirm('Replace all demo changes on every date?')){db=seed();switchRole(0);persist()}">Reset demo</button></footer>`
+if(role!==0)$('footer button').remove()
+if([1,3,5].includes(role))document.querySelectorAll('.card').forEach(c=>{c.disabled=true;c.style.cursor='default'})
+if(role===2&&tab===0){
+  document.querySelectorAll('.grid button').forEach(b=>{b.disabled=true;b.style.cursor='default';b.textContent=b.textContent.replace('＋ Fill ','').replace('＋ Available','Available')})
+  $('.pad small').textContent='Scheduled coverage · Update demand in Acuity'
+}
+if(role===4&&tab===3)$('[aria-label=Nurse]').disabled=true
+}
 function cards(){return '<div class=cards>'+D.acu.map(([c,h],u)=>{let g=gaps(u),m=amount(g);return `<button class=card style="${css(u)}" onclick="acu(${u})"><div class=row><span>${dot(u)}${U[u]}</span><span class="right badge ${m?'warn':''}">${m?m+' RN-min short':'Covered'}</span></div><div style="margin-top:12px"><b>${c}</b> <small>patients &nbsp; · &nbsp; ${required(u,420)} → ${required(u,1139)} RNs needed</small></div><div class=strip>${Array.from({length:48},(_,i)=>`<i title="${tm(420+i*15)}" class="${g.some(x=>x.a<435+i*15&&x.b>420+i*15)?'short':''}"></i>`).join('')}</div><div class=row><small>07:00</small><small class=right>19:00</small></div></button>`}).join('')+'</div>'}
 function pos(x){return `left:${(x.a-420)/7.2}%;width:${(x.b-x.a)/7.2}%;`}
 function schedule(){let g=D.acu.flatMap((_,u)=>unit<0||unit===u?gaps(u):[])
@@ -67,5 +110,7 @@ if(type!=='Clock in'&&type!=='Transfer')u=last.u
 if(type==='Transfer'&&u===last.u){$('#issue').textContent='Choose another unit.';return}
 D.events.push({i:who,t,u,type});persist(db.staff[who].n+' · '+type+' '+tm(t))}
 function historyView(){return '<section style="margin-top:20px">'+(db.log.map(m=>'<div class=list>'+esc(m)+'</div>').join('')||'<p class=pad>No changes yet.</p>')+'</section>'}
-render()
+let initialRole=0
+try{initialRole=Number(localStorage.getItem(K+'.role'))}catch{}
+switchRole(roles[initialRole]?initialRole:0)
 </script></html>
