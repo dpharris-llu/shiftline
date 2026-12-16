@@ -58,3 +58,11 @@ Use the top-left name and role picker. The selection persists in this browser. A
 - **House Supervisor** reviews shortages and opens unit schedules to coordinate coverage.
 - **Staff Nurse** sees the first nurse’s itinerary and personal time clock.
 - **Nursing Executive** reviews projected shortages and activity.
+
+## Mobile clock-in
+
+Select **Staff Nurse → Time clock → Clock in** on the HTTPS site. Request a one-time location reading, then create a demo passkey and tap **Verify passkey**. Later punches reuse that credential. The device selects its verification method. Shiftline receives no biometric data. Confirm the punch or use **Save for review** when a check is unavailable. Review is a local flag only.
+
+The page displays estimated accuracy and retains only check outcomes with the punch. It does not store coordinates or test a campus boundary. Credential IDs and public keys are saved locally. Resetting the demo clears those references, but any passkeys already saved by your password manager must be removed there separately.
+
+This is a client-side demonstration on a shared GitHub Pages origin. Only use demo credentials. Local checks cannot establish employee identity or provide trusted attendance records.

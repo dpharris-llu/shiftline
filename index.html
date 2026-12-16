@@ -5,7 +5,7 @@
 header{gap:24px}#persona{background:#233b5d;color:white;border-color:#506781;font-weight:600;max-width:100%;width:350px}nav{order:1}.brand{order:2}
 @media(max-width:1070px){header{flex-wrap:wrap;padding-top:12px;gap:6px}nav{order:3;width:100%;overflow:auto}nav button{padding:12px 3px;white-space:nowrap}}
 @media(max-width:580px){.brand{display:none}#persona{width:100%}}
-</style>
+dialog{overflow:auto;max-height:92dvh}button:disabled{opacity:.6;cursor:default}#geoBtn,#keyBtn,#reviewBtn,#submitBtn{min-height:44px}</style>
 <header><select id="persona" aria-label="Switch demo user and role" onchange="switchRole(+this.value)"></select><div class="row right brand"><svg width="34" height="34" viewBox="0 0 34 34"><rect width="34" height="34" rx="10" fill="#59dec5"/><path d="M4 18h7l4-10 5 18 4-8h6" fill="none" stroke="#122440" stroke-width="3" stroke-linejoin="round"/></svg><strong>Shiftline</strong></div><nav></nav></header>
 <main></main><dialog><form><div class=row><h2 id=title></h2><button class="right link" type=button onclick="dlg.close()">✕</button></div><div id=fields></div><p id=err role=alert></p><div class=row><div id=extras></div><button class="right primary" id=submitBtn>Save</button></div></form></dialog><div id=toast hidden></div>
 <script>
@@ -66,7 +66,7 @@ function pos(x){return `left:${(x.a-420)/7.2}%;width:${(x.b-x.a)/7.2}%;`}
 function schedule(){let g=D.acu.flatMap((_,u)=>unit<0||unit===u?gaps(u):[])
 return `<section><div class="row pad"><h2>Shift timeline</h2><select aria-label="Filter unit" onchange="unit=+this.value;render()">${opt(-1,'All units',unit)+units(unit)}</select><small class=right>Scheduled coverage · Select a shift to edit</small></div><div class=scroll><div class=grid><div class=axis>Registered nurse<div>${Array.from({length:13},(_,i)=>'<span>'+pad(7+i)+'</span>').join('')}</div><span class=right>Hours</span></div>${g.map(x=>`<div class="line soft"><button class="link danger" onclick="edit(-1,${x.u},${x.a},${x.b})">＋ Fill ${U[x.u]} gap</button><div class=track><button title="${tm(x.a)}–${tm(x.b)}" class="bar gap ${x.b-x.a<90?'tight':''}" style="${pos(x)}" onclick="edit(-1,${x.u},${x.a},${x.b})">${x.b-x.a<90?'+':x.n+' RN needed · '+tm(x.a)+' – '+tm(x.b)}</button></div><b class="right danger">${x.b-x.a}m</b></div>`).join('')}${db.staff.map((p,i)=>{let a=D.s.filter(x=>x.i===i);if(unit>=0&&!a.some(x=>x.u===unit))return '';return `<div class=line>${person(i)}<div class=track>${a.length?a.map(x=>`<button class="bar ${x.b-x.a<70?'tight':''}" style="${css(x.u)};${pos(x)}" title="${U[x.u]} · ${tm(x.a)}–${tm(x.b)}" onclick="edit(${D.s.indexOf(x)})">${x.b-x.a<70?'·':U[x.u]+'　'+tm(x.a)+' – '+tm(x.b)}</button>`).join(''):`<button class=link onclick="edit(-1,0,420,1140,${i})">＋ Available</button>`}</div><b class=right>${+(a.reduce((n,x)=>n+x.b-x.a,0)/60).toFixed(2)}</b></div>`}).join('')}</div></div></section>`}
 function modal(t,html,fn,btn='Save',extra=''){
-$('#title').textContent=t;$('#fields').innerHTML=html;$('#err').textContent='';$('#extras').innerHTML=extra;$('#submitBtn').textContent=btn
+$('#submitBtn').disabled=false;$('#title').textContent=t;$('#fields').innerHTML=html;$('#err').textContent='';$('#extras').innerHTML=extra;$('#submitBtn').textContent=btn
 $('form').onsubmit=e=>{e.preventDefault();let msg=fn(Object.fromEntries(new FormData(e.target)));if(msg)$('#err').textContent=msg};dlg.showModal()}
 const sel=(t,n,v)=>`<label>${t}<select required name=${n}>${v}</select></label>`,time=(t,n,v)=>`<label>${t}<input type=time required min="07:00" max="19:00" name=${n} value="${tm(v)}"></label>`
 function edit(k=-1,u=unit<0?0:unit,a=420,b=1140,i=-1){
@@ -100,14 +100,126 @@ function acu(u){let [c,h,f,e]=D.acu[u];modal(U[u]+' demand',['Census','High-acui
 function team(){return '<section style="margin-top:20px">'+db.staff.map((p,i)=>`<div class="row list">${person(i)}<span class=right>${p.skills.map(u=>U[u]).join(' · ')}</span><button onclick="profile(${i})">Edit</button></div>`).join('')+'</section>'}
 function profile(i=db.staff.length){let p=db.staff[i]||{n:'',skills:[0]};modal('RN profile',`<label>Demo name<input required maxlength=32 name=n value="${esc(p.n)}"></label>Qualified units${D.acu.map((_,u)=>`<label><input type=checkbox name=u${u} ${p.skills.includes(u)?'checked':''}> ${U[u]}</label>`).join('')}`,v=>{let skills=[0,1,2].filter(u=>v['u'+u]);if(!skills.length||!v.n.trim())return 'Enter a name and one or more units.'
 if(Object.values(db.d).some(d=>d.s.some(x=>x.i===i&&x.u<3&&!skills.includes(x.u))))return 'Existing shifts require that skill.'
-db.staff[i]={n:v.n.trim(),skills};persist('RN profile saved')})}
+db.staff[i]={...db.staff[i],n:v.n.trim(),skills};persist('RN profile saved')})}
 let who=0
 function clock(){let ev=D.events.filter(e=>e.i===who),last=ev.at(-1),status=last?.type||'Clock out',actions=status==='Clock out'?['Clock in']:status==='Start meal'?['End meal']:['Start meal','Transfer','Clock out'],total=ev.reduce((n,e,i)=>n+(i&&ev[i-1].type!=='Clock out'&&ev[i-1].type!=='Start meal'?e.t-ev[i-1].t:0),0)
-return `<section class=pad style="margin-top:20px"><h2>Simulate a punch</h2><p>Attendance is recorded separately from planned coverage. Meal intervals are excluded in this example.</p><select aria-label=Nurse onchange="who=+this.value;render()">${staff(who)}</select><p>${D.s.filter(x=>x.i===who).sort((a,b)=>a.a-b.a).map(x=>U[x.u]+' '+tm(x.a)+'–'+tm(x.b)).join(' / ')||'No shift'}</p><div class=row><input type=time aria-label=Time id=punch value="${tm(last?Math.min(1140,last.t+60):420)}"><select aria-label=Unit id=locationUnit>${units(last?.u??db.staff[who].skills[0])}</select>${actions.map(t=>`<button class=primary onclick="recordPunch('${t}')">${t}</button>`).join('')}</div><p id=issue class=danger></p><h2>${total} worked minutes through last punch</h2>${ev.map(e=>`<p>${tm(e.t)} · ${e.type} · ${U[e.u]}</p>`).join('')}</section>`}
+return `<section class=pad style="margin-top:20px"><h2>Simulate a punch</h2><p>Attendance is recorded separately from planned coverage. Meal intervals are excluded in this example.</p><select aria-label=Nurse onchange="who=+this.value;render()">${staff(who)}</select><p>${D.s.filter(x=>x.i===who).sort((a,b)=>a.a-b.a).map(x=>U[x.u]+' '+tm(x.a)+'–'+tm(x.b)).join(' / ')||'No shift'}</p><div class=row><input type=time aria-label=Time id=punch value="${tm(last?Math.min(1140,last.t+60):420)}"><select aria-label=Unit id=locationUnit>${units(last?.u??db.staff[who].skills[0])}</select>${actions.map(t=>`<button class=primary onclick="recordPunch('${t}')">${t}</button>`).join('')}</div><p id=issue class=danger></p><h2>${total} worked minutes through last punch</h2>${ev.map(e=>`<p>${tm(e.t)} · ${e.type} · ${U[e.u]}${e.checks?'<br>'+(e.checks.located?'Location received':'No location')+' · '+(e.checks.verified?'Passkey checked':'No passkey check')+(e.checks.review?' · Review requested':''):''}</p>`).join('')}</section>`}
+// Credentials and comparisons are local to this demo browser.
+const bytes = data => new Uint8Array(data)
+const randomBytes = () => crypto.getRandomValues(new Uint8Array(32))
+const encoded = data => btoa(String.fromCharCode(...bytes(data))).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'')
+async function enrollDemoKey(i){
+  const cred = await navigator.credentials.create({publicKey:{
+    challenge:randomBytes(), rp:{name:'Shiftline demo'},
+    user:{id:randomBytes(),name:'shiftline-demo-'+(i+1),displayName:'Shiftline demo RN '+(i+1)},
+    pubKeyCredParams:[{type:'public-key',alg:-7}],
+    authenticatorSelection:{userVerification:'required',residentKey:'required'},
+    timeout:60000,attestation:'none'
+  }})
+  const pk = cred.response.getPublicKey?.()
+  if(!pk) throw Error('Unsupported key')
+  const key={id:Array.from(bytes(cred.rawId)),pk:Array.from(bytes(pk))}
+  db.staff[i].demoKey=key
+  try{localStorage.setItem(K,JSON.stringify(db))}catch{saved=false}
+  return key
+}
+function rawSignature(buffer){
+  const a=bytes(buffer), start=4+a[3]
+  if(a[0]!==48||a[2]!==2||a[start]!==2)throw Error('Invalid signature')
+  const result=new Uint8Array(64)
+  for(const [end,x] of [[32,a.slice(4,start)],[64,a.slice(start+2)]]){
+    const n=x[0]===0?x.slice(1):x
+    if(!n.length||n.length>32)throw Error('Invalid signature')
+    result.set(n,end-n.length)
+  }
+  return result
+}
+async function checkDemoKey(key){
+  const challenge=randomBytes()
+  const cred=await navigator.credentials.get({publicKey:{
+    challenge,allowCredentials:[{type:'public-key',id:bytes(key.id)}],
+    userVerification:'required',timeout:60000
+  }})
+  const {clientDataJSON,authenticatorData,signature}=cred.response
+  const data=JSON.parse(new TextDecoder().decode(clientDataJSON))
+  const auth=bytes(authenticatorData)
+  const hash=async x=>bytes(await crypto.subtle.digest('SHA-256',x))
+  const rpHash=await hash(new TextEncoder().encode(location.hostname))
+  if(data.type!=='webauthn.get'||data.origin!==location.origin||data.challenge!==encoded(challenge)||
+    encoded(cred.rawId)!==encoded(key.id)||(auth[32]&5)!==5||encoded(auth.slice(0,32))!==encoded(rpHash))return false
+  const pk=await crypto.subtle.importKey('spki',bytes(key.pk),{name:'ECDSA',namedCurve:'P-256'},false,['verify'])
+  const signed=new Uint8Array([...auth,...await hash(clientDataJSON)])
+  return crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},pk,rawSignature(signature),signed)
+}
+function clockInChecks(punch){
+  const i=punch.i
+  let key=db.staff[i].demoKey,located=false,verified=false,busy=false
+  modal('Clock in · '+tm(punch.t),`
+    <p><b>${esc(db.staff[i].n)} · ${U[punch.u]} · ${date}</b></p>
+    <p>Demo only. These checks run on this device. They cannot confirm employment or campus presence.</p>
+    <section class="pad soft">
+      <h2>1 · Phone location</h2>
+      <p id="geoStatus" role="status">Request one location reading. Coordinates are neither saved nor sent to Shiftline.</p>
+      <button id="geoBtn" type="button">Request location</button>
+    </section>
+    <section class="pad soft" style="margin-top:12px">
+      <h2>2 · Passkey</h2>
+      <p id="keyStatus" role="status">Your device chooses Face ID, fingerprint, PIN or another method. Creating a demo passkey saves it in your credential manager.</p>
+      <button id="keyBtn" type="button">${key?'Verify passkey':'Create demo passkey'}</button>
+    </section>
+    <p>Missing a check? Save a demo punch marked for review.</p>`,
+    ()=>{if(!busy&&located&&verified)finish(false)},'Confirm clock-in',
+    '<button id="reviewBtn" type="button">Save for review</button>')
+  const geo=$('#geoBtn'),pass=$('#keyBtn'),review=$('#reviewBtn'),geoText=$('#geoStatus'),keyText=$('#keyStatus')
+  const active=()=>dlg.open&&geo.isConnected
+  function update(){
+    if(!active())return
+    geo.disabled=busy||located
+    pass.disabled=busy||verified
+    review.disabled=busy||located&&verified
+    $('#submitBtn').disabled=busy||!located||!verified
+  }
+  function finish(flag){
+    if(!active()||busy)return
+    D.events.push({...punch,checks:{located,verified,review:flag}})
+    persist(db.staff[i].n+' · Clock in '+tm(punch.t)+(flag?' · Review requested':' · Local checks passed'))
+  }
+  review.onclick=()=>finish(true)
+  geo.onclick=()=>{
+    if(!navigator.geolocation||!isSecureContext){geoText.textContent='Location unavailable. Open the HTTPS site or save for review.';return}
+    busy=true;update();geoText.textContent='Waiting for your location…'
+    navigator.geolocation.getCurrentPosition(({coords})=>{
+      located=true;busy=false
+      geoText.textContent='Location received · estimated accuracy ±'+Math.ceil(coords.accuracy)+' m. No campus boundary configured.'
+      update()
+    },e=>{
+      busy=false;geoText.textContent=e.code===1?'Location denied. Allow location in site settings or save for review.':'Location unavailable. Try again or save for review.'
+      update()
+    },{enableHighAccuracy:true,timeout:12000,maximumAge:0})
+  }
+  pass.onclick=async()=>{
+    if(!window.PublicKeyCredential||!isSecureContext){keyText.textContent='Passkeys unavailable. Use a supported browser over HTTPS or save for review.';return}
+    busy=true;update();keyText.textContent='Follow the device prompt…'
+    try{
+      if(!key){
+        key=await enrollDemoKey(i)
+        pass.textContent='Verify passkey'
+        keyText.textContent='Passkey created. Tap Verify passkey to confirm this punch.'
+      }else{
+        verified=await checkDemoKey(key)
+        keyText.textContent=verified?'Passkey verified locally.':'Verification failed. Retry or save for review.'
+      }
+    }catch(e){keyText.textContent='Passkey canceled or unavailable. Retry or save for review.'}
+    finally{busy=false;update()}
+  }
+  update()
+}
+
 function recordPunch(type){let t=min($('#punch').value),u=+$('#locationUnit').value,last=D.events.filter(e=>e.i===who).at(-1)
 if(!(t>=420&&t<=1140)||last&&t<=last.t){$('#issue').textContent='Use a later time within the day shift.';return}
 if(type!=='Clock in'&&type!=='Transfer')u=last.u
 if(type==='Transfer'&&u===last.u){$('#issue').textContent='Choose another unit.';return}
+if(type==='Clock in')return clockInChecks({i:who,t,u,type})
 D.events.push({i:who,t,u,type});persist(db.staff[who].n+' · '+type+' '+tm(t))}
 function historyView(){return '<section style="margin-top:20px">'+(db.log.map(m=>'<div class=list>'+esc(m)+'</div>').join('')||'<p class=pad>No changes yet.</p>')+'</section>'}
 let initialRole=0
