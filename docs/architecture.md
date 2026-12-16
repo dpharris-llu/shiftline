@@ -1,0 +1,33 @@
+# Shiftline architecture
+
+The static page loads app.css and three classic scripts in order. JavaScript shares browser scope because existing interactive controls use inline handlers. Serve the entire directory from localhost or HTTPS.
+
+| File | Responsibilities |
+| --- | --- |
+| index.html | Shell, navigation, modal container and storage error banner |
+| app.js | Role views, scheduling, approval, float and clock workflows, credential checks, geographic lookup and interval calculations |
+| network.js | Hospital setup, sample roster expansion, persistent identifiers, IndexedDB transactions, migration, administration and derived census |
+| start.js | Restore selected role, open database, report startup failures |
+
+## Operational flow
+
+1. Boot reads the current snapshot or constructs the network from legacy browser data. No employee or patient data is downloaded from a hospital.
+2. The hospital picker changes the active site. The staffing date selects a day record. Unvisited days derive from a local sample rotation.
+3. A staffing day spans 07:00 through the following 07:00. A gap calculation splits at shift boundaries and the acuity change minute. Adjacent equal shortages merge. Float travel and actual attendance punches do not count toward planned unit staffing.
+4. Role screens read the same active roster. Request eligibility and recalculation run against the selected hospital. The application does not enforce production permissions.
+5. Saving appends local activity, adds durable references and queues a complete network snapshot. A transaction checks the revision before committing. This prototype has no background sync or authoritative payroll clock.
+
+## Regression checklist
+
+- Load the previous schema fixture, reload and verify requests, shifts, activity and punches.
+- Confirm 750 default employees, 24 units and census totals of 164, 168 and 168 on an unmodified date.
+- Add 19:00–07:00 and verify the next calendar date in the saved end field. Reject an overlapping 23:00–03:00 assignment.
+- Switch hospitals and return. Verify no assignment moved between sites.
+- Submit an employee pickup, approve it and inspect the same employee’s schedule. Test withdrawal and a stale opening.
+- Simulate the original same-day float, confirm transit is uncredited and fill interim relief.
+- Verify mobile passkey, denied-location and review flows. Confirm neither coordinates nor private keys appear in storage.
+- Check the saved snapshot and fixture against [schema 4](storage.schema.json). The schema validates record shapes. Application tests cover interval and reference consistency.
+
+## Run the browser regression
+
+From the repository root, start the local server described in the README. In a Python environment with Playwright, Chromium and jsonschema available, run `python tests/network.py http://127.0.0.1:3000/`. The test uses isolated browser contexts for the fresh dataset and legacy fixture.

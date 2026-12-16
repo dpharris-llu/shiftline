@@ -7,7 +7,16 @@ Shiftline is a browser-based nursing scheduling prototype. It shows how partial 
 
 ## Project status
 
-[Open the interactive demo](https://dpharris-llu.github.io/shiftline/) on GitHub Pages. The application uses `index.html`, two local JSON datasets and the bundled Inter font (see Inter-LICENSE.txt).
+[Open the interactive demo](https://dpharris-llu.github.io/shiftline/) on GitHub Pages. Releases 3.0–3.1 use browser schema 4. [Architecture](docs/architecture.md) · [Migration and data dictionary](docs/data-model.md)
+
+## Try a night shift
+
+1. As Central Staffing Coordinator, use the hospital picker in the toolbar. **Hospital network** lists all three hospitals, eight units each, their departments, cost centers and local float pools. Edit a unit or change the synthetic workload divisor here.
+2. At Valley, choose **Add shift**. On a fresh date, choose Rosa Diaz, Telemetry and the 19:00–07:00 night pattern. Save. The following morning is marked +1. Select the assignment to edit it. Use 23:00–03:00 for an overnight partial.
+3. Switch to Staff Nurse and use **Demo employee** to choose Rosa. Check her itinerary on the same staffing date. Time punches after midnight up to 07:00 belong to that date.
+4. Use **Patient census** to inspect synthetic patient slots derived from the census. The default counts total 500 across the network. These are simulated census entries, not longitudinal clinical records.
+
+The initial population is 750 RNs across three hospitals. Existing user-added nurses migrate as well. Employment categories are full-time, part-time, per diem, traveler and float pool. Staff, requests and float moves are scoped to one hospital. The 07:00 day boundary requires splitting any assignment that extends beyond the following 07:00. The demo uses wall-clock minutes without DST pay adjustments.
 
 ## Navigate the demo
 
@@ -17,7 +26,7 @@ Coverage percentages measure scheduled RN-minutes against required RN-minutes, c
 
 ## Run the demo locally
 
-Open the standalone `index.html` in a browser. For a consistent browser storage location, put the HTML and both JSON files in one folder, open a terminal there and run the following command with Python 3.
+Download the full repository, open a terminal there and run the following command with Python 3.
 
 ```sh
 python3 -m http.server 3000 --bind 127.0.0.1
@@ -47,13 +56,13 @@ To test the release check, try the float before adding the Telemetry pickup on a
 | Time clock | Simulate clock-in, transfer, meal and clock-out events. Punches remain separate from planned coverage. |
 | Activity | Review changes across demo dates. |
 
-The example covers the **07:00–19:00 day shift**. Each patient contributes one workload point. During the higher workload window, each high-acuity patient adds one extra point. The demo divides the total by four, rounds up and applies the unit minimum. It calculates shortages minute by minute. One missing RN for 15 minutes equals 15 RN-minutes.
+The example covers the **07:00–07:00 staffing day**. Each patient contributes one workload point. During the higher workload window, each high-acuity patient adds one extra point. The demo divides the total by the hospital setting (default four), rounds up and applies the unit minimum. It calculates shortages minute by minute. One missing RN for 15 minutes equals 15 RN-minutes.
 
 ## Where changes are saved
 
-Shiftline uses browser `localStorage`. Changes stay in the current browser profile for the site where you made them. Local files, localhost and GitHub Pages have separate storage. Changes do not sync across devices or get committed to GitHub.
+Shiftline stores operational data in IndexedDB and preferences in localStorage. On first load, it imports the previous localStorage dataset into Valley, preserving the original as a backup. Changes stay in the current browser profile for the site where you made them. Local files, localhost and GitHub Pages have separate storage. Changes do not sync across devices or get committed to GitHub.
 
-Clearing site data or closing a private browsing session can erase changes. **Reset demo** replaces all saved demo dates, profiles and activity for this site. If storage is unavailable, changes last only for the current session.
+Clearing site data or closing a private browsing session can erase changes. **Reset hospital** replaces only the current hospital in IndexedDB. The legacy backup remains until site data is cleared. If storage is unavailable, changes last only for the current session.
 
 ## Switch roles
 
@@ -63,14 +72,14 @@ Use the top-left name and role picker. The selection persists in this browser. A
 - **Nurse Manager** opens Schedule with Telemetry selected and can edit nurse profiles.
 - **Charge Nurse** can update acuity and can review the schedule.
 - **House Supervisor** reviews shortages and opens unit schedules to coordinate coverage.
-- **Staff Nurse** sees the first nurse’s itinerary and personal time clock.
+- **Staff Nurse** selects a demo employee and sees that nurse’s itinerary and personal time clock.
 - **Nursing Executive** reviews projected shortages and activity.
 
 ## Mobile clock-in
 
 Select **Staff Nurse → Time clock → Clock in** on the HTTPS site. Clock in automatically starts a one-time location reading and requests your registered passkey. On first use, choose **Create demo passkey**. Your phone can still prompt for consent or user verification. **Refresh location** takes another reading. The device selects its verification method. Shiftline receives no biometric data. Confirm the punch or use **Save for review** when a check is unavailable. Review is a local flag only.
 
-The page displays estimated accuracy and retains only check outcomes with the punch. It does not store coordinates or test a campus boundary. Credential IDs and public keys are saved locally. Resetting the demo clears those references, but any passkeys already saved by your password manager must be removed there separately.
+The page displays estimated accuracy and retains only check outcomes with the punch. It does not store coordinates or test a campus boundary. Credential IDs and public keys are saved locally. Resetting a hospital clears its active credential references, but any passkeys already saved by your password manager must be removed there separately.
 
 This is a client-side demonstration on a shared GitHub Pages origin. Only use demo credentials. Local checks cannot establish employee identity or provide trusted attendance records.
 
@@ -82,7 +91,7 @@ Coordinates, estimated accuracy and place appear only in the clock-in dialog. Th
 
 Use the same browser profile and tab for the entire walkthrough. These roles share local demo data. Independent devices do not exchange requests.
 
-1. Choose **Maya Chen — Staff Nurse** and open **Shift marketplace** from the dashboard. Openings are calculated from day-shift coverage gaps. By default, only intervals Maya can work in full are shown. Clear that filter to browse partial opportunities.
+1. Choose **Maya Chen — Staff Nurse** and open **Shift marketplace** from the dashboard. Openings are calculated from 24-hour staffing gaps. By default, only intervals Maya can work in full are shown. Clear that filter to browse partial opportunities.
 2. Find an 11:00–19:00 Stepdown opening, choose **Request pickup**, change the end to 15:00 and submit. Pending requests do not change staffing. **My requests** allows withdrawal.
 3. Switch to **Priya Shah — Nurse Manager** or **Jordan Mitchell — Central Staffing Coordinator**. Open **Approvals**. Review the impact and approve, or decline with a reason. Approval rechecks competency, overlaps and remaining pickup demand.
 4. Choose **View schedule**. The daily roster now includes the approved pickup. The remaining 15:00–19:00 gap is available in the marketplace.

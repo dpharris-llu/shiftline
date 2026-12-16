@@ -1,46 +1,28 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "Shiftline browser dataset 3.1",
+  "title": "Shiftline network schema 4",
   "type": "object",
   "additionalProperties": false,
   "required": [
-    "staff",
-    "d",
-    "log"
+    "schema",
+    "revision",
+    "sites"
   ],
   "properties": {
-    "staff": {
+    "schema": {
+      "const": 4
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "sites": {
       "type": "array",
       "items": {
-        "$ref": "#/$defs/Nurse"
+        "$ref": "#/$defs/Hospital"
       },
-      "minItems": 1
-    },
-    "d": {
-      "type": "object",
-      "propertyNames": {
-        "type": "string",
-        "format": "date"
-      },
-      "additionalProperties": {
-        "$ref": "#/$defs/Day"
-      }
-    },
-    "log": {
-      "type": "array",
-      "items": {
-        "type": "string"
-      }
-    },
-    "requests": {
-      "type": "array",
-      "items": {
-        "$ref": "#/$defs/Request"
-      }
-    },
-    "anchor": {
-      "type": "string",
-      "format": "date"
+      "minItems": 3,
+      "maxItems": 3
     }
   },
   "$defs": {
@@ -49,7 +31,9 @@
       "additionalProperties": false,
       "required": [
         "n",
-        "skills"
+        "skills",
+        "id",
+        "kind"
       ],
       "properties": {
         "n": {
@@ -60,7 +44,7 @@
           "items": {
             "type": "integer",
             "minimum": 0,
-            "maximum": 2
+            "maximum": 7
           },
           "minItems": 1,
           "uniqueItems": true
@@ -92,6 +76,18 @@
               "minItems": 1
             }
           }
+        },
+        "id": {
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "Full-time",
+            "Part-time",
+            "Per diem",
+            "Traveler",
+            "Float pool"
+          ]
         }
       }
     },
@@ -102,7 +98,12 @@
         "i",
         "u",
         "a",
-        "b"
+        "b",
+        "employeeId",
+        "unitId",
+        "id",
+        "start",
+        "end"
       ],
       "properties": {
         "i": {
@@ -112,17 +113,17 @@
         "u": {
           "type": "integer",
           "minimum": 0,
-          "maximum": 3
+          "maximum": 8
         },
         "a": {
           "type": "integer",
           "minimum": 420,
-          "maximum": 1140
+          "maximum": 1860
         },
         "b": {
           "type": "integer",
           "minimum": 420,
-          "maximum": 1140
+          "maximum": 1860
         },
         "requestId": {
           "type": "string"
@@ -133,6 +134,23 @@
         },
         "original": {
           "$ref": "#/$defs/Segment"
+        },
+        "employeeId": {
+          "type": "string"
+        },
+        "unitId": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "start": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d$"
+        },
+        "end": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d$"
         }
       },
       "dependentRequired": {
@@ -167,7 +185,7 @@
         {
           "type": "integer",
           "minimum": 420,
-          "maximum": 1140
+          "maximum": 1860
         }
       ]
     },
@@ -178,7 +196,11 @@
         "i",
         "u",
         "t",
-        "type"
+        "type",
+        "employeeId",
+        "unitId",
+        "id",
+        "at"
       ],
       "properties": {
         "i": {
@@ -188,12 +210,12 @@
         "u": {
           "type": "integer",
           "minimum": 0,
-          "maximum": 2
+          "maximum": 7
         },
         "t": {
           "type": "integer",
           "minimum": 420,
-          "maximum": 1140
+          "maximum": 1860
         },
         "type": {
           "enum": [
@@ -223,6 +245,19 @@
               "type": "boolean"
             }
           }
+        },
+        "employeeId": {
+          "type": "string"
+        },
+        "unitId": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "at": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d$"
         }
       }
     },
@@ -246,8 +281,8 @@
           "items": {
             "$ref": "#/$defs/Acuity"
           },
-          "minItems": 3,
-          "maxItems": 3
+          "minItems": 8,
+          "maxItems": 8
         },
         "events": {
           "type": "array",
@@ -268,7 +303,11 @@
         "b",
         "pickup",
         "note",
-        "status"
+        "status",
+        "employeeId",
+        "unitId",
+        "start",
+        "end"
       ],
       "properties": {
         "id": {
@@ -281,17 +320,17 @@
         "u": {
           "type": "integer",
           "minimum": 0,
-          "maximum": 2
+          "maximum": 7
         },
         "a": {
           "type": "integer",
           "minimum": 420,
-          "maximum": 1140
+          "maximum": 1860
         },
         "b": {
           "type": "integer",
           "minimum": 420,
-          "maximum": 1140
+          "maximum": 1860
         },
         "pickup": {
           "type": "boolean"
@@ -312,6 +351,160 @@
         },
         "reason": {
           "type": "string"
+        },
+        "employeeId": {
+          "type": "string"
+        },
+        "unitId": {
+          "type": "string"
+        },
+        "start": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d$"
+        },
+        "end": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d$"
+        }
+      }
+    },
+    "Unit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "department",
+        "costCenter"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "department": {
+          "type": "string"
+        },
+        "costCenter": {
+          "type": "string"
+        }
+      }
+    },
+    "Audit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "date",
+        "at",
+        "role",
+        "actor",
+        "message"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "date": {
+          "type": "string",
+          "format": "date"
+        },
+        "at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "role": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 5
+        },
+        "actor": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string"
+        }
+      }
+    },
+    "Hospital": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "poolStart",
+        "units",
+        "staff",
+        "d",
+        "log",
+        "requests",
+        "anchor",
+        "audit"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "poolStart": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "points": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10
+        },
+        "units": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Unit"
+          },
+          "minItems": 8,
+          "maxItems": 8
+        },
+        "staff": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Nurse"
+          },
+          "minItems": 250
+        },
+        "d": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "format": "date"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/Day"
+          }
+        },
+        "log": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "requests": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Request"
+          }
+        },
+        "anchor": {
+          "type": "string",
+          "format": "date"
+        },
+        "audit": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Audit"
+          }
         }
       }
     }
