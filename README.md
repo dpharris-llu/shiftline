@@ -7,7 +7,13 @@ Shiftline is a browser-based nursing scheduling prototype. It shows how partial 
 
 ## Project status
 
-[Open the interactive demo](https://dpharris-llu.github.io/shiftline/) on GitHub Pages. Release 3.8 uses browser schema 4. [Architecture](docs/architecture.md) · [Migration and data dictionary](docs/data-model.md)
+[Open the interactive demo](https://dpharris-llu.github.io/shiftline/) on GitHub Pages. Release 3.9 uses browser schema 4. [Architecture](docs/architecture.md) · [Migration and data dictionary](docs/data-model.md)
+
+## Try Release 3.9 demand forecast
+
+Select **House Supervisor → Demand forecast**. Choose a unit and a 24-, 48- or 72-hour horizon. Compare **Baseline** with **Sample surge**. Add an assumption to model anticipated admissions, discharges or workload changes in **Plan**. Expand a six-hour block for exact transitions. Open a projected gap to request one RN for its staffing date.
+
+This is scenario planning with synthetic inputs. Assumptions reset at 07:00 each day and never modify clinical records. The model has no live admissions feed or trained prediction engine.
 
 ## Try Release 3.8 clinical credentials
 

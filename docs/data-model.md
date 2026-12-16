@@ -1,6 +1,6 @@
 # Shiftline data dictionary
 
-**Schema 4 · release 3.8** · [JSON Schema](storage.schema.json) · [Complete synthetic example](example.json) · [Code map](architecture.md)
+**Schema 4 · release 3.9** · [JSON Schema](storage.schema.json) · [Complete synthetic example](example.json) · [Code map](architecture.md)
 
 ## Storage and migration
 
@@ -204,6 +204,7 @@ Action counts and latest updates are derived at render time. Open routes to coor
 | 4 · release 3.6 | Temporary recommendation rows only. Schema 4 stays unchanged. No migration. Travel defaults to 15 minutes each way. |
 | 4 · release 3.7 | Derived labor report and incremental offer costs. No stored fields or migration. Rate scenarios reset on reload. |
 | 4 · release 3.8 | Optional Nurse.clinicalExpiry. Absent records use synthetic defaults. Existing schema 4 data needs no rewrite. Older clients ignore these checks. |
+| 4 · release 3.9 | Optional Hospital.projections defaults to an empty array. No migration. Earlier clients ignore scenario inputs. |
 
 For future changes, update this dictionary, the schema and fixture in the same commit. Record defaults, migrations and effects on older data. Verify a fresh load, an upgraded record and a save/reload. A breaking change needs explicit migration and recovery instructions before deployment.
 
@@ -258,3 +259,13 @@ For compatibility, an absent object supplies labeled, unverified sample dates re
 The skills array records unit competencies. Every unit requires RN and BLS. Original Stepdown, Medical ICU, Surgical ICU, Critical Care and Emergency unit slots also require ACLS, even after renaming. The selected date determines status. Missing or past required dates take priority over expiration within 30 days. Shift risks check scheduled clinical segments through the last working minute. A credential remains valid through midnight exclusive of the next day. A shift ending at midnight needs only the starting date. Travel is excluded.
 
 Managers and central staffing can edit. Staff nurses see themselves. Other roles can review. Role switching is a demo feature. Changes affect projections for all dates, including historical views. The schedule and costs retain original hours. Effective coverage and patient teams exclude ineligible minutes. Assignment, float destination, marketplace, staffing candidate, arrival and relief checks use the requested interval. There is no automatic cancellation or replacement.
+
+## Demand forecast (release 3.9)
+
+Hospital.projections holds synthetic planning assumptions. Each record has a unique id, stable hospital unitId, staffing date d (YYYY-MM-DD), local start minute a (420–1859), kind and integer qty (1–100). Admissions and Discharges count patients. Acuity increase and Acuity decrease adjust total shared workload points. A change applies from a through the rest of that staffing day, ending at 07:00 exclusive. Earlier assumptions on the same date apply at the start of a later window. Edits replace the record by ID. Removal deletes it. These actions use the existing audit and browser persistence. No patient identifiers are stored in assumptions.
+
+The transient view starts in Plan for all units over 72 hours. It uses the selected staffing date and board time, with 24 and 48 hours also available. Baseline uses saved or sample daily data without assumptions. Plan adds the saved changes. Sample surge substitutes a daily illustrative pattern. At 10:00 it admits 10% of each unit’s configured census rounded up, at 13:00 adds that many points and at 15:00 discharges half that count rounded down. No empirical probabilities are implied.
+
+Each admission adds one shared patient and one point. Discharge removes one of each. Shared headcount is floored at zero and shared workload is limited to 1–4 points per remaining patient. A warning indicates clipping. Dedicated cases retain their RN. Required staffing is the larger of the unit floor and dedicated count plus rounded-up shared points divided by hospital capacity. The forecast subtracts eligible coverage separately for each unit, then sums positive deficits. It splits at clinical, acuity, scenario, effective shift, six-hour and staffing-day boundaries. RN-hours short sum deficit times interval minutes divided by 60. Peaks are simultaneous unit totals. Staffing days use local wall-clock minutes without daylight-saving adjustments.
+
+Forecast calculations do not change clinical census or shifts. A submitted request uses the existing staffing workflow and the gap’s own staffing date. Removing a scenario does not cancel requests already submitted.

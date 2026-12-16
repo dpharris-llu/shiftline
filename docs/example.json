@@ -4324,7 +4324,17 @@
           "message": "Telemetry 07:00 \u00b7 Workload plan applied \u00b7 0 unassigned"
         }
       ],
-      "poolStart": 15
+      "poolStart": 15,
+      "projections": [
+        {
+          "id": "sample-admits",
+          "unitId": "H1-U1",
+          "d": "2026-12-15",
+          "a": 660,
+          "kind": "Admissions",
+          "qty": 4
+        }
+      ]
     },
     {
       "staff": [

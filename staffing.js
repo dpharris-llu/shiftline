@@ -24,16 +24,16 @@ function stepJob(r,state,action){
   date=r.d;day();tab=15
   persist(db.units[r.u].name+' · '+action)
 }
-function newJob(u=1,a=660,b=900){
+function newJob(u=1,a=660,b=900,d=date){
   if(!lead()&&!coordinator())return
-  modal('Request one RN',`<p>${db.name} · ${pretty(date)}. Times before 07:00 fall on the following date.</p>
+  modal('Request one RN',`<p>${db.name} · ${pretty(d)}. Times before 07:00 fall on the following date.</p>
   ${sel('Receiving unit','u',units(u))}<div class=pair>${time('Needed from','a',a)+time('Until','b',b)}</div>
   ${sel('Priority','priority','<option>Routine</option><option>Urgent</option><option>Critical</option>')}
   ${sel('Reason','reason','<option>Increased acuity</option><option>Call-out</option><option>Break relief</option><option>New admission</option><option>Open shift</option>')}
   <p>This creates a local request. Use the role picker to respond.</p>`,v=>{
     const a=min(v.a),b=timeEnd(v.b)
     if(!(a<b))return 'End must follow start within the staffing day.'
-    const r={id:uuid(),d:date,u:+v.u,unitId:db.units[+v.u].id,a,b,priority:v.priority,reason:v.reason,history:[],employeeId:null,from:null,travel:0,sourceId:null}
+    const r={id:uuid(),d,u:+v.u,unitId:db.units[+v.u].id,a,b,priority:v.priority,reason:v.reason,history:[],employeeId:null,from:null,travel:0,sourceId:null}
     db.staffing??=[]
     db.staffing.unshift(r)
     stepJob(r,'Open','Requested one RN')

@@ -24,7 +24,7 @@ function commandBoard(){
   if(role===4)return ''
   const a=atMinute,b=Math.min(1860,a+horizon),rows=forecast(a,b)
   const stats=[['Units short now',rows.filter(r=>r.have<r.need).length],['At risk later',rows.filter(r=>r.status==='At risk').length],['RN-hours short',+(amount(rows.flatMap(r=>r.windows))/60).toFixed(2)],['Free floats · full window',freePool(a,b).length]]
-  return `<section class="planbar pad row">${timeControls()}
+  return `<section class="planbar pad row">${timeControls()}<button onclick="go(20)">Demand forecast →</button>
     <label>Look ahead <select aria-label="Look ahead" onchange="horizon=+this.value;render()">${[120,240,480,1440].map(n=>opt(n,n===1440?'Rest of day':n/60+' hours',horizon)).join('')}</select></label>
     <button class=right aria-pressed="${riskOnly}" onclick="riskOnly=!riskOnly;render()">${riskOnly?'Show all units':'Only units with gaps'}</button></section>
     <div class=metrics>${stats.map(([label,n])=>`<section>${label}<b>${n}</b></section>`).join('')}</div>

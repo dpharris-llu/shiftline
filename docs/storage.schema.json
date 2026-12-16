@@ -564,6 +564,51 @@
           "items": {
             "$ref": "#/$defs/StaffingRequest"
           }
+        },
+        "projections": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "unitId": {
+                "type": "string"
+              },
+              "d": {
+                "type": "string",
+                "format": "date"
+              },
+              "a": {
+                "type": "integer",
+                "minimum": 420,
+                "maximum": 1859
+              },
+              "kind": {
+                "enum": [
+                  "Admissions",
+                  "Discharges",
+                  "Acuity increase",
+                  "Acuity decrease"
+                ]
+              },
+              "qty": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100
+              }
+            },
+            "required": [
+              "id",
+              "unitId",
+              "d",
+              "a",
+              "kind",
+              "qty"
+            ],
+            "additionalProperties": false
+          }
         }
       }
     },
