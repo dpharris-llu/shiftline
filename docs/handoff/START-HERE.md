@@ -7,6 +7,7 @@ Demo https://dpharris-llu.github.io/shiftline/
 
 - [Rules and settings](../../rules-and-settings.md)
 - [Capabilities by stakeholder](../../shifting-features.md)
+- [Report catalog](../../reports-catalog.md)
 
 - [Release 3.9 source](https://github.com/dpharris-llu/shiftline/tree/8fdc3827acd9609844b6df3267bceda8a973a8ac)
 - Executive overview · [PDF](Shiftline-Overview.pdf) · [Word](Shiftline-Overview.docx)
