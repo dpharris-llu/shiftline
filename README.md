@@ -6,11 +6,11 @@ Shiftline is a browser-based nursing scheduling prototype. It shows how partial 
 
 ## Project status
 
-[Open the interactive demo](https://dpharris-llu.github.io/shiftline/) on GitHub Pages. The complete application is in `index.html`.
+[Open the interactive demo](https://dpharris-llu.github.io/shiftline/) on GitHub Pages. The application uses `index.html` and two local JSON datasets.
 
 ## Run the demo locally
 
-Open the standalone `index.html` in a browser. For a consistent browser storage location, put the file in its own folder, open a terminal there and run the following command with Python 3.
+Open the standalone `index.html` in a browser. For a consistent browser storage location, put the HTML and both JSON files in one folder, open a terminal there and run the following command with Python 3.
 
 ```sh
 python3 -m http.server 3000 --bind 127.0.0.1
@@ -61,8 +61,12 @@ Use the top-left name and role picker. The selection persists in this browser. A
 
 ## Mobile clock-in
 
-Select **Staff Nurse → Time clock → Clock in** on the HTTPS site. Request a one-time location reading, then create a demo passkey and tap **Verify passkey**. Later punches reuse that credential. The device selects its verification method. Shiftline receives no biometric data. Confirm the punch or use **Save for review** when a check is unavailable. Review is a local flag only.
+Select **Staff Nurse → Time clock → Clock in** on the HTTPS site. Clock in automatically starts a one-time location reading and requests your registered passkey. On first use, choose **Create demo passkey**. Your phone can still prompt for consent or user verification. **Refresh location** takes another reading. The device selects its verification method. Shiftline receives no biometric data. Confirm the punch or use **Save for review** when a check is unavailable. Review is a local flag only.
 
 The page displays estimated accuracy and retains only check outcomes with the punch. It does not store coordinates or test a campus boundary. Credential IDs and public keys are saved locally. Resetting the demo clears those references, but any passkeys already saved by your password manager must be removed there separately.
 
 This is a client-side demonstration on a shared GitHub Pages origin. Only use demo credentials. Local checks cannot establish employee identity or provide trusted attendance records.
+
+### Location display
+
+Coordinates, estimated accuracy and place appear only in the clock-in dialog. The browser uses [2024 Census California place boundaries](https://www2.census.gov/geo/tiger/GENZ2024/shp/cb_2024_06_place_500k.zip) and falls back to the nearest [U.S. Census Gazetteer place](https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2024_Gazetteer/2024_Gaz_place_national.zip) within approximately 25 km. Nearby names can differ from the actual municipality. Both JSON files load without sending coordinates. Serve them beside index.html over HTTP on localhost or HTTPS for place names.

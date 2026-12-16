@@ -103,7 +103,7 @@ if(Object.values(db.d).some(d=>d.s.some(x=>x.i===i&&x.u<3&&!skills.includes(x.u)
 db.staff[i]={...db.staff[i],n:v.n.trim(),skills};persist('RN profile saved')})}
 let who=0
 function clock(){let ev=D.events.filter(e=>e.i===who),last=ev.at(-1),status=last?.type||'Clock out',actions=status==='Clock out'?['Clock in']:status==='Start meal'?['End meal']:['Start meal','Transfer','Clock out'],total=ev.reduce((n,e,i)=>n+(i&&ev[i-1].type!=='Clock out'&&ev[i-1].type!=='Start meal'?e.t-ev[i-1].t:0),0)
-return `<section class=pad style="margin-top:20px"><h2>Simulate a punch</h2><p>Attendance is recorded separately from planned coverage. Meal intervals are excluded in this example.</p><select aria-label=Nurse onchange="who=+this.value;render()">${staff(who)}</select><p>${D.s.filter(x=>x.i===who).sort((a,b)=>a.a-b.a).map(x=>U[x.u]+' '+tm(x.a)+'–'+tm(x.b)).join(' / ')||'No shift'}</p><div class=row><input type=time aria-label=Time id=punch value="${tm(last?Math.min(1140,last.t+60):420)}"><select aria-label=Unit id=locationUnit>${units(last?.u??db.staff[who].skills[0])}</select>${actions.map(t=>`<button class=primary onclick="recordPunch('${t}')">${t}</button>`).join('')}</div><p id=issue class=danger></p><h2>${total} worked minutes through last punch</h2>${ev.map(e=>`<p>${tm(e.t)} · ${e.type} · ${U[e.u]}${e.checks?'<br>'+(e.checks.located?'Location received':'No location')+' · '+(e.checks.verified?'Passkey checked':'No passkey check')+(e.checks.review?' · Review requested':''):''}</p>`).join('')}</section>`}
+return `<section class=pad style="margin-top:20px"><h2>Simulate a punch</h2><p>Attendance is recorded separately from planned coverage. Clock in starts a one-time location check and uses your saved demo passkey. Coordinates stay on this screen only.</p><select aria-label=Nurse onchange="who=+this.value;render()">${staff(who)}</select><p>${D.s.filter(x=>x.i===who).sort((a,b)=>a.a-b.a).map(x=>U[x.u]+' '+tm(x.a)+'–'+tm(x.b)).join(' / ')||'No shift'}</p><div class=row><input type=time aria-label=Time id=punch value="${tm(last?Math.min(1140,last.t+60):420)}"><select aria-label=Unit id=locationUnit>${units(last?.u??db.staff[who].skills[0])}</select>${actions.map(t=>`<button class=primary onclick="recordPunch('${t}')">${t}</button>`).join('')}</div><p id=issue class=danger></p><h2>${total} worked minutes through last punch</h2>${ev.map(e=>`<p>${tm(e.t)} · ${e.type} · ${U[e.u]}${e.checks?'<br>'+(e.checks.located?'Location received':'No location')+' · '+(e.checks.verified?'Passkey checked':'No passkey check')+(e.checks.review?' · Review requested':''):''}</p>`).join('')}</section>`}
 // Credentials and comparisons are local to this demo browser.
 const bytes = data => new Uint8Array(data)
 const randomBytes = () => crypto.getRandomValues(new Uint8Array(32))
@@ -151,16 +151,45 @@ async function checkDemoKey(key){
   const signed=new Uint8Array([...auth,...await hash(clientDataJSON)])
   return crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},pk,rawSignature(signature),signed)
 }
+// Load identical public data for every user. No coordinates in requests.
+let placeData
+async function placeName(lat,lon){
+  if(!placeData)placeData=Promise.all(['california','places'].map(async file=>{
+    const r=await fetch(file+'.json')
+    if(!r.ok)throw Error('Place data unavailable')
+    return r.json()
+  })).catch(e=>{placeData=null;throw e})
+  const [areas,places]=await placeData
+  for(const [name,[west,south,east,north],rings] of areas){
+    if(lon<west||lon>east||lat<south||lat>north)continue
+    let inside=false
+    for(const ring of rings){
+      for(let i=0,j=ring.length-2;i<ring.length;j=i,i+=2){
+        const x=ring[i],y=ring[i+1],xx=ring[j],yy=ring[j+1]
+        if((y>lat)!==(yy>lat)&&lon<x+(xx-x)*(lat-y)/(yy-y))inside=!inside
+      }
+    }
+    if(inside)return name+', California'
+  }
+  let best=25**2,result='City and state unavailable'
+  const scale=Math.cos(lat*Math.PI/180)
+  for(const [name,y,x] of places){
+    const d=((lat-y)*111)**2+((lon-x)*111*scale)**2
+    if(d<best){best=d;result='Nearest U.S. place · '+name}
+  }
+  return result
+}
+
 function clockInChecks(punch){
   const i=punch.i
-  let key=db.staff[i].demoKey,located=false,verified=false,busy=false
+  let key=db.staff[i].demoKey,located=false,verified=false,busy=false,locating=false
   modal('Clock in · '+tm(punch.t),`
     <p><b>${esc(db.staff[i].n)} · ${U[punch.u]} · ${date}</b></p>
     <p>Demo only. These checks run on this device. They cannot confirm employment or campus presence.</p>
     <section class="pad soft">
       <h2>1 · Phone location</h2>
       <p id="geoStatus" role="status">Request one location reading. Coordinates are neither saved nor sent to Shiftline.</p>
-      <button id="geoBtn" type="button">Request location</button>
+      <button id="geoBtn" type="button">Refresh location</button>
     </section>
     <section class="pad soft" style="margin-top:12px">
       <h2>2 · Passkey</h2>
@@ -174,10 +203,10 @@ function clockInChecks(punch){
   const active=()=>dlg.open&&geo.isConnected
   function update(){
     if(!active())return
-    geo.disabled=busy||located
+    geo.disabled=locating
     pass.disabled=busy||verified
-    review.disabled=busy||located&&verified
-    $('#submitBtn').disabled=busy||!located||!verified
+    review.disabled=busy||locating||located&&verified
+    $('#submitBtn').disabled=busy||locating||!located||!verified
   }
   function finish(flag){
     if(!active()||busy)return
@@ -187,13 +216,17 @@ function clockInChecks(punch){
   review.onclick=()=>finish(true)
   geo.onclick=()=>{
     if(!navigator.geolocation||!isSecureContext){geoText.textContent='Location unavailable. Open the HTTPS site or save for review.';return}
-    busy=true;update();geoText.textContent='Waiting for your location…'
+    locating=true;located=false;update();geoText.textContent='Waiting for your location…'
     navigator.geolocation.getCurrentPosition(({coords})=>{
-      located=true;busy=false
-      geoText.textContent='Location received · estimated accuracy ±'+Math.ceil(coords.accuracy)+' m. No campus boundary configured.'
+      if(!active())return
+      located=true;locating=false
+      const {latitude,longitude,accuracy}=coords
+      geoText.innerHTML='<b>Finding city…</b><br>Latitude '+latitude.toFixed(6)+'°<br>Longitude '+longitude.toFixed(6)+'°<br>Estimated accuracy ±'+Math.ceil(accuracy)+' m'
+      const city=geoText.firstChild
+      placeName(latitude,longitude).then(name=>city.textContent=name).catch(()=>city.textContent='City and state unavailable')
       update()
     },e=>{
-      busy=false;geoText.textContent=e.code===1?'Location denied. Allow location in site settings or save for review.':'Location unavailable. Try again or save for review.'
+      locating=false;geoText.textContent=e.code===1?'Location denied. Allow location in site settings or save for review.':'Location unavailable. Try again or save for review.'
       update()
     },{enableHighAccuracy:true,timeout:12000,maximumAge:0})
   }
@@ -204,8 +237,9 @@ function clockInChecks(punch){
       if(!key){
         key=await enrollDemoKey(i)
         pass.textContent='Verify passkey'
-        keyText.textContent='Passkey created. Tap Verify passkey to confirm this punch.'
-      }else{
+        if(!active())return
+      }
+      {
         verified=await checkDemoKey(key)
         keyText.textContent=verified?'Passkey verified locally.':'Verification failed. Retry or save for review.'
       }
@@ -213,6 +247,9 @@ function clockInChecks(punch){
     finally{busy=false;update()}
   }
   update()
+  if(key)pass.click()
+  geo.click()
+  dlg.addEventListener('close',()=>{geoText.textContent=''},{once:true})
 }
 
 function recordPunch(type){let t=min($('#punch').value),u=+$('#locationUnit').value,last=D.events.filter(e=>e.i===who).at(-1)
