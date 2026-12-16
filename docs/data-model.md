@@ -1,6 +1,6 @@
 # Shiftline data dictionary
 
-**Schema 4 · release 3.7** · [JSON Schema](storage.schema.json) · [Complete synthetic example](example.json) · [Code map](architecture.md)
+**Schema 4 · release 3.8** · [JSON Schema](storage.schema.json) · [Complete synthetic example](example.json) · [Code map](architecture.md)
 
 ## Storage and migration
 
@@ -203,6 +203,7 @@ Action counts and latest updates are derived at render time. Open routes to coor
 | 4 · release 3.5 | Derived command center only. No migration or new stored fields. Default lookahead is four hours with all units visible. |
 | 4 · release 3.6 | Temporary recommendation rows only. Schema 4 stays unchanged. No migration. Travel defaults to 15 minutes each way. |
 | 4 · release 3.7 | Derived labor report and incremental offer costs. No stored fields or migration. Rate scenarios reset on reload. |
+| 4 · release 3.8 | Optional Nurse.clinicalExpiry. Absent records use synthetic defaults. Existing schema 4 data needs no rewrite. Older clients ignore these checks. |
 
 For future changes, update this dictionary, the schema and fixture in the same commit. Record defaults, migrations and effects on older data. Verify a fresh load, an upgraded record and a save/reload. A breaking change needs explicit migration and recovery instructions before deployment.
 
@@ -247,3 +248,13 @@ Each employment group and the hospital total accumulate minutes, base dollars, o
 Illustrative hourly USD rates are 60 full-time, 60 part-time, 72 per diem, 115 traveler and 68 float pool. A session-only map keyed by hospital object holds overrides of 1 to 1,000 USD with cent precision. Reset rates removes that hospital's override. Reload clears all overrides. No rate or cost data enters IndexedDB or the audit trail.
 
 Temporary recommendation field cost is the added weekly dollars for a pickup including only new overtime. Transfers add zero hours under this model. For example a two-hour pickup from 39 to 41 hours at $60 adds $120 base and $30 premium. Amounts are rounded for display. Cost has no effect on eligibility or ordering.
+
+## Clinical credentials (release 3.8)
+
+Nurse.clinicalExpiry is separate from device passkeys. Each of RN (license), BLS and ACLS is a local YYYY-MM-DD expiration date or null for missing. All three keys are required when the object exists. New staff start with all three missing. A save replaces the current snapshot and logs actor, date and values in the existing hospital audit. No license numbers, images or verification service are used.
+
+For compatibility, an absent object supplies labeled, unverified sample dates relative to the hospital anchor. RN expires after 730 days and BLS and ACLS after 365. Sample BLS expires one day before the anchor for employee numbers above 220 divisible by 10, otherwise after 21 days for multiples of 17. These defaults are for synthetic demonstrations only.
+
+The skills array records unit competencies. Every unit requires RN and BLS. Original Stepdown, Medical ICU, Surgical ICU, Critical Care and Emergency unit slots also require ACLS, even after renaming. The selected date determines status. Missing or past required dates take priority over expiration within 30 days. Shift risks check scheduled clinical segments through the last working minute. A credential remains valid through midnight exclusive of the next day. A shift ending at midnight needs only the starting date. Travel is excluded.
+
+Managers and central staffing can edit. Staff nurses see themselves. Other roles can review. Role switching is a demo feature. Changes affect projections for all dates, including historical views. The schedule and costs retain original hours. Effective coverage and patient teams exclude ineligible minutes. Assignment, float destination, marketplace, staffing candidate, arrival and relief checks use the requested interval. There is no automatic cancellation or replacement.

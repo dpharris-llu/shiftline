@@ -7,7 +7,13 @@ Shiftline is a browser-based nursing scheduling prototype. It shows how partial 
 
 ## Project status
 
-[Open the interactive demo](https://dpharris-llu.github.io/shiftline/) on GitHub Pages. Release 3.7 uses browser schema 4. [Architecture](docs/architecture.md) · [Migration and data dictionary](docs/data-model.md)
+[Open the interactive demo](https://dpharris-llu.github.io/shiftline/) on GitHub Pages. Release 3.8 uses browser schema 4. [Architecture](docs/architecture.md) · [Migration and data dictionary](docs/data-model.md)
+
+## Try Release 3.8 clinical credentials
+
+Choose **Nurse Manager → Credentials**. Search by name or ID, or filter for renewals due in 30 days. Clear the RN date for a scheduled nurse and save. Select **Shift risks** to find the affected assignment. Check the command center for reduced coverage. Restore a future date to renew. Use **Edit competencies** to manage qualified units. Staff nurses can review their own records.
+
+All credentials and policies are fictional. Sample defaults are for demonstration only. No external license verification occurs.
 
 ## Try Release 3.7 labor costs
 

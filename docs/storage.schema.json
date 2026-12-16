@@ -88,6 +88,38 @@
             "Traveler",
             "Float pool"
           ]
+        },
+        "clinicalExpiry": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "RN",
+            "BLS",
+            "ACLS"
+          ],
+          "properties": {
+            "RN": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date"
+            },
+            "BLS": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date"
+            },
+            "ACLS": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date"
+            }
+          }
         }
       }
     },

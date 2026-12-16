@@ -33,7 +33,7 @@ function openWard(u){
 }
 function teamAt(u,t){
   return coverageRoster(D).filter(x=>x.u===u&&x.a<=t&&x.b>t&&db.staff[x.i].skills.includes(u))
-    .map(x=>({...db.staff[x.i],relieves:x.relieves,end:x.relieves?x.b:D.s.find(y=>y.i===x.i&&y.u===u&&y.a<=t&&y.b>t).b}))
+    .map(x=>({...db.staff[x.i],relieves:x.relieves,end:x.relieves?x.b:eligibleRoster(D,[D.s.find(y=>y.i===x.i&&y.u===u&&y.a<=t&&y.b>t)])[0].b}))
 }
 function rosterAt(u,t){
   const team=teamAt(u,t)

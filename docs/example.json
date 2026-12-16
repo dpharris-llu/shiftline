@@ -2201,7 +2201,12 @@
             6,
             7
           ],
-          "kind": "Float pool"
+          "kind": "Float pool",
+          "clinicalExpiry": {
+            "RN": null,
+            "BLS": "2027-12-15",
+            "ACLS": "2027-12-15"
+          }
         }
       ],
       "d": {

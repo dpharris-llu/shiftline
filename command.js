@@ -8,14 +8,14 @@ function commandLink(){
 function freePool(a,b){
   const busy=new Set(D.s.filter(x=>intersects(a,b,x.a,x.b)).map(x=>db.staff[x.i].id))
   for(const r of jobs())if(r.d===date&&!closed(r)&&intersects(a,b,r.a,r.b))busy.add(r.employeeId)
-  return db.staff.filter(p=>p.kind==='Float pool'&&!busy.has(p.id)&&!reliefBusy(D,p.id,a,b))
+  return db.staff.filter(p=>p.kind==='Float pool'&&p.skills.some(u=>!credentialIssue(p,u,date,b))&&!busy.has(p.id)&&!reliefBusy(D,p.id,a,b))
 }
 function forecast(a,b){
   return D.acu.map((_,u)=>{
     const windows=gaps(u).filter(g=>intersects(a,b,g.a,g.b))
       .map(g=>({...g,a:Math.max(a,g.a),b:Math.min(b,g.b)}))
     const first=windows[0]
-    const pool=freePool(first?.a??a,first?.b??b).filter(p=>p.skills.includes(u))
+    const pool=freePool(first?.a??a,first?.b??b).filter(p=>!credentialIssue(p,u,date,first?.b??b))
     const status=!first?'Covered':first.a===a?'Short now':'At risk'
     return {u,windows,pool,status,have:count(u,a),need:required(u,a)}
   }).sort((x,y)=>(x.windows[0]?.a??Infinity)-(y.windows[0]?.a??Infinity)||amount(y.windows)-amount(x.windows))

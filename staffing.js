@@ -41,7 +41,7 @@ function newJob(u=1,a=660,b=900){
 }
 function candidate(r,i,travel){
   const p=db.staff[i],day=db.d[r.d]
-  if(!p?.skills.includes(r.u))return {error:'Missing receiving-unit competency.'}
+  const error=credentialIssue(p,r.u,r.d,r.b);if(error)return {error}
   const overlap=day.s.filter(x=>x.i===i&&x.a<r.b&&x.b>r.a)
   const x=overlap[0]
   if(x&&(overlap.length>1||x.u===r.u||x.u===8||x.group||x.caseId||x.a>r.a||x.b<r.b))return {error:'Conflicting assignment or partial overlap.'}
@@ -171,7 +171,7 @@ function runJob(id,action){
     <label><input type=checkbox required> I am acting for ${U[r.u]} and confirm arrival and handoff.</label>`,v=>{
       const t=min(v.t)
       if(!(t>=r.a&&t<r.b))return 'Select a time within the requested interval.'
-      if(!db.staff[i].skills.includes(r.u))return 'Competency changed. Review with staffing.'
+      const issue=credentialIssue(db.staff[i],r.u,r.d,r.b);if(issue)return issue
       const hold=day.s.find(x=>x.caseId===r.id&&x.u===8)
       if(r.from!==null&&!hold)return 'Missing travel record. Review with staffing.'
       if(reliefBusy(day,db.staff[i].id,t,r.b))return "Conflicting relief duty."

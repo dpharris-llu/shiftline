@@ -18,13 +18,13 @@ function coverageError(b,day=D,rows=breakRows(day)){
   if(!day.s.some(x=>db.staff[x.i].id===b.owner&&x.u===b.u&&x.a<=b.a&&x.b>=end))return 'Original assignment changed'
   if(rows.some(x=>x.id!==b.id&&occupied(x)&&intersects(x.a,breakEnd(x),b.a,end)&&[x.owner,x.relief].includes(b.owner)))return 'Overlapping break or relief duty'
   if(!b.relief)return 'Needs relief'
-  if(b.relief===b.owner||!employee(b.relief)?.skills.includes(b.u))return 'Ineligible relief nurse'
+  if(b.relief===b.owner||credentialIssue(employee(b.relief),b.u,rosterDate(day),end))return 'Ineligible relief nurse'
   if(day.s.some(x=>db.staff[x.i].id===b.relief&&intersects(x.a,x.b,b.a,end)))return 'Relief nurse already scheduled'
   if(rows.some(x=>x.id!==b.id&&occupied(x)&&intersects(x.a,breakEnd(x),b.a,end)&&[x.owner,x.relief].includes(b.relief)))return 'Overlapping relief duty'
   return ''
 }
 function coverageRoster(day,s=day.s){
-  if(!day.breaks?.length)return s
+  if(!day.breaks?.length)return eligibleRoster(day,s)
   let out=s
   for(const b of day.breaks){
     if(!occupied(b))continue
@@ -37,7 +37,7 @@ function coverageRoster(day,s=day.s){
     if(!coverageError(b,day)&&!s.some(x=>db.staff[x.i].id===b.relief&&intersects(b.a,end,x.a,x.b)))
       out.push({i:db.staff.findIndex(p=>p.id===b.relief),u:b.u,a:b.a,b:end,relieves:b.owner})
   }
-  return out
+  return eligibleRoster(day,out)
 }
 function reliefChoices(b,rows=breakRows()){
   return db.staff.filter(p=>p.skills.includes(b.u)&&p.id!==b.owner&&!coverageError({...b,relief:p.id},D,rows))

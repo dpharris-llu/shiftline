@@ -46,7 +46,7 @@ let role=0
 function switchRole(id){
   document.body.classList.remove('drawer')
   queueFilter='All';filterUnit=-1;filterStaff=-1
-  breakFilter="All";role=id
+  cardSearch='';cardFilter='All';breakFilter="All";role=id
   tab=roles[id][2][0]
   unit=id===1?0:id===2?1:-1
   who=selfId
@@ -68,7 +68,7 @@ function render(){
 day()
 $('#persona').innerHTML=roles.map((_,i)=>opt(i,identity(i),role)).join('')
 shell()
-$('main').innerHTML=`<div class=row><div><h1>${[roles[role][3],'Census & acuity','Nursing team','Virtual time clock','Change history',roles[role][3],'My schedule',pageNames[role],tabs[8],tabs[9],tabs[10],tabs[11],tabs[12],tabs[13],tabs[14],tabs[15],tabs[16],tabs[17],tabs[18]][tab]}</h1><small>${tab===4||tab===10||tab===11||tab===12?'All dates':'07:00 – 07:00 next day · +1 means tomorrow'}</small></div><div class="row right">${tab===7&&role===0?'<button onclick="go(12)">Hospital network</button>':''}${tab===7&&role===2?'<button class=primary onclick="go(1)">Update acuity</button><button onclick="go(14)">Patient assignments</button>':''}${tab>=8&&tab<=11&&role===4?'<button class=primary onclick="requestForm(dates().find(d=>d>=todayKey()&&!readDay(d).s.some(x=>x.i===selfId))||todayKey(),1,660,900)">＋ Request shift</button>':''}${tab!==4&&tab<8||tab>=13?`<input aria-label="Schedule date" type=date value="${date}" onchange="if(this.value){date=this.value;render()}">`:''}${(!tab&&role!==2||tab===7&&[0,1,3].includes(role))?(role===1?'':'<button onclick="floatForm()">⇄ &nbsp; Float nurse</button>')+'<button class=primary onclick="edit()">＋ Add shift</button>':tab===2?'<button class=primary onclick="profile()">＋ Add nurse</button>':''}</div></div>${role===4?`<div class="next row"><b>Demo employee</b><select aria-label="Demo employee" onchange="selfId=+this.value;switchRole(4)">${staff(selfId)}</select></div>`:''}${tab===7?commandLink()+jobNotice()+breakNotice():""}${tab===7&&[0,1,4].includes(role)?`<section class="planbar row pad"><button class=link onclick="go(8)">${icon('schedule')} Six-week calendar</button><button class=link onclick="go(9)">Shift marketplace</button><button class="right link" onclick="go(${role===4?11:10})">${role===4?'My requests':'Approvals'} · ${pending().length} pending</button></section>`:''}${tab<2||tab===5?cards():''}${[schedule,acuity,directory,clock,historyView,overview,mySchedule,dashboard,calendar,market,inbox,inbox,hospitalBoard,clinicalCensus,assignments,jobBoard,breaksBoard,commandBoard,laborBoard][tab]()}<footer class=row><small>${saved?'● Local browser storage':'⚠ Storage unavailable · session only'} &nbsp; · &nbsp; Synthetic demo only &nbsp; · &nbsp; New dates start with a sample roster.</small><button class="link right" onclick="resetSite()">Reset hospital</button></footer>`
+$('main').innerHTML=`<div class=row><div><h1>${[roles[role][3],'Census & acuity','Nursing team','Virtual time clock','Change history',roles[role][3],'My schedule',pageNames[role],tabs[8],tabs[9],tabs[10],tabs[11],tabs[12],tabs[13],tabs[14],tabs[15],tabs[16],tabs[17],tabs[18],tabs[19]][tab]}</h1><small>${tab===4||tab===10||tab===11||tab===12?'All dates':'07:00 – 07:00 next day · +1 means tomorrow'}</small></div><div class="row right">${tab===7&&role===0?'<button onclick="go(12)">Hospital network</button>':''}${tab===7&&role===2?'<button class=primary onclick="go(1)">Update acuity</button><button onclick="go(14)">Patient assignments</button>':''}${tab>=8&&tab<=11&&role===4?'<button class=primary onclick="requestForm(dates().find(d=>d>=todayKey()&&!readDay(d).s.some(x=>x.i===selfId))||todayKey(),1,660,900)">＋ Request shift</button>':''}${tab!==4&&tab<8||tab>=13?`<input aria-label="Schedule date" type=date value="${date}" onchange="if(this.value){date=this.value;render()}">`:''}${(!tab&&role!==2||tab===7&&[0,1,3].includes(role))?(role===1?'':'<button onclick="floatForm()">⇄ &nbsp; Float nurse</button>')+'<button class=primary onclick="edit()">＋ Add shift</button>':tab===2?'<button class=primary onclick="profile()">＋ Add nurse</button>':''}</div></div>${role===4?`<div class="next row"><b>Demo employee</b><select aria-label="Demo employee" onchange="selfId=+this.value;switchRole(4)">${staff(selfId)}</select></div>`:''}${tab===7?commandLink()+jobNotice()+breakNotice():""}${tab===7&&[0,1,4].includes(role)?`<section class="planbar row pad"><button class=link onclick="go(8)">${icon('schedule')} Six-week calendar</button><button class=link onclick="go(9)">Shift marketplace</button><button class="right link" onclick="go(${role===4?11:10})">${role===4?'My requests':'Approvals'} · ${pending().length} pending</button></section>`:''}${tab<2||tab===5?cards():''}${[schedule,acuity,directory,clock,historyView,overview,mySchedule,dashboard,calendar,market,inbox,inbox,hospitalBoard,clinicalCensus,assignments,jobBoard,breaksBoard,commandBoard,laborBoard,credentialBoard][tab]()}<footer class=row><small>${saved?'● Local browser storage':'⚠ Storage unavailable · session only'} &nbsp; · &nbsp; Synthetic demo only &nbsp; · &nbsp; New dates start with a sample roster.</small><button class="link right" onclick="resetSite()">Reset hospital</button></footer>`
 if(role!==0)$('footer button').remove()
 if([1,3,5].includes(role))document.querySelectorAll('.card').forEach(c=>{c.disabled=true;c.style.cursor='default'})
 if(role===2&&tab===0){
@@ -90,11 +90,11 @@ let old=D.s[k];if(old)({u,a,b,i}=old)
 if(old?.caseId)return modal('Staffing request', '<p>This segment belongs to a staffing handoff. Review its history in the inbox.</p>',()=>{dlg.close();go(15)},'Open inbox')
 if(old&&D.s.some(x=>(x===old||old.group&&x.group===old.group)&&breakDuty(D,x)))return showBlock('Resolve breaks and handbacks before changing this shift.')
 if(old?.group)return modal('Float itinerary',D.s.filter(x=>x.group===old.group).sort((a,b)=>a.a-b.a).map(x=>`<p>${U[x.u]} · ${tm(x.a)} – ${tm(x.b)}</p>`).join('')+'<p>Canceling restores the original shift and recalculates both units.</p>',()=>{D.s=D.s.filter(x=>x.group!==old.group);D.s.push(old.original);persist('Float canceled')},'Cancel float')
-if(i<0)i=db.staff.findIndex((p,j)=>p.skills.includes(u)&&!D.s.some(x=>x.i===j&&a<x.b&&b>x.a))
+if(i<0)i=db.staff.findIndex((p,j)=>!credentialIssue(p,u,date,b)&&!D.s.some(x=>x.i===j&&a<x.b&&b>x.a))
 modal(old?'Edit assignment':'Add assignment',sel('Nurse','i',staff(i))+sel('Unit','u',units(u))+`${presetSelect}<p>07:00 to 07:00 next day. Times before 07:00 fall on the following date.</p><div class=pair>${time('Start','a',a)+time('End','b',b)}</div><p>Adjust either time for a partial pickup. Unfilled minutes stay on the timeline.</p>`,v=>{
 let i=+v.i,u=+v.u,a=min(v.a),b=timeEnd(v.b)
 if(!(a>=420&&a<b&&b<=1860))return 'End must follow start.'
-if(!db.staff[i].skills.includes(u))return 'Nurse is not qualified for this unit.'
+const issue=credentialIssue(db.staff[i],u,date,b);if(issue)return issue
 if(reliefBusy(D,db.staff[i].id,a,b))return "Overlapping relief duty."
 if(D.s.some((x,j)=>j!==k&&x.i===i&&a<x.b&&b>x.a))return 'Overlapping assignment. Edit the existing shift or use Float nurse.'
 D.s[old?k:D.s.length]={i,u,a,b};unit=-1;tab=0;persist(db.staff[i].n+' · '+U[u]+' '+tm(a)+'–'+tm(b))},'Save shift',old?`<button type=button class=danger onclick="D.s.splice(${k},1);persist('Shift removed')">Remove shift</button>`:'')}
@@ -102,7 +102,8 @@ function floatForm(){
 let opts=D.s.map((x,k)=>!x.group&&!x.caseId&&db.staff[x.i].skills.length>1?opt(k,db.staff[x.i].n+' · '+U[x.u]+' '+tm(x.a)+'–'+tm(x.b),0):'').join('')
 function plan(v){let x=D.s[v.k];if(!x)return 'No eligible assignments.'
 let u=+v.u,a=min(v.a),b=timeEnd(v.b),end=timeEnd(v.end)
-if(u===x.u||!db.staff[x.i].skills.includes(u))return 'Choose another qualified unit.'
+const issue=credentialIssue(db.staff[x.i],u,date,end);if(issue)return issue
+if(u===x.u)return 'Choose another qualified unit.'
 if(a<=x.a||b<=a||b>=end||end>x.b)return 'Departure, arrival and end must be in order within the current shift.'
 if(breakDuty(D,x))return 'Resolve planned breaks and handbacks before floating.'
 let group=Date.now(),pieces=[[x.u,x.a,a],[8,a,b],[u,b,end]]
@@ -127,7 +128,7 @@ function team(){return '<section style="margin-top:20px">'+db.staff.map((p,i)=>`
 function profile(i=db.staff.length){let p=db.staff[i]||{n:'',skills:[0]};modal('RN profile',sel('Employment type','kind',classes.map(k=>opt(k,k,p.kind)).join(''))+`<label>Demo name<input required maxlength=32 name=n value="${esc(p.n)}"></label>Qualified units${D.acu.map((_,u)=>`<label><input type=checkbox name=u${u} ${p.skills.includes(u)?'checked':''}> ${U[u]}</label>`).join('')}`,v=>{let skills=D.acu.map((_,u)=>u).filter(u=>v['u'+u]);if(!skills.length||!v.n.trim())return 'Enter a name and one or more units.'
 if(Object.values(db.d).some(d=>d.s.some(x=>x.i===i&&x.u<8&&!skills.includes(x.u))))return 'Existing shifts require that skill.'
 if(p.id&&Object.values(db.d).some(d=>breakRows(d).some(b=>occupied(b)&&b.relief===p.id&&!skills.includes(b.u))))return 'Relief assignments require that skill.'
-db.staff[i]={...db.staff[i],id:p.id||uuid(),kind:v.kind,n:v.n.trim(),skills};persist('RN profile saved')})}
+db.staff[i]={...(!p.id?{clinicalExpiry:{RN:null,BLS:null,ACLS:null}}:db.staff[i]),id:p.id||uuid(),kind:v.kind,n:v.n.trim(),skills};persist('RN profile saved')})}
 let who=0
 function clock(){let ev=D.events.filter(e=>e.i===who),last=ev.at(-1),status=last?.type||'Clock out',actions=status==='Clock out'?['Clock in']:status==='Start meal'?['End meal']:['Start meal','Transfer','Clock out'],total=ev.reduce((n,e,i)=>n+(i&&ev[i-1].type!=='Clock out'&&ev[i-1].type!=='Start meal'?e.t-ev[i-1].t:0),0)
 return `<section class=pad style="margin-top:20px"><h2>Record a demo punch</h2><p>Attendance is recorded separately from planned coverage. Clock in starts a one-time location check and uses your saved demo passkey. Coordinates stay on this screen only.</p><select aria-label=Nurse onchange="who=+this.value;render()">${staff(who)}</select><p>${D.s.filter(x=>x.i===who).sort((a,b)=>a.a-b.a).map(x=>U[x.u]+' '+tm(x.a)+'–'+tm(x.b)).join(' / ')||'No shift'}</p><div class=row><input type=time aria-label=Time id=punch value="${wall(last?Math.min(1860,last.t+60):D.s.find(x=>x.i===who)?.a??420)}"><select aria-label=Unit id=locationUnit>${units(last?.u??D.s.find(x=>x.i===who&&x.u!==8)?.u??db.staff[who].skills[0])}</select>${actions.map(t=>`<button class=primary onclick="recordPunch('${t}')">${t}</button>`).join('')}</div><p id=issue class=danger></p><h2>${total} worked minutes through last punch</h2>${ev.map(e=>`<p>${tm(e.t)} · ${e.type} · ${U[e.u]}${e.checks?'<br>'+(e.checks.located?'Location received':'No location')+' · '+(e.checks.verified?'Passkey checked':'No passkey check')+(e.checks.review?' · Review requested':''):''}</p>`).join('')}</section>`}
@@ -391,7 +392,7 @@ function sample(d){
   }
   return expandDay({s:s.filter(x=>db.staff[x.i].skills.includes(x.u)),acu:[[16,4,4,900],[13,4,4,660],[10,2,3,1140]],events:[]},d,db)
 }
-const readDay=d=>db.d[d]??sample(d)
+function readDay(d){const day=db.d[d]??sample(d);credentialDays.set(day,d);return day}
 const visibleRequests=()=>db.requests.filter(r=>role!==4||r.employeeId===db.staff[selfId].id)
 const pending=()=>visibleRequests().filter(r=>r.status==='Pending')
 function openings(d){
@@ -444,7 +445,7 @@ function conflicts(r){
 function invalid(r){
   if(!r.d||r.d<todayKey())return 'Choose today or a future date.'
   if(!(r.a>=420&&r.b<=1860&&r.a<r.b))return 'Choose a valid interval inside the 07:00–07:00 staffing day.'
-  if(!db.staff[staffIndex(r)]?.skills.includes(r.u))return 'Missing unit qualification.'
+  const issue=credentialIssue(db.staff[staffIndex(r)],r.u,r.d,r.b);if(issue)return issue
   if(reliefBusy(readDay(r.d),db.staff[staffIndex(r)].id,r.a,r.b)||conflicts(r))return 'This overlaps an existing assignment.'
   const day=readDay(r.d)
   if(r.pickup){
@@ -471,7 +472,7 @@ function requestForm(d,u,a,b,pickup=false){
 }
 function market(){
   const self=role===4
-  const rows=dates().filter(d=>d>=todayKey()).flatMap(openings).filter(r=>!self||!availableOnly||(!conflicts(r)&&db.staff[selfId].skills.includes(r.u)))
+  const rows=dates().filter(d=>d>=todayKey()).flatMap(openings).filter(r=>!self||!availableOnly||(!conflicts(r)&&!credentialIssue(db.staff[selfId],r.u,r.d,r.b)))
   return periodBar()+`<div class="row pad"><b>${rows.length} open intervals</b><small>From scheduled staffing gaps · 24 hours</small>
     ${self?`<label class=right><input type=checkbox ${availableOnly?'checked':''} onchange="availableOnly=this.checked;render()"> Qualified &amp; free for full interval</label>`:''}</div>
     <div class=offers>${rows.map(r=>{
