@@ -4,10 +4,10 @@ function createDailySchedule({
   modal,sel,time,timeEnd,presetSelect,showBlock,go,dlg,$,persist,credentialIssue,workforceConflict,
   calloutConflict,breakDuty,reliefBusy,pendingOffer,workAssessment,assessShift,validateWork,
   workFields,workApproval,workSummary,omitRotation,pad,
-  protectedStaffingMinimum,staffingReviewTicks,sourceSafeguardIssue,adjustedRequirement,demandAdjustmentTicks
+  protectedStaffingMinimum,staffingReviewTicks,sourceSafeguardIssue,adjustedRequirement,demandAdjustmentTicks,baselinePoints,higherAcuityAt
 }){
   const amount=g=>g.reduce((n,x)=>n+(x.b-x.a)*x.n,0)
-  function rawRequired(u,t,day=getState().D){if(day.care?.[u])return demand(day,u,t);let [c,h,f,end]=day.acu[u];return Math.max(f,Math.ceil((c+((u===1?t>=end:t<end)?h:0))/(getState().db.points||4)))}
+  function rawRequired(u,t,day=getState().D){if(day.care?.[u])return demand(day,u,t);let [c,h,f,end]=day.acu[u];return Math.max(f,Math.ceil((c*baselinePoints(false)+(higherAcuityAt(u,t,end)?h*(baselinePoints(true)-baselinePoints(false)):0))/(getState().db.points||4)))}
   function required(u,t,day=getState().D){return adjustedRequirement(day,u,t,protectedStaffingMinimum(day,u,t,rawRequired(u,t,day)))}
   function count(u,t,s,day=getState().D){return coverageRoster(day,s??day.s).filter(x=>x.u===u&&x.a<=t&&t<x.b).length}
   function gaps(u,s,day=getState().D,previewLeave,ignoreLeave){

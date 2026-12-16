@@ -6,7 +6,7 @@ const dailySchedule=createDailySchedule({
   U,esc,tm,min,css,dot,opt,staff,units,person,caseCount,demand,coverageRoster,modal,sel,time,timeEnd,presetSelect,
   showBlock,go,dlg,$,persist,credentialIssue,workforceConflict,calloutConflict,breakDuty,reliefBusy,pendingOffer,
   workAssessment,assessShift,validateWork,workFields,workApproval,workSummary,omitRotation,pad,
-  protectedStaffingMinimum,staffingReviewTicks,sourceSafeguardIssue,adjustedRequirement,demandAdjustmentTicks
+  protectedStaffingMinimum,staffingReviewTicks,sourceSafeguardIssue,adjustedRequirement,demandAdjustmentTicks,baselinePoints,higherAcuityAt
 })
 const {rawRequired,required,count,gaps,amount,overview,mySchedule,cards,schedule,edit,floatForm}=dailySchedule
 

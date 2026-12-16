@@ -6,7 +6,8 @@ for(const i of [0,1,3,5])roles[i][2].push(27)
 const payrollReviewer=()=>[0,1].includes(role)
 const payrollBatches=()=>db.payrollBatches??[]
 const payHours=n=>(n/60).toFixed(2)
-const travelCostCenter=()=>db.id+'-TRAVEL'
+const travelCostCenter=()=>hospitalPolicy('payroll').travelCenter??db.id+'-TRAVEL'
+const staysPayable=r=>!['Meal','Unpaid travel'].includes(r.activity)
 const totalMinutes=(rows,field='minutes')=>rows.reduce((total,row)=>total+row[field],0)
 
 function attendanceTours(day,i){
@@ -51,15 +52,18 @@ function payrollLedger(day,i){
   const ledger=attendanceTours(day,i)
   const rows=ledger.tours.flatMap(t=>t.rows)
   const issues=ledger.issues
+  const policy=hospitalPolicy('payroll')
   for(const r of rows){
-    if(r.activity==='Meal'){
+    if(r.activity==='Travel'&&!policy.paidTravel)r.activity='Unpaid travel'
+    if(r.activity==='Meal'&&policy.meal!=='unpaid'){
       const relief=breakRows(day).some(b=>b.owner===ledger.person.id&&b.type==='Meal'&&b.u===r.u&&b.relief&&
         b.a<=r.a&&b.stop>=r.b&&['Completed','Interrupted'].includes(b.status))
-      if(!relief)r.activity='Meal review'
+      if(policy.meal==='paid')r.activity='Paid meal'
+      else if(!relief)r.activity='Meal review'
     }
   }
   const direct=totalMinutes(rows.filter(r=>r.activity==='Direct'))
-  const paid=totalMinutes(rows.filter(r=>r.activity!=='Meal'))
+  const paid=totalMinutes(rows.filter(staysPayable))
   const elapsed=totalMinutes(rows)
   const warnings=[]
   if(ledger.tours.some(t=>t.review))warnings.push('Clock-in was marked for review')
@@ -72,20 +76,20 @@ function payrollLedger(day,i){
 function payableLines(ledger,d=date){
   const lines=[], i=db.staff.indexOf(ledger.person)
   let weekMinutes=0
-  for(let prior=monday(d);prior<d;prior=plus(prior,1)){
+  for(let prior=weekStartDay(d);prior<d;prior=plus(prior,1)){
     const earlier=payrollLedger(readDay(prior),i)
-    weekMinutes+=totalMinutes(earlier.tours.filter(t=>t.closed).flatMap(t=>t.rows.filter(r=>r.activity!=='Meal')))
+    weekMinutes+=totalMinutes(earlier.tours.filter(t=>t.closed).flatMap(t=>t.rows.filter(staysPayable)))
   }
   for(const tour of ledger.tours){
     const groups=new Map()
     for(const row of tour.rows){
-      if(row.activity==='Meal')continue
+      if(!staysPayable(row))continue
       const workedUnit=row.u===8?'TRANSIT':db.units[row.u]?.id
       const costCenter=row.u===8?travelCostCenter():db.units[row.u]?.costCenter.trim()
-      const code=row.activity==='Travel'?'TRAVEL':row.activity==='Meal review'?'MEAL_REVIEW':'BASE'
+      const code=row.activity==='Travel'?'TRAVEL':row.activity==='Meal review'?'MEAL_REVIEW':row.activity==='Paid meal'?'PAID_MEAL':'BASE'
       add(code,row.a,row.b,false)
-      const premiumStart=row.a+Math.max(0,2400-weekMinutes)
-      if(premiumStart<row.b)add('OT_PREMIUM',premiumStart,row.b,true)
+      const premiumStart=row.a+Math.max(0,payrollThreshold()-weekMinutes)
+      if(payrollPremium()>0&&premiumStart<row.b)add('OT_PREMIUM',premiumStart,row.b,true)
       weekMinutes+=row.minutes
 
       function add(earning,a,b,premium){
@@ -128,7 +132,7 @@ function payrollApprove(i){
   modal('Approve worked time','<label>Reconciliation note<input name=reason required maxlength=180></label>',v=>{
     const ledger=payrollLedger(D,i)
     if(ledger.issues.length)return ledger.issues.join('. ')
-    if(payrollBatches().some(b=>b.employeeId===ledger.person.id&&b.d>date&&monday(b.d)===monday(date)))
+    if(payrollBatches().some(b=>b.employeeId===ledger.person.id&&b.d>date&&weekStartDay(b.d)===weekStartDay(date)))
       return 'Later payroll has already been approved for this week. Review it before adding earlier time.'
     const reason=v.reason.trim()
     if(!reason)return 'Enter a reconciliation note.'
@@ -139,7 +143,8 @@ function payrollApprove(i){
       costCenter?reason:'Cost center is unmapped. '+reason)]}))
     db.payrollBatches??=[]
     db.payrollBatches.push({id:uuid(),d:date,employeeId:ledger.person.id,
-      homeUnitId:db.units[ledger.person.skills[0]].id,profile:ledger.person.kind,policy:'demo-base-v1',rate:rateFor(ledger.person.kind),
+      homeUnitId:db.units[ledger.person.skills[0]].id,profile:ledger.person.kind,policy:'demo-base-v1',policyRevision:db.hospitalPolicy?.revision??0,
+      premiumPercent:hospitalPolicy('payroll').premiumPercent,rate:payrollRate(ledger.person.kind),
       planned:ledger.planned,lines})
     persist('Approved synthetic payroll batch',true)
   },'Approve batch')
@@ -225,8 +230,8 @@ function downloadPayroll(id){
   const lines=batch.lines.filter(l=>payrollStatus(l)==='Pending')
   if(!lines.length)return
   downloadShiftlineCsv('shiftline-payroll-'+batch.d+'.csv',[
-    ['Batch ID','Corrects line ID','Line ID','Revision','Employee ID','Staffing date','Tour ID','Source punch IDs','Home unit','Worked unit','Paying cost center','Earning code','Minutes','Hours','Premium minutes','Pay profile','Policy'],
-    ...lines.map(l=>{const a=latestPayAttempt(l);return [batch.id,batch.corrects??'',payrollExportKey(l,a),a.rev,batch.employeeId,batch.d,l.tourId,[...new Set(l.segments.flatMap(s=>s.source))].join(' '),batch.homeUnitId,l.workedUnit,a.costCenter,l.code,l.minutes,payHours(l.minutes),l.premiumMinutes,batch.profile,batch.policy]})
+    ['Batch ID','Corrects line ID','Line ID','Revision','Employee ID','Staffing date','Tour ID','Source punch IDs','Home unit','Worked unit','Paying cost center','Earning code','Minutes','Hours','Premium minutes','Pay profile','Policy','Policy revision','Premium percent'],
+    ...lines.map(l=>{const a=latestPayAttempt(l);return [batch.id,batch.corrects??'',payrollExportKey(l,a),a.rev,batch.employeeId,batch.d,l.tourId,[...new Set(l.segments.flatMap(s=>s.source))].join(' '),batch.homeUnitId,l.workedUnit,a.costCenter,l.code,l.minutes,payHours(l.minutes),l.premiumMinutes,batch.profile,batch.policy,batch.policyRevision??0,batch.premiumPercent??50]})
   ])
 }
 
@@ -245,7 +250,7 @@ function payrollBoard(){
     ${rows.map(r=>`<div class="list row">${tm(r.a)}–${tm(r.b)} · ${U[r.u]??'Unknown unit'} · ${r.activity} <b class=right>${r.minutes} min</b></div>`).join('')||'<p>No worked intervals recorded.</p>'}
     ${payrollReviewer()&&ledger.open&&!ledger.open.meal&&issues.length===1?'<button class=next onclick="addMissingClockOut(payrollEmployee)">Record missing clock-out</button>':''}
     ${canApprove?'<button class="primary next" onclick="payrollApprove(payrollEmployee)">Review and approve</button>':''}</section>
-    <section class="pad next"><h2>Local payroll batches</h2><p>Synthetic payroll uses an illustrative half-rate premium over 40 worked hours per week. Travel uses ${esc(travelCostCenter())}. An unverified meal remains payable pending review.</p>
+    <section class="pad next"><h2>Local payroll batches</h2><p>Weekly premium: ${hospitalPolicy('payroll').premiumPercent}% above ${payHours(payrollThreshold())} paid hours. ${hospitalPolicy('payroll').paidTravel?'Travel pays to '+esc(travelCostCenter()):'Travel is unpaid under the current policy'}.</p>
     ${batches.map(payrollBatchView).join('')||'<p>No approved batches for this date and employee.</p>'}</section>`
 }
 

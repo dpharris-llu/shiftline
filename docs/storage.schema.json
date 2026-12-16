@@ -502,6 +502,22 @@
         },
         "staffingPolicy": {
           "$ref": "#/$defs/UnitStaffingPolicy"
+        },
+        "requiredCards": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "RN",
+              "BLS",
+              "ACLS"
+            ]
+          },
+          "minItems": 0,
+          "maxItems": 3,
+          "uniqueItems": true
+        },
+        "highAcuityAfter": {
+          "type": "boolean"
         }
       }
     },
@@ -738,6 +754,281 @@
           "type": "array",
           "items": {
             "$ref": "#/$defs/OperationsReport"
+          }
+        },
+        "hospitalPolicy": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "revision"
+          ],
+          "properties": {
+            "revision": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "scheduling": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "floatTravel",
+                "publicationHours",
+                "weekStart",
+                "swapLimit",
+                "rank"
+              ],
+              "properties": {
+                "floatTravel": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 120
+                },
+                "publicationHours": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 168
+                },
+                "weekStart": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 6
+                },
+                "swapLimit": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 10080
+                },
+                "rank": {
+                  "type": "array",
+                  "items": {
+                    "enum": [
+                      "ot",
+                      "handoffs",
+                      "daily",
+                      "pool",
+                      "transfer",
+                      "preferred",
+                      "weekly"
+                    ]
+                  },
+                  "minItems": 7,
+                  "maxItems": 7,
+                  "uniqueItems": true
+                },
+                "reportShiftChange": {
+                  "type": "integer",
+                  "minimum": 421,
+                  "maximum": 1859
+                }
+              }
+            },
+            "payroll": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "threshold",
+                "premiumPercent",
+                "paidTravel",
+                "meal",
+                "travelCenter",
+                "rates"
+              ],
+              "properties": {
+                "threshold": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 10080
+                },
+                "premiumPercent": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 300
+                },
+                "paidTravel": {
+                  "type": "boolean"
+                },
+                "meal": {
+                  "enum": [
+                    "paid",
+                    "unpaid",
+                    "relief"
+                  ]
+                },
+                "travelCenter": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 36
+                },
+                "rates": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "Full-time",
+                    "Part-time",
+                    "Per diem",
+                    "Traveler",
+                    "Float pool"
+                  ],
+                  "properties": {
+                    "Full-time": {
+                      "type": "number",
+                      "minimum": 1,
+                      "maximum": 1000
+                    },
+                    "Part-time": {
+                      "type": "number",
+                      "minimum": 1,
+                      "maximum": 1000
+                    },
+                    "Per diem": {
+                      "type": "number",
+                      "minimum": 1,
+                      "maximum": 1000
+                    },
+                    "Traveler": {
+                      "type": "number",
+                      "minimum": 1,
+                      "maximum": 1000
+                    },
+                    "Float pool": {
+                      "type": "number",
+                      "minimum": 1,
+                      "maximum": 1000
+                    }
+                  }
+                }
+              }
+            },
+            "escalation": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "routineMinutes",
+                "urgentMinutes",
+                "routineOwner",
+                "urgentOwner",
+                "backup",
+                "final",
+                "liveCopy"
+              ],
+              "properties": {
+                "routineMinutes": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 1440
+                },
+                "urgentMinutes": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 1440
+                },
+                "routineOwner": {
+                  "enum": [
+                    0,
+                    1,
+                    2,
+                    3,
+                    5
+                  ]
+                },
+                "urgentOwner": {
+                  "enum": [
+                    0,
+                    1,
+                    2,
+                    3,
+                    5
+                  ]
+                },
+                "backup": {
+                  "enum": [
+                    0,
+                    1,
+                    2,
+                    3,
+                    5
+                  ]
+                },
+                "final": {
+                  "enum": [
+                    0,
+                    1,
+                    2,
+                    3,
+                    5
+                  ]
+                },
+                "liveCopy": {
+                  "enum": [
+                    -1,
+                    0,
+                    1,
+                    2,
+                    3,
+                    5
+                  ]
+                }
+              }
+            },
+            "clinical": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "basePoints",
+                "extraPoints"
+              ],
+              "properties": {
+                "basePoints": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 4
+                },
+                "extraPoints": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 4
+                }
+              }
+            },
+            "breaks": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "type",
+                  "threshold",
+                  "offset",
+                  "duration"
+                ],
+                "properties": {
+                  "type": {
+                    "enum": [
+                      "Rest",
+                      "Meal"
+                    ]
+                  },
+                  "threshold": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 1440
+                  },
+                  "offset": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 1439
+                  },
+                  "duration": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 180
+                  }
+                }
+              },
+              "minItems": 0,
+              "maxItems": 8,
+              "uniqueItems": false
+            }
           }
         }
       }
@@ -2277,6 +2568,21 @@
           "items": {
             "$ref": "#/$defs/IncidentEvent"
           }
+        },
+        "route": {
+          "type": "array",
+          "items": {
+            "enum": [
+              0,
+              1,
+              2,
+              3,
+              5
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 3,
+          "uniqueItems": true
         }
       }
     },
@@ -2346,7 +2652,8 @@
             "BASE",
             "TRAVEL",
             "MEAL_REVIEW",
-            "OT_PREMIUM"
+            "OT_PREMIUM",
+            "PAID_MEAL"
           ]
         },
         "minutes": {
@@ -2458,6 +2765,15 @@
         },
         "corrects": {
           "type": "string"
+        },
+        "policyRevision": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "premiumPercent": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 300
         }
       }
     },
@@ -2688,6 +3004,26 @@
             }
           },
           "minItems": 1
+        },
+        "window": {
+          "type": "object",
+          "required": [
+            "a",
+            "b"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "a": {
+              "type": "integer",
+              "minimum": 420,
+              "maximum": 1860
+            },
+            "b": {
+              "type": "integer",
+              "minimum": 420,
+              "maximum": 1860
+            }
+          }
         }
       }
     }

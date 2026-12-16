@@ -7,6 +7,7 @@ function rosterDate(day){
   return day===D?date:credentialDays.get(day)||Object.keys(db.d).find(d=>db.d[d]===day)||date
 }
 function requiredCards(u){
+  if(db.units[u]?.requiredCards)return db.units[u].requiredCards
   return /Stepdown|Medical ICU|Surgical ICU|Critical Care|Emergency/.test(unitNames[site][u])?clinicalKeys:clinicalKeys.slice(0,2)
 }
 const sampleCards=new WeakMap()
@@ -63,7 +64,8 @@ function credentialBoard(){
   const matches=(x,f)=>f==='All'||x.status===f||f==='Shift risks'&&x.risks.length
   const shown=rows.filter(x=>mine||matches(x,cardFilter)&&(x.p.n+' '+x.p.id).toLowerCase().includes(cardSearch.toLowerCase()))
   return `<section class="pad next"><h2>Clinical credentials · ${pretty(date)}</h2>
-    <p>Sample policy · RN license and BLS for every unit. ACLS also required for ${db.units.filter((_,u)=>requiredCards(u).length===3).map(x=>esc(x.name)).join(', ')}. Dates are synthetic and unverified.</p>
+    <p>Credential dates are synthetic and unverified. Unit requirements are set in Hospital network.</p>
+    <details><summary>Credential requirements by unit</summary>${db.units.map((x,u)=>`<p>${esc(x.name)} · ${requiredCards(u).join(', ')||'No cards configured'}</p>`).join('')}</details>
     ${mine?'':`<div class=row><input type=search aria-label="Find nurse" placeholder="Name or staff ID" value="${esc(cardSearch)}" onchange="cardSearch=this.value;render()">
     <select aria-label="Credential status" onchange="cardFilter=this.value;render()">${filters.map(f=>opt(f,f+' · '+rows.filter(x=>matches(x,f)).length,cardFilter)).join('')}</select><small>Press Enter to search</small></div>`}</section>
     <section class=next>${shown.map(({p,i,record,status,risks})=>`<div class=list>

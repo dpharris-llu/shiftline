@@ -63,7 +63,8 @@ function reportThrough(d){
 
 function operationsReport(d,u,shift,until=reportThrough(d)){
   const day=readDay(d)
-  const [start,end]=shift==='Day shift'?[420,1140]:shift==='Night shift'?[1140,1860]:[420,1860]
+  const split=hospitalPolicy('scheduling').reportShiftChange??1140
+  const [start,end]=shift==='Day shift'?[420,split]:shift==='Night shift'?[split,1860]:[420,1860]
   const stop=Math.min(end,until)
   const visits=indexLiveVisits(day), plannedRoster=coverageRoster(day)
   const acceptedBatches=payrollBatches().filter(b=>b.d===d)
@@ -106,7 +107,7 @@ function operationsReport(d,u,shift,until=reportThrough(d)){
     row.approvedCents=Math.round(row.approvedCents)
     return [row]
   })
-  return {d,unitId:db.units[u]?.id??'',shift,until,at:new Date().toISOString(),
+  return {d,unitId:db.units[u]?.id??'',shift,until,window:{a:start,b:end},at:new Date().toISOString(),
     zone:Intl.DateTimeFormat().resolvedOptions().timeZone,rule:reportRule,rows}
 }
 
@@ -152,7 +153,7 @@ function operationsReportBoard(){
     <select aria-label="Report unit" onchange="reportUnit=+this.value;reportSnapshot='';render()">${opt(-1,'All units',reportUnit)+units(reportUnit)}</select>
     <select aria-label="Report shift" onchange="reportShift=this.value;reportSnapshot='';render()">${['Day shift','Night shift','Full staffing day'].map(s=>opt(s,s,reportShift)).join('')}</select>
     <select aria-label="Report history" onchange="reportSnapshot=this.value;render()">${opt('','Current records',reportSnapshot)}${reportHistory().filter(r=>r.d===date).map(r=>opt(r.id,r.shift+' · '+publicationTime(r.at),reportSnapshot)).join('')}</select></div>
-    <p>${report.d} · ${report.shift} · Through ${tm(report.until)} · ${esc(report.zone)} · ${esc(report.rule)} · ${reportSnapshot?'As known at ':'Run at '}${publicationTime(report.at)}</p>
+    <p>${report.d} · ${report.shift}${report.window?' '+tm(report.window.a)+'–'+tm(report.window.b):''} · Through ${tm(report.until)} · ${esc(report.zone)} · ${esc(report.rule)} · ${reportSnapshot?'As known at ':'Run at '}${publicationTime(report.at)}</p>
     ${reportReviewer()?`<div class=row>${reportSnapshot?'':'<button onclick="saveOperationsReport()">Save as-known snapshot</button>'}<button onclick="downloadOperationsReport()">Download aggregate CSV</button></div>`:''}
     ${report.rows.map(r=>`<article class=list><h3>${esc(r.unit)}</h3>
       <p>Demand met: ${reportCoverage(r)} · ${r.verified} verified and ${r.unknown} unverified minutes</p>

@@ -180,15 +180,20 @@ function resetSite(){
 function hospitalBoard(){
   return `<section class="next pad"><h2>Hospital network</h2><p>${network.sites.reduce((n,s)=>n+s.staff.length,0)} RNs · 24 units · Select a hospital to work on its schedule.</p>
     ${network.sites.map((h,i)=>`<div class="list row"><b>${h.name}</b><small>${h.staff.length} employees · ${h.staff.filter(p=>p.kind==='Float pool').length} in float pool</small><button class=right onclick="navigateSite(${i})">${i===site?'Current site':'Open hospital'}</button></div>`).join('')}</section>
-    <section class=next><div class="pad row"><h2>${db.name}</h2><button class=right onclick="rules()">Staffing rules</button></div>
+    <section class=next><div class="pad row"><h2>${db.name}</h2><button class=right onclick="go(29)">Hospital policies</button><button onclick="rules()">Staffing rules</button></div>
     ${db.units.map((x,u)=>`<div class="list row"><b>${U[u]}</b><small>${x.id} · ${esc(x.department)} · Cost center ${esc(x.costCenter)} · ${D.acu[u][0]} patients</small><button class=right onclick="configureUnit(${u})">Edit unit</button></div>`).join('')}</section>`
 }
 function configureUnit(u){
   const x=db.units[u]
-  modal('Unit configuration', ['name','department','costCenter'].map((k,i)=>`<label>${['Unit name','Department','Cost center'][i]}<input required maxlength="36" name="${k}" value="${esc(x[k])}"></label>`).join(''),v=>{
-    for(const k in v){v[k]=v[k].trim();if(!v[k])return 'All fields are required.'}
-    if(db.units.some(y=>y!==x&&y.name.toLowerCase()===v.name.toLowerCase()))return 'Choose a unique name.'
-    Object.assign(x,v);U[u]=esc(x.name);persist('Updated '+x.id)
+  modal('Unit configuration', ['name','department','costCenter'].map((k,i)=>`<label>${['Unit name','Department','Cost center'][i]}<input required maxlength="36" name="${k}" value="${esc(x[k])}"></label>`).join('')+
+    '<fieldset><legend>Required credentials</legend>'+clinicalKeys.map(k=>`<label><input type=checkbox name="card${k}" ${requiredCards(u).includes(k)?'checked':''}> ${k}</label>`).join('')+'</fieldset>'+
+    sel('High-acuity workload window','highWindow',[opt('before','Before the unit acuity time',higherAcuityAfter(u)?'after':'before'),
+      opt('after','After the unit acuity time',higherAcuityAfter(u)?'after':'before')].join('')),v=>{
+    const fields=Object.fromEntries(['name','department','costCenter'].map(k=>[k,v[k].trim()]))
+    if(Object.values(fields).some(value=>!value))return 'All fields are required.'
+    if(db.units.some(y=>y!==x&&y.name.toLowerCase()===fields.name.toLowerCase()))return 'Choose a unique name.'
+    Object.assign(x,fields,{requiredCards:clinicalKeys.filter(k=>v['card'+k]),highAcuityAfter:v.highWindow==='after'})
+    U[u]=esc(x.name);persist('Updated '+x.id,true)
   })
 }
 function rules(){

@@ -8951,7 +8951,29 @@
             }
           ]
         }
-      ]
+      ],
+      "hospitalPolicy": {
+        "revision": 1,
+        "scheduling": {
+          "floatTravel": 15,
+          "publicationHours": 24,
+          "weekStart": 1,
+          "swapLimit": 2400,
+          "rank": [
+            "ot",
+            "handoffs",
+            "daily",
+            "pool",
+            "transfer",
+            "preferred",
+            "weekly"
+          ]
+        },
+        "clinical": {
+          "basePoints": 1,
+          "extraPoints": 1
+        }
+      }
     },
     {
       "staff": [

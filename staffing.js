@@ -100,7 +100,7 @@ function rankCoverage(r,travel){
     if(c.error){blocked.push(esc(p.n)+' · '+esc(c.error));return}
     const extra=c.x?0:r.b-r.a
     const weekly=totals[i].weekly+extra,daily=totals[i].daily+extra
-    const ot=Math.max(0,weekly-2400)
+    const ot=Math.max(0,weekly-payrollThreshold())
     const cost=addedCost(p.kind,weekly,extra)
     const source=c.x?.u
     const patients=c.x?(db.d[r.d].care?.[source]||[]).filter(x=>x.rn===p.id&&intersects(x.a,x.b,c.depart,c.back)):[]
@@ -110,8 +110,14 @@ function rankCoverage(r,travel){
     const preferred=preferredMinutes(p.id,r.d,r.a,r.b)
     choices.push({i,cost,weekly,daily,ot,handoffs,pool,route,preferred,work:c.work,transfer:!!c.x})
   })
-  choices.sort((a,b)=>a.ot-b.ot||a.handoffs-b.handoffs||a.daily-b.daily||
-    b.pool-a.pool||a.transfer-b.transfer||b.preferred-a.preferred||a.weekly-b.weekly||a.i-b.i)
+  const rank=hospitalPolicy('scheduling').rank
+  choices.sort((a,b)=>{
+    for(const key of rank){
+      const difference=['pool','preferred'].includes(key)?b[key]-a[key]:a[key]-b[key]
+      if(difference)return difference
+    }
+    return a.i-b.i
+  })
   return {choices,blocked}
 }
 function showRanking(r,minutes){
@@ -127,13 +133,13 @@ function showRanking(r,minutes){
     if(selected&&!shortlist.includes(selected))shortlist.push(selected)
     $('#why').innerHTML=`<div class=row><b>${choices.length?'Recommended nurses':'No eligible nurses'}</b><small class=right>${choices.length} eligible</small></div>
       ${shortlist.map(o=>`<button type=button class="list wide" data-pick="${o.i}" aria-pressed="${o===selected}">
-        <span class=row><b>#${choices.indexOf(o)+1} · ${esc(db.staff[o.i].n)}</b><span class="badge right ${o.ot?'warn':''}">${o.ot?hours(o.ot)+' over 40h':'Within 40h'}</span></span>
+        <span class=row><b>#${choices.indexOf(o)+1} · ${esc(db.staff[o.i].n)}</b><span class="badge right ${o.ot?'warn':''}">${o.ot?hours(o.ot)+' over '+hours(payrollThreshold()):'Within '+hours(payrollThreshold())}</span></span>
         <small>${esc(o.route)} · ${hours(o.daily)} day · ${hours(o.weekly)} week${o.preferred?' · '+o.preferred+' preferred min':''}</small>
         <br><b>${usd(o.cost)} additional weekly cost</b>
         ${o.transfer?`<br><small>${o.handoffs} assigned patients to hand off${o.pool?' · Float pool':''}</small>`:''}
         ${o===selected?'<br>✓ Selected':''}</button>`).join('')}
       <p>Illustrative rates · Includes extra overtime premium. Transfers reuse scheduled hours. Cost does not affect rank.</p>
-      <details><summary>How rankings work</summary><p>Unit qualification and conflict checks come first. We favor less time above 40 scheduled hours this Monday–Sunday, fewer recorded patient handoffs, shorter days, float pool staff, pickups, more minutes in preferred hours and lighter weeks. Hours include this offer and sample rosters. Verify actual availability and patient assignments. This estimate is for planning only.</p></details>
+      <details><summary>How rankings work</summary><p>Unit qualification and conflict checks come first. Current ranking priorities are ${hospitalPolicy('scheduling').rank.map(k=>rankCriteria[k]).join(', ')}. Hours include this offer and sample rosters. Verify actual availability and patient assignments. This estimate is for planning only.</p></details>
       <details><summary>${blocked.length} unavailable</summary><p>${blocked.join('<br>')}</p></details>`
     const review=selected?.work
     $('#offerWorkReview').innerHTML=workFields(review??{blocks:[],items:[]})+
@@ -147,7 +153,7 @@ function showRanking(r,minutes){
 function offer(r){
   if(!canOfferWork()||failed||r.state!=='Open')return
   modal('Offer coverage',`<p>${U[r.u]} · ${pretty(r.d)} · ${tm(r.a)}–${tm(r.b)}</p>
-    <label>Travel minutes per direction for floats<input type=number name=travel required min=1 max=120 value=15></label>
+    <label>Travel minutes per direction for floats<input type=number name=travel required min=1 max=120 value="${floatTravelDefault()}"></label>
     <label>Qualified candidates<select name=i required></select></label><div id=why></div><div id=offerWorkReview></div>
     <p>Select the named employee under Staff Nurse to accept. Sending this offer does not change the schedule.</p>`,v=>{
     if(!v.i)return 'No eligible candidates.'

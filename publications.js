@@ -99,7 +99,7 @@ function publishRoster(){
   if(!approval||!sameRoster(approval.snapshot,captureRoster(d)))return showBlock('Review and approve the current draft before publishing.')
   const incomplete=incompleteRoster(approval.snapshot)
   modal('Publish roster',`<p>${pretty(d)} · Effective at 07:00 · ${incomplete?'Publish with outstanding items':'Ready to publish'}</p>
-    <label>Response deadline in hours<input type=number name=hours min=1 max=168 required value=24></label>
+    <label>Response deadline in hours<input type=number name=hours min=1 max=168 required value="${noticeHours()}"></label>
     ${incomplete?'<label>Follow-up plan (synthetic)<input required maxlength=160 name=plan></label><p>Assigned to Central Staffing for review.</p>':''}`,v=>{
     const hours=+v.hours
     if(failed||date!==d||D.rosterApproval!==approval||!sameRoster(approval.snapshot,captureRoster(d)))
@@ -156,7 +156,7 @@ function retryRosterResponse(id){
   if(!binding||!['Expired','Declined'].includes(noticeState(binding.notice)))return
   const {notice,version}=binding
   modal('Retry roster acknowledgment',`<p>${nurseName(id)} · Version ${version.number}</p>
-    <label>New response deadline in hours<input type=number name=hours min=1 max=168 required value=24></label>`,v=>{
+    <label>New response deadline in hours<input type=number name=hours min=1 max=168 required value="${noticeHours()}"></label>`,v=>{
     const hours=+v.hours
     if(!Number.isInteger(hours)||hours<1||hours>168)return 'Enter 1–168 hours.'
     if(failed||latestNoticeFor(date,id)?.notice!==notice)return 'A newer roster change is available.'

@@ -244,6 +244,7 @@ Action counts and latest updates are derived at render time. Open routes to coor
 | 4 · release 3.16 | Optional Unit.staffingPolicy, Nurse.specialties, Hospital.acuityReviews and StaffingRequest.specialty. Existing records use the prior headcount model until a policy is configured. Missing specialties and reviews are empty. |
 | 4 · release 3.17 | Optional Hospital.incidents and StaffingRequest.incidentId. Existing browser records open with an empty incident queue. No rewrite is needed. |
 | 4 · releases 3.18–3.19 | Optional Hospital.payrollBatches, Hospital.demandAdjustments and Hospital.operationsReports default to empty histories. Punch unit 8 now represents Transit. Earlier unit punches and prior schema-4 data keep their existing IDs and meaning. |
+| 4 · configurable hospital policy | Optional Hospital.hospitalPolicy, Unit.requiredCards, Unit.highAcuityAfter, Incident.route, and PayrollBatch revision and premium fields. Absent fields use the previous demo behavior. |
 
 For future changes, update this dictionary, the schema and fixture in the same commit. Record defaults, migrations and effects on older data. Verify a fresh load, an upgraded record and a save/reload. A breaking change needs explicit migration and recovery instructions before deployment.
 
@@ -466,3 +467,9 @@ Line attempts hold allocation, revision, state, actor, time and reason. The simu
 `Hospital.operationsReports[]` stores an aggregate as-known snapshot by hospital, staffing date, unit scope and shift with a time cutoff, run time, browser time zone and rule version. Coverage counts currently verified demand, caps credited RN-minutes at that demand and records unverified elapsed minutes separately. Zero verified required RN-minutes produces an unavailable percentage. Accepted base time uses the frozen payroll intervals and modeled rate. Planned cost derives from the current effective roster and modeled rates. Report rows include elapsed coverage, float and missed relief aggregates without staff or patient IDs.
 
 `Hospital.demandAdjustments[]` stores the unit, date, interval, requested count, binding count, outcome, reason, actor, timestamp and rule. Refused records remain visible. Charge nurse increases await a manager decision. Manager approvals recheck current requirements and apply as a higher floor only within the saved half-open interval. Approved increases surface on the staffing dashboard. Source corrections use existing source workflows. Current reports recalculate from current data and saved snapshots retain their original totals.
+
+## Configurable hospital policy
+
+The [rules and settings guide](../rules-and-settings.md) lists each in-app policy screen and the fixed rules. Optional `Hospital.hospitalPolicy` holds a revision and saved scheduling, payroll, escalation, clinical and break settings. Missing groups use demo defaults. The active hospital’s browser snapshot holds the policy and its local change audit. Existing payroll batches and open incident windows keep the decisions captured when they were created. Older incidents without a captured route follow the original backup order.
+
+Optional unit settings replace the sample credential requirements and high-acuity window direction. Work limits retain their separate policy revision. Existing configuration for workload capacity, unit ratios, pay cost centers and staffing minimums keeps its original representation.

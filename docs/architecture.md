@@ -1,6 +1,6 @@
 # Shiftline architecture
 
-The static page loads app.css and twenty-three classic scripts in order. JavaScript shares browser scope because existing interactive controls use inline handlers. Serve the entire directory from localhost or HTTPS.
+The static page loads app.css and twenty-four classic scripts in order. JavaScript shares browser scope because existing interactive controls use inline handlers. Serve the entire directory from localhost or HTTPS.
 
 | File | Responsibilities |
 | --- | --- |
@@ -27,6 +27,7 @@ The static page loads app.css and twenty-three classic scripts in order. JavaScr
 | incidents.js | Local incident routing, named owners, deadline monitoring, notifications, acknowledgment and evidence-based closure |
 | payroll.js | Punch-based ledger, payable intervals, synthetic earning lines, batch review, export and corrections |
 | operations-report.js | Aggregate verified coverage, staffing adjustments, report history and CSV |
+| hospital-policy.js | Per-hospital scheduling, pay, clinical, relief and escalation policy settings |
 | start.js | Supply scheduling and clock dependencies, restore selected role, open database and report startup failures |
 
 ## Operational flow
@@ -114,3 +115,7 @@ Run `python tests/incidents.py http://127.0.0.1:3000/` against the same server. 
 ## Payroll and reporting regression
 
 Run `python tests/releases_318_319.py http://127.0.0.1:3000/` against the same local server. The test exercises pending CSV, the T14.1 690-minute allocation, T14.2 rejected-line retry, a linked reallocation, weekly premium separation, an audited missing clock-out, verified zero demand, the rejected override and its history, a bounded increase, saved as-known results, aggregate CSV, the T11.1 exact overlap boundary, the T11.2 overnight pickup remainder, reload, mobile width and schema validation. Use `--fixture` to add the two releases’ synthetic records to the existing example. The previous suites remain the evidence for their individual workbook cases.
+
+## Hospital policy regression
+
+Run `python tests/hospital_policy.py http://127.0.0.1:3000/` against the local server. It checks that policy saves affect clinical demand, payroll, scheduling defaults and incident routing, and validates the saved snapshot, isolation by hospital, read-only roles and reload behavior.

@@ -16,8 +16,8 @@ function casesAt(day,u,t){
   }))
 }
 function scored(day,u,t){
-  const high=u===1?t>=day.acu[u][3]:t<day.acu[u][3]
-  return casesAt(day,u,t).map(p=>({...p,points:p.level||(p.extra&&high?2:1)}))
+  const high=higherAcuityAt(u,t,day.acu[u][3])
+  return casesAt(day,u,t).map(p=>({...p,points:p.level||baselinePoints(p.extra&&high)}))
 }
 function caseCount(u,t=atMinute){
   return D.care?.[u]?casesAt(D,u,t).length:D.acu[u][0]

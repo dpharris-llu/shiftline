@@ -157,16 +157,16 @@ function tradeReview(r,proposedDays){
   const work=workAssessment(changes.map(({s,x,i})=>({d:s.d,remove:[x],add:[{...x,i}]})),drafts)
   if(work.blocks.length)return {error:work.blocks.join(' ')}
   const hours=[]
-  const weeks=new Set(changes.map(({s})=>monday(s.d)))
+  const weeks=new Set(changes.map(({s})=>weekStartDay(s.d)))
   for(const week of weeks){
     const totals=laborMinutes(week)
     for(const i of changes.map(x=>x.i)){
       const before=totals[i].weekly
-      const delta=changes.filter(({s})=>monday(s.d)===week)
+      const delta=changes.filter(({s})=>weekStartDay(s.d)===week)
         .reduce((n,{x,i:incoming})=>n+(Number(i===incoming)-Number(i===x.i))*(x.b-x.a),0)
       const after=before+delta
       hours.push({i,week,before,after})
-      if(!workPolicy().enabled&&Math.max(0,after-2400)>Math.max(0,before-2400))
+      if(!workPolicy().enabled&&Math.max(0,after-hospitalPolicy('scheduling').swapLimit)>Math.max(0,before-hospitalPolicy('scheduling').swapLimit))
         return {error:'This swap increases projected weekly overtime for '+db.staff[i].n+'.',hours}
     }
   }

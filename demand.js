@@ -13,7 +13,7 @@ function flowEditor(id){
     time('Effective from','a',old?.a??atMinute)+
     sel('Expected change','kind',flowTypes.map(k=>opt(k,k,old?.kind)).join(''))+
     `<label>Quantity<input name=qty type=number required min=1 max=100 value="${old?.qty||1}"></label>
-    <p>Enter patients for admissions or discharges, total workload points for acuity. Each patient adds or removes one point before acuity adjustments. Changes apply until the next 07:00. Times before 07:00 fall on the following date.</p>`,v=>{
+    <p>Enter patients for admissions or discharges, total workload points for acuity. Each patient adds or removes ${baselinePoints(false)} base points before acuity adjustments. Changes apply until the next 07:00. Times before 07:00 fall on the following date.</p>`,v=>{
       const row={id:old?.id||uuid(),unitId:db.units[+v.u].id,d:v.d,a:min(v.a),kind:v.kind,qty:+v.qty}
       if(v.d.length!==10)return 'Use a four-digit year.'
       if(old)Object.assign(old,row)
@@ -33,8 +33,8 @@ function projectedLoad(day,u,t,events){
   const dedicated=people.length-shared.length
   const sums=flowTypes.map(kind=>events.reduce((n,e)=>n+(e.a<=t&&e.kind===kind?e.qty:0),0))
   const raw=shared.length+sums[0]-sums[1],patients=Math.max(0,raw)
-  const points=volume(shared)+sums[0]-sums[1]+sums[2]-sums[3]
-  const load=Math.min(patients*4,Math.max(patients,points))
+  const points=volume(shared)+(sums[0]-sums[1])*baselinePoints(false)+sums[2]-sums[3]
+  const load=Math.min(patients*Math.max(4,baselinePoints(true)),Math.max(patients,points))
   return {census:patients+dedicated,load,limited:raw<0||load!==points,
     need:adjustedRequirement(day,u,t,protectedStaffingMinimum(day,u,t,Math.max(day.acu[u][2],dedicated+Math.ceil(load/cap())),{census:patients+dedicated,dedicated}))}
 }
