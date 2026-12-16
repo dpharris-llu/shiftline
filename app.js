@@ -131,10 +131,25 @@ function shell(){
   $('#tools').innerHTML=`<button class=collapse aria-label="${compact?'Expand':'Collapse'} sidebar" onclick="toggleView('compact')">${icon('collapse')}</button><button class=hamburger aria-label="Navigation" onclick="document.body.classList.toggle('drawer')">${icon('menu')}</button><div class=facility>${icon('hospital')}<select aria-label="Hospital" onchange="navigateSite(+this.value)">${network.sites.map((h,i)=>opt(i,h.name,site)).join('')}</select></div><span class="right demo">Demo</span><button aria-label="Switch color theme" onclick="toggleView('night')">${icon(night?'sun':'moon')}</button>`
 }
 const pageNames=['Staffing command center','Unit planning','Charge nurse dashboard','Hospital operations','My day','Nursing overview']
+function upcomingShifts(){
+  const rows=[]
+  for(let offset=1;offset<=42&&rows.length<4;offset++){
+    const d=plus(date,offset)
+    const shifts=readDay(d).s.filter(x=>x.i===selfId).sort((a,b)=>a.a-b.a)
+    if(!shifts.length)continue
+    rows.push(`<button type="button" class="list wide upcoming-shift" onclick="daily('${d}')">
+      <span><time datetime="${d}"><b>${pretty(d)}</b></time>
+        ${shifts.map(x=>`<small>${U[x.u]} · ${tm(x.a)} – ${tm(x.b)}</small>`).join('')}
+      </span>${icon('arrow')}</button>`)
+  }
+  return `<h2 class=next>Next scheduled shifts</h2>
+    <section aria-label="Next scheduled shifts">${rows.join('')||
+      '<p class=pad>No shifts scheduled in the next six weeks.</p>'}</section>`
+}
 function dashboard(){
   if(role===4){
     let ev=D.events.filter(e=>e.i===selfId).at(-1)
-    return `<section class="hero pad"><small>${esc(db.staff[selfId].n)} · Registered nurse</small><h2>${ev?ev.type+' · '+tm(ev.t):'No punches recorded'}</h2><button class=primary onclick="go(3)">${icon('clock')} Open time clock</button></section>${mySchedule()}<h2 class=next>Next scheduled shifts</h2><section>${Array.from({length:42},(_,i)=>plus(date,i+1)).filter(d=>readDay(d).s.some(x=>x.i===selfId)).slice(0,4).map(d=>`<button class="list wide" onclick="date='${d}';render()">${d} ${icon('arrow')}</button>`).join('')||'<p class=pad>No later shifts saved in this browser.</p>'}</section>`
+    return `<section class="hero pad"><small>${esc(db.staff[selfId].n)} · Registered nurse</small><h2>${ev?ev.type+' · '+tm(ev.t):'No punches recorded'}</h2><button class=primary onclick="go(3)">${icon('clock')} Open time clock</button></section>${mySchedule()}${upcomingShifts()}`
   }
   const groups=D.acu.map((_,u)=>gaps(u)),miss=groups.flat(),short=amount(miss)
   const total=D.s.reduce((n,x)=>n+x.b-x.a,0)
