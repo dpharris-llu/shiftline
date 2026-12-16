@@ -1,1 +1,49 @@
-# shiftline
+# Shiftline
+
+Shiftline is a browser-based nursing scheduling prototype. It shows how partial shifts, patient acuity and travel time affect planned RN coverage across Telemetry, Stepdown and Med-Surg.
+
+**Use synthetic data only.** The sample staffing model is for demonstration. It has not been validated for patient care, staffing compliance or payroll.
+
+## Project status
+
+[GitHub Pages](https://dpharris-llu.github.io/shiftline/) currently displays this README. The interactive demo is a separate, self-contained HTML file. To publish it here, add the demo as `index.html` alongside this README in the Pages publishing source.
+
+## Run the demo locally
+
+Open the standalone `Shiftline.html` in a browser. For a consistent browser storage location, put the file in its own folder, open a terminal there and run the following command with Python 3.
+
+```sh
+python3 -m http.server 3000 --bind 127.0.0.1
+```
+
+Open [Shiftline on localhost](http://127.0.0.1:3000/Shiftline.html). No database, package installation or time clock hardware is required.
+
+## Try a same-day float
+
+Start on a fresh demo date. Stepdown needs an extra RN from 11:00 to 19:00. Telemetry can release Maya Chen only if another nurse covers the first four hours.
+
+1. Select **Add shift**. Assign an available, qualified RN to Telemetry from 11:00 to 15:00 and save.
+2. Select **Float nurse**. Choose Maya Chen, select Stepdown and keep the 11:00 departure, 11:15 arrival and 19:00 end.
+3. Review the projected shortage on both units. Check the simulated approval box and select **Confirm float**.
+4. Look for **15 RN-min short** on Stepdown. Maya is in transit and contributes to neither unit during those minutes.
+5. Select **Fill Stepdown gap** and save the suggested 11:00–11:15 pickup. Both units should now show **Covered**.
+
+To test the release check, try the float before adding the Telemetry pickup on another fresh date. The demo should block the move because it would increase the sending unit’s shortage.
+
+## Explore the other views
+
+| View | What to try |
+| --- | --- |
+| Schedule | Select a shift to change its times. Overlapping assignments are blocked. |
+| Acuity | Change the census, high-acuity count, workload window or minimum RN floor. |
+| Nurses | Add a fictional RN and select the units they can cover. |
+| Time clock | Simulate clock-in, transfer, meal and clock-out events. Punches remain separate from planned coverage. |
+| Activity | Review changes across demo dates. |
+
+The example covers the **07:00–19:00 day shift**. Each patient contributes one workload point. During the higher workload window, each high-acuity patient adds one extra point. The demo divides the total by four, rounds up and applies the unit minimum. It calculates shortages minute by minute. One missing RN for 15 minutes equals 15 RN-minutes.
+
+## Where changes are saved
+
+Shiftline uses browser `localStorage`. Changes stay in the current browser profile for the site where you made them. Local files, localhost and GitHub Pages have separate storage. Changes do not sync across devices or get committed to GitHub.
+
+Clearing site data or closing a private browsing session can erase changes. **Reset demo** replaces all saved demo dates, profiles and activity for this site. If storage is unavailable, changes last only for the current session.
