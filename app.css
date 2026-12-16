@@ -129,3 +129,10 @@ button.caseRow:disabled{opacity:1}
 .upcoming-shift{display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left}
 .upcoming-shift small{display:block;margin-top:4px}
 .upcoming-shift svg{flex-shrink:0}
+
+.topbar-actions{display:flex;align-items:center;gap:6px}
+#tools .message-icon{position:relative;min-width:44px;min-height:44px}
+#tools .message-icon[aria-current="page"]{color:var(--accent);background:var(--base)}
+.message-count{position:absolute;right:0;top:0;min-width:18px;height:18px;padding:1px 4px;border-radius:10px;background:#a53825;color:#fff;font-size:11px;line-height:16px}
+.message-item h3,.message-item p{margin:4px 0}
+@media(max-width:420px){.topbar-actions .demo{display:none}.facility{min-width:0}.facility select{min-width:0}}

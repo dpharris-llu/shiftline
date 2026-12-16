@@ -256,13 +256,12 @@ function publicationAlerts(){
 
 function refreshRosterDeadline(){
   clearTimeout(rosterDeadlineTimer)
-  if(tab!==7&&tab!==22)return
   const now=Date.now(),deadlines=rosterVersions().flatMap(v=>v.notices)
     .filter(n=>['Delivered','Viewed'].includes(noticeState(n,now))).map(n=>Date.parse(n.deadline))
   if(!deadlines.length)return
   rosterDeadlineTimer=setTimeout(check,Math.min(2147483647,Math.max(0,deadlines.reduce((left,right)=>Math.min(left,right),Infinity)-now+25)))
   function check(){
     if(dlg.open){rosterDeadlineTimer=setTimeout(check,30000);return}
-    if(tab===7||tab===22)render()
+    render()
   }
 }

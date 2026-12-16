@@ -10,7 +10,7 @@ When no current record exists, boot reads `localStorage["shiftline.demo.3"]` int
 
 For recovery, export the current IndexedDB record using browser developer tools before attempting repairs. On an isolated browser profile running the previous release, restore the saved legacy JSON under its original key and reload. This only recovers pre-migration data. Never clear a live profile as a migration step. Reset hospital replaces the selected hospital in the new model. It does not erase legacy storage or passkeys held by the device.
 
-Preferences use localStorage keys beginning with `shiftline.demo.3.` followed by `role` (0–5), `site` (0–2), `compact` or `night` (boolean text). The active employee selection, filters and selected date live in memory. Changing hospitals resets the selected employee to the first local nurse. Browser storage is shared by pages on the same origin. Only use fictional data.
+Preferences use localStorage keys beginning with `shiftline.demo.3.` followed by `role` (0–5), `site` (0–2), `compact` or `night` (boolean text). Message Center read markers use `shiftline.demo.3.messages.<hospital ID>.<role or employee ID>`. The markers contain local workflow identifiers and do not change the underlying workflow state. The active employee selection, filters and selected date live in memory. Changing hospitals resets the selected employee to the first local nurse. Browser storage is shared by pages on the same origin. Only use fictional data.
 
 ## Relationships
 

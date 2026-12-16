@@ -1,6 +1,6 @@
 # Shiftline architecture
 
-The static page loads app.css and twenty-two classic scripts in order. JavaScript shares browser scope because existing interactive controls use inline handlers. Serve the entire directory from localhost or HTTPS.
+The static page loads app.css and twenty-three classic scripts in order. JavaScript shares browser scope because existing interactive controls use inline handlers. Serve the entire directory from localhost or HTTPS.
 
 | File | Responsibilities |
 | --- | --- |
@@ -26,6 +26,7 @@ The static page loads app.css and twenty-two classic scripts in order. JavaScrip
 | incident-evidence.js | Projected and live shortage evidence, acuity verification state and exact RN-minute calculations |
 | incidents.js | Local incident routing, named owners, deadline monitoring, notifications, acknowledgment and evidence-based closure |
 | about.js | About page and shared navigation entry for all demo roles |
+| message-center.js | Role-scoped inbox, top-bar unread counter, and links to source workflows |
 | start.js | Supply scheduling and clock dependencies, restore selected role, open database and report startup failures |
 
 ## Operational flow
