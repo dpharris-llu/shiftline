@@ -2,13 +2,14 @@ tabs.push('Staffing requests')
 navIcons.push('swap')
 for(const r of roles)r[2].splice(3,0,15)
 const coordinator=()=>[0,3].includes(role)
+const canOfferWork=()=>coordinator()||canApproveWork()&&workPolicy().enabled
 const lead=()=>[1,2].includes(role)
 const closed=r=>['Confirmed','Canceled','Missed'].includes(r.state)
 const jobs=()=>db.staffing||[]
 const mine=r=>r.employeeId===db.staff[selfId].id
 const seeJob=r=>role!==4||mine(r)
 function actionable(r){
-  return r.state==='Open'&&coordinator()||r.state==='Offered'&&role===4&&mine(r)||
+  return r.state==='Open'&&canOfferWork()||r.state==='Offered'&&role===4&&mine(r)||
     ['Accepted','Arriving'].includes(r.state)&&lead()
 }
 const attention=()=>jobs().filter(actionable)
@@ -18,45 +19,76 @@ function jobNotice(){
   <small>${list.length?U[list[0].u]+' · '+pretty(list[0].d)+' · '+list[0].state:'Hospital inbox · all dates'}</small>
   <button class="right link" onclick="go(15)">Open inbox →</button>${lead()?'<button class=primary onclick="newJob()">Request RN</button>':''}${latestNotice()}</section>`
 }
-function stepJob(r,state,action){
+function stepJob(r,state,action,nextTab=15,eventEmployee=r.employeeId){
   r.state=state
-  r.history.push({state,action,at:new Date().toISOString(),actor:identity(role),employeeId:r.employeeId})
-  date=r.d;day();tab=15
-  persist(db.units[r.u].name+' · '+action)
+  r.history.push({state,action,at:new Date().toISOString(),actor:identity(role),employeeId:eventEmployee})
+  date=r.d;day();tab=nextTab
+  persist(db.units[r.u].name+' · '+action,true)
 }
-function newJob(u=1,a=660,b=900,d=date){
+function addCoverageRequest(d,u,a,b,priority,reason){
+  const r={id:uuid(),d,u,unitId:db.units[u].id,a,b,priority,reason,history:[],employeeId:null,from:null,travel:0,sourceId:null}
+  db.staffing??=[]
+  db.staffing.unshift(r)
+  return r
+}
+function newJob(u=1,a=660,b=900,d=date,specialty,incidentId){
   if(!lead()&&!coordinator())return
+  const incident=incidentId?incidentFor(incidentId):null
   modal('Request one RN',`<p>${db.name} · ${pretty(d)}. Times before 07:00 fall on the following date.</p>
   ${sel('Receiving unit','u',units(u))}<div class=pair>${time('Needed from','a',a)+time('Until','b',b)}</div>
-  ${sel('Priority','priority','<option>Routine</option><option>Urgent</option><option>Critical</option>')}
+  ${sel('Specialty','specialty',opt('any','Any qualified RN',specialty??'any')+specialties.map(skill=>opt(skill,skill,specialty)).join(''))}
+  ${sel('Priority','priority',['Routine','Urgent','Critical'].map(p=>opt(p,p,incident?.severity??'Routine')).join(''))}
   ${sel('Reason','reason','<option>Increased acuity</option><option>Call-out</option><option>Break relief</option><option>New admission</option><option>Open shift</option>')}
   <p>This creates a local request. Use the role picker to respond.</p>`,v=>{
     const a=min(v.a),b=timeEnd(v.b)
     if(!(a<b))return 'End must follow start within the staffing day.'
-    const r={id:uuid(),d,u:+v.u,unitId:db.units[+v.u].id,a,b,priority:v.priority,reason:v.reason,history:[],employeeId:null,from:null,travel:0,sourceId:null}
-    db.staffing??=[]
-    db.staffing.unshift(r)
-    stepJob(r,'Open','Requested one RN')
+    if(incidentId&&(!incident||!incidentOpen(incident)||incident.d!==d||incidentUnit(incident)!==+v.u||
+      a<incident.a||incident.b!==undefined&&b>incident.b||incident.skill&&incident.skill!==v.specialty))
+      return 'Keep the request within the open incident’s unit, interval and specialty.'
+    const r=addCoverageRequest(d,+v.u,a,b,v.priority,v.reason)
+    if(specialties.includes(v.specialty))r.specialty=v.specialty
+    if(incident)r.incidentId=incident.id
+    stepJob(r,'Open',r.specialty?'Requested one RN · '+r.specialty:'Requested one RN')
   },'Submit staffing request')
+}
+function pendingOffer(id,d,a,b,except){
+  return jobs().some(r=>r!==except&&!closed(r)&&r.employeeId===id&&r.d===d&&intersects(a,b,r.a-r.travel,r.b+r.travel))
 }
 function candidate(r,i,travel){
   const p=db.staff[i],day=db.d[r.d]
-  const error=credentialIssue(p,r.u,r.d,r.b);if(error)return {error}
+  if(r.calloutId&&jobs().some(j=>j.calloutId===r.calloutId&&intersects(r.a,r.b,j.a,j.b)&&
+    j.history.some(e=>e.employeeId===p?.id&&['Decline offer','Report missed arrival','Report missed handoff'].some(action=>e.action.startsWith(action)))))
+    return {error:'Declined or missed an overlapping replacement offer.'}
+  const error=credentialIssue(p,r.u,r.d,r.b)||workforceConflict(p?.id,r.d,r.a,r.b);if(error)return {error}
+  if(r.specialty&&!p.specialties?.includes(r.specialty))return {error:'Required specialty missing · '+r.specialty}
   const overlap=day.s.filter(x=>x.i===i&&x.a<r.b&&x.b>r.a)
   const x=overlap[0]
   if(x&&(overlap.length>1||x.u===r.u||x.u===8||x.group||x.caseId||x.a>r.a||x.b<r.b))return {error:'Conflicting assignment or partial overlap.'}
   const depart=x?r.a-travel:r.a
   const back=x&&r.b<x.b?r.b+travel:r.b
+  const availability=workforceConflict(p.id,r.d,depart,back);if(availability)return {error:availability}
   if(reliefBusy(day,p.id,depart,back)||x&&breakDuty(day,x))return {error:'Break or relief conflict.'}
   if(x&&(depart<x.a||back>x.b))return {error:'Travel exceeds the source shift.'}
-  if(jobs().some(y=>y!==r&&!closed(y)&&y.employeeId===p.id&&y.d===r.d&&y.a-y.travel<back&&y.b+y.travel>depart))return {error:'Another offer is pending.'}
-  if(x&&gaps(x.u,day.s.filter(y=>y!==x),day).some(g=>g.a<back&&g.b>depart))return {error:'Sending unit needs replacement coverage.'}
-  return {x,depart,back}
+  if(pendingOffer(p.id,r.d,depart,back,r))return {error:'Another offer is pending.'}
+  if(x){
+    const remaining=day.s.filter(y=>y!==x)
+    if(gaps(x.u,remaining,day).some(g=>g.a<back&&g.b>depart))return {error:'Sending unit needs replacement coverage.'}
+    const issue=sourceSafeguardIssue(day,x.u,depart,back,remaining)
+    if(issue)return {error:issue}
+  }
+  const work=x?workAssessment([{
+    d:r.d,remove:[x],
+    add:[[x.u,x.a,depart],[8,depart,r.a],[r.u,r.a,r.b],[8,r.b,back],[x.u,back,x.b]]
+      .filter(([,a,b])=>a<b).map(([u,a,b])=>({i,u,a,b}))
+  }]):assessShift(r.d,{i,u:r.u,a:r.a,b:r.b})
+  if(work?.blocks.length)return {error:work.blocks.join(' ')}
+  return {x,depart,back,work}
 }
 function checkJob(r){
   const c=candidate(r,staffIndex(r),r.travel)
   if(c.error)return c.error
   if((c.x?.id??null)!==r.sourceId)return 'The roster changed. Return this request to staffing.'
+  if(c.work?.items.length&&!approvalMatches(c.work,r.workApproval))return 'Work-limit approval has changed. Return this request to staffing.'
   return ''
 }
 // All calculations use staffing dates and scheduled minutes.
@@ -65,7 +97,7 @@ function rankCoverage(r,travel){
   const choices=[],blocked=[]
   db.staff.forEach((p,i)=>{
     const c=candidate(r,i,travel)
-    if(c.error){blocked.push(esc(p.n)+' · '+c.error);return}
+    if(c.error){blocked.push(esc(p.n)+' · '+esc(c.error));return}
     const extra=c.x?0:r.b-r.a
     const weekly=totals[i].weekly+extra,daily=totals[i].daily+extra
     const ot=Math.max(0,weekly-2400)
@@ -75,10 +107,11 @@ function rankCoverage(r,travel){
     const handoffs=new Set(patients.map(x=>x.id)).size
     const pool=p.kind==='Float pool'
     const route=c.x?db.units[source].name+' · leave '+tm(c.depart):p.kind+' · pickup'
-    choices.push({i,cost,weekly,daily,ot,handoffs,pool,route,transfer:!!c.x})
+    const preferred=preferredMinutes(p.id,r.d,r.a,r.b)
+    choices.push({i,cost,weekly,daily,ot,handoffs,pool,route,preferred,work:c.work,transfer:!!c.x})
   })
   choices.sort((a,b)=>a.ot-b.ot||a.handoffs-b.handoffs||a.daily-b.daily||
-    b.pool-a.pool||a.transfer-b.transfer||a.weekly-b.weekly||a.i-b.i)
+    b.pool-a.pool||a.transfer-b.transfer||b.preferred-a.preferred||a.weekly-b.weekly||a.i-b.i)
   return {choices,blocked}
 }
 function showRanking(r,minutes){
@@ -95,29 +128,37 @@ function showRanking(r,minutes){
     $('#why').innerHTML=`<div class=row><b>${choices.length?'Recommended nurses':'No eligible nurses'}</b><small class=right>${choices.length} eligible</small></div>
       ${shortlist.map(o=>`<button type=button class="list wide" data-pick="${o.i}" aria-pressed="${o===selected}">
         <span class=row><b>#${choices.indexOf(o)+1} · ${esc(db.staff[o.i].n)}</b><span class="badge right ${o.ot?'warn':''}">${o.ot?hours(o.ot)+' over 40h':'Within 40h'}</span></span>
-        <small>${esc(o.route)} · ${hours(o.daily)} day · ${hours(o.weekly)} week</small>
+        <small>${esc(o.route)} · ${hours(o.daily)} day · ${hours(o.weekly)} week${o.preferred?' · '+o.preferred+' preferred min':''}</small>
         <br><b>${usd(o.cost)} additional weekly cost</b>
         ${o.transfer?`<br><small>${o.handoffs} assigned patients to hand off${o.pool?' · Float pool':''}</small>`:''}
         ${o===selected?'<br>✓ Selected':''}</button>`).join('')}
       <p>Illustrative rates · Includes extra overtime premium. Transfers reuse scheduled hours. Cost does not affect rank.</p>
-      <details><summary>How rankings work</summary><p>Unit qualification and conflict checks come first. We favor less time above 40 scheduled hours this Monday–Sunday, fewer recorded patient handoffs, shorter days, float pool staff, pickups and lighter weeks. Hours include this offer and sample rosters. Verify actual availability and patient assignments. This estimate is for planning only.</p></details>
+      <details><summary>How rankings work</summary><p>Unit qualification and conflict checks come first. We favor less time above 40 scheduled hours this Monday–Sunday, fewer recorded patient handoffs, shorter days, float pool staff, pickups, more minutes in preferred hours and lighter weeks. Hours include this offer and sample rosters. Verify actual availability and patient assignments. This estimate is for planning only.</p></details>
       <details><summary>${blocked.length} unavailable</summary><p>${blocked.join('<br>')}</p></details>`
+    const review=selected?.work
+    $('#offerWorkReview').innerHTML=workFields(review??{blocks:[],items:[]})+
+      (review?.items.length&&!canApproveWork()?'<p>A Nurse Manager can review this offer.</p>':'')
+    $('#submitBtn').disabled=!selected||Boolean(review?.items.length&&!canApproveWork())
     for(const button of $('#why').querySelectorAll('[data-pick]'))button.onclick=()=>{picker.value=button.dataset.pick;compare()}
   }
   picker.onchange=compare
   compare()
 }
 function offer(r){
-  if(!coordinator()||r.state!=='Open')return
+  if(!canOfferWork()||failed||r.state!=='Open')return
   modal('Offer coverage',`<p>${U[r.u]} · ${pretty(r.d)} · ${tm(r.a)}–${tm(r.b)}</p>
     <label>Travel minutes per direction for floats<input type=number name=travel required min=1 max=120 value=15></label>
-    <label>Qualified candidates<select name=i required></select></label><div id=why></div>
+    <label>Qualified candidates<select name=i required></select></label><div id=why></div><div id=offerWorkReview></div>
     <p>Select the named employee under Staff Nurse to accept. Sending this offer does not change the schedule.</p>`,v=>{
     if(!v.i)return 'No eligible candidates.'
     const i=+v.i,c=candidate(r,i,+v.travel)
     if(c.error)return c.error
+    const issue=c.work?validateWork(c.work,v.workReason):''
+    if(issue)return issue
+    if(c.work?.items.length)r.workApproval=workApproval(c.work,v.workReason)
+    else delete r.workApproval
     Object.assign(r,{employeeId:db.staff[i].id,sourceId:c.x?.id??null,from:c.x?.u??null,travel:c.x?+v.travel:0})
-    stepJob(r,'Offered','Offered to '+db.staff[i].n)
+    stepJob(r,'Offered','Offered to '+db.staff[i].n+(r.workApproval?' · Policy '+r.workApproval.version+' exception · '+r.workApproval.reason:''))
   },'Send offer')
   function list(){
     const minutes=+$('#fields [name=travel]').value
@@ -128,21 +169,22 @@ function offer(r){
 }
 function runJob(id,action){
   const r=jobs().find(x=>x.id===id)
-  if(!r||closed(r)||!seeJob(r))return
+  if(failed||!r||closed(r)||!seeJob(r))return
   if(action==='offer')return offer(r)
   const i=staffIndex(r),day=db.d[r.d]
   if(['cancel','reopen','decline','miss'].includes(action)){
     if(action==='decline'&&!(role===4&&mine(r)&&r.state==='Offered'))return
     if(action==='miss'&&!(r.state==='Arriving'&&(lead()||coordinator())))return
     if(['cancel','reopen'].includes(action)&&(!lead()&&!coordinator()||r.state==='Arriving'))return
-    const title={cancel:'Cancel request',reopen:'Return to staffing',decline:'Decline offer',miss:'Report missed arrival'}[action]
+    const title={cancel:'Cancel request',reopen:'Return to staffing',decline:'Decline offer',miss:recordedArrival(day,r)?'Report missed handoff':'Report missed arrival'}[action]
     return modal(title,`<label>Reason (demo only)<input required maxlength=100 name=reason></label>${action==='miss'?'<p>Receiving coverage stays open. Released time stays unavailable to both units.</p>':''}`,v=>{
       if(!v.reason.trim())return 'Enter a reason.'
       const msg=title+' · '+v.reason.trim()
       if(action==='cancel'||action==='miss')return stepJob(r,action==='cancel'?'Canceled':'Missed',msg)
-      const person=db.staff[i]?.n
+      const person=db.staff[i]
+      delete r.workApproval
       Object.assign(r,{employeeId:null,from:null,travel:0,sourceId:null})
-      stepJob(r,'Open',msg+' · '+person)
+      stepJob(r,'Open',msg+' · '+person?.n,15,person?.id??null)
     },'Confirm')
   }
   if(!actionable(r))return
@@ -159,6 +201,11 @@ function runJob(id,action){
       if(error)return error
       const {x,depart,back}=candidate(r,i,r.travel)
       if(day.care?.[x.u]?.some(p=>p.rn===r.employeeId&&p.a<back&&p.b>depart))return 'Reassign this nurse’s patients on the sending unit before release.'
+      const physical=presenceAt(day,r.employeeId,depart)
+      if(physical?.unitId===db.units[x.u].id)recordLiveMovement(day,r.employeeId,x.u,depart,'Depart',r.id)
+      else if(responsibilityAt(day,r.employeeId,depart)?.unitId===db.units[x.u].id)
+        appendLive(day,r.employeeId,db.units[x.u].id,depart,'Release',r.id)
+      omitRotation(day,x)
       day.s=day.s.filter(y=>y!==x)
       const add=(u,a,b)=>{if(b>a)day.s.push({i,u,a,b,caseId:r.id})}
       add(x.u,x.a,depart);add(8,depart,back);add(x.u,back,x.b)
@@ -166,25 +213,50 @@ function runJob(id,action){
     },'Release nurse')
   }
   if(action==='confirm'&&r.state==='Arriving'){
-    return modal('Confirm arrival',`<p>${esc(db.staff[i].n)} · ${U[r.u]} · ${pretty(r.d)}</p>
-    ${time('Care accepted at','t',r.a)}<p>Delayed minutes remain uncovered. The end stays at ${tm(r.b)}.</p>
-    <label><input type=checkbox required> I am acting for ${U[r.u]} and confirm arrival and handoff.</label>`,v=>{
+    const assess=t=>r.from===null?assessShift(r.d,{i,u:r.u,a:t,b:r.b}):null
+    const initial=assess(r.a)
+    modal('Confirm arrival',`<p>${esc(db.staff[i].n)} · ${U[r.u]} · ${pretty(r.d)}</p>
+    ${time('Care accepted at','t',Math.max(r.a,recordedArrival(day,r)?.t??r.a))}
+    <p>Delayed minutes remain uncovered. The end stays at ${tm(r.b)}. Live coverage also requires a recorded unit check-in.</p>
+    <label><input type=checkbox required> I am acting for ${U[r.u]} and confirm arrival and handoff.</label>
+    <div id=arrivalWork>${initial&&!approvalMatches(initial,r.workApproval)?workFields(initial):''}</div>`,v=>{
       const t=min(v.t)
       if(!(t>=r.a&&t<r.b))return 'Select a time within the requested interval.'
+      const checkIn=liveEvents(day).findLast(e=>e.caseId===r.id&&e.kind==='CheckIn')
+      if(checkIn&&t<checkIn.t)return 'Care acceptance cannot precede recorded check-in.'
+      const liveIssue=liveHandoffIssue(day,r.employeeId,r.u,t,false)
+      if(liveIssue)return liveIssue
       const issue=credentialIssue(db.staff[i],r.u,r.d,r.b);if(issue)return issue
+      if(r.specialty&&!db.staff[i].specialties?.includes(r.specialty))return 'Required specialty missing · '+r.specialty
+      const availability=workforceConflict(db.staff[i].id,r.d,t,r.b)
+      if(availability)return availability
       const hold=day.s.find(x=>x.caseId===r.id&&x.u===8)
       if(r.from!==null&&!hold)return 'Missing travel record. Review with staffing.'
       if(reliefBusy(day,db.staff[i].id,t,r.b))return "Conflicting relief duty."
       if(day.s.some(x=>x!==hold&&x.i===i&&x.a<r.b&&x.b>t))return 'New schedule conflict. Resolve it before confirming.'
+      const review=assess(t)
+      const error=review?validateWork(review,v.workReason,r.workApproval):''
+      if(error)return error
+      const revised=review?.items.length&&!approvalMatches(review,r.workApproval)
+      if(revised)r.workApproval=workApproval(review,v.workReason)
       if(hold){
         const back=hold.b
-        hold.b=t
+        hold.b=recordedArrival(day,r,t)?.t??t
+        if(hold.b<=hold.a)day.s=day.s.filter(x=>x!==hold)
         if(back>r.b)day.s.push({i,u:8,a:r.b,b:back,caseId:r.id})
       }
-      day.s.push({i,u:r.u,a:t,b:r.b,caseId:r.id})
+      const row={i,u:r.u,a:t,b:r.b,caseId:r.id}
+      if(r.workApproval)row.workApproval=r.workApproval
+      day.s.push(row)
       r.arrival=t
-      stepJob(r,'Confirmed',db.units[r.u].name+' accepted '+db.staff[i].n+' at '+tm(t))
+      appendLive(day,r.employeeId,r.unitId,t,'Accept',r.id)
+      stepJob(r,'Confirmed',db.units[r.u].name+' accepted '+db.staff[i].n+' at '+tm(t)+(revised?' · Policy '+r.workApproval.version+' exception · '+r.workApproval.reason:''))
     },'Confirm handoff')
+    $('form').elements.t.onchange=e=>{
+      const t=min(e.target.value)
+      const review=t>=r.a&&t<r.b?assess(t):null
+      $('#arrivalWork').innerHTML=review&&!approvalMatches(review,r.workApproval)?workFields(review):''
+    }
   }
 }
 function jobBoard(){
@@ -198,17 +270,24 @@ function jobBoard(){
       const src=r.from===null?'Available RN':U[r.from]+' · depart '+tm(r.a-r.travel)
       const next={Open:'Central staffing',Offered:esc(n?.n||''),Accepted:U[r.from]+' charge nurse',Arriving:U[r.u]+' charge nurse'}[r.state]
       const warning=['Offered','Accepted'].includes(r.state)?checkJob(r):''
+      const physical=r.employeeId&&recordedArrival(readDay(r.d),r,r.arrival??1859)
       return `<section class="pad next"><div class=row><h2>${U[r.u]} · 1 RN</h2><span class="badge ${r.priority==='Routine'?'':'warn'}">${r.priority}</span><b class=right>${r.state==='Arriving'?'Awaiting arrival':r.state}</b></div>
-        <p>${pretty(r.d)} · ${tm(r.a)} – ${tm(r.b)} · ${r.reason}</p>
+        <p>${pretty(r.d)} · ${tm(r.a)} – ${tm(r.b)} · ${r.reason}${r.specialty?' · '+r.specialty:''}</p>
+        ${r.incidentId&&role!==4?`<p><button class=link onclick="openIncident('${r.incidentId}')">View linked incident</button></p>`:''}
+        ${r.calloutId&&role!==4?`<p><button class=link onclick="date='${r.d}';go(23)">View linked call-out</button></p>`:''}
         ${n?`<p><b>${esc(n.n)}</b> · ${src}${r.arrival?' · Accepted '+tm(r.arrival):''}</p>`:''}
+        ${physical?`<p>Physical check-in · ${tm(physical.t)}</p>`:''}
         ${next?`<p>Next · ${next}</p>`:''}
+        ${r.workApproval?`<p>Work-limit exception · Policy ${r.workApproval.version} · ${esc(r.workApproval.reason)}</p>`:''}
         ${warning?`<p class=shortage>${esc(warning)}</p>`:''}
         <div class=row>
-        ${r.state==='Open'&&coordinator()?btn('offer','Choose nurse',true):''}
+        ${r.state==='Open'&&canOfferWork()?btn('offer','Choose nurse',true):''}
         ${r.state==='Offered'&&role===4?btn('accept','Accept offer',true)+btn('decline','Decline'):''}
         ${r.state==='Accepted'&&lead()?btn('release','Review release',true):''}
+        ${r.state==='Arriving'&&(canRecordHandoff()||role===4)&&!recordedArrival(db.d[r.d],r)?
+          `<button onclick="openStaffingCheckIn('${r.id}')">Record check-in</button>`:''}
         ${r.state==='Arriving'&&lead()?btn('confirm','Confirm arrival',true):''}
-        ${r.state==='Arriving'&&(lead()||coordinator())?btn('miss','Missed arrival'):''}
+        ${r.state==='Arriving'&&(lead()||coordinator())?btn('miss',physical?'Missed handoff':'Missed arrival'):''}
         ${['Offered','Accepted'].includes(r.state)&&(lead()||coordinator())?btn('reopen','Return to staffing'):''}
         ${!closed(r)&&r.state!=='Arriving'&&(lead()||coordinator())?btn('cancel','Cancel request'):''}
         <button class=link onclick="daily('${r.d}',${r.u})">View schedule →</button></div>

@@ -32,8 +32,9 @@ function openWard(u){
   go(14)
 }
 function teamAt(u,t){
+  const shifts=withoutAbsences(D.s,date)
   return coverageRoster(D).filter(x=>x.u===u&&x.a<=t&&x.b>t&&db.staff[x.i].skills.includes(u))
-    .map(x=>({...db.staff[x.i],relieves:x.relieves,end:x.relieves?x.b:eligibleRoster(D,[D.s.find(y=>y.i===x.i&&y.u===u&&y.a<=t&&y.b>t)])[0].b}))
+    .map(x=>({...db.staff[x.i],relieves:x.relieves,end:x.relieves?x.b:eligibleRoster(D,[shifts.find(y=>y.i===x.i&&y.u===u&&y.a<=t&&y.b>t)])[0].b}))
 }
 function rosterAt(u,t){
   const team=teamAt(u,t)
@@ -43,12 +44,14 @@ function rosterAt(u,t){
     const relief=team.find(n=>n.relieves&&n.relieves===p.rn)
     if(relief&&D.s.some(x=>db.staff[x.i].id===p.rn&&x.u===u&&x.a<=p.a&&x.b>t)){p.rn=relief.id;continue}
     const nurse=team.find(n=>n.id===p.rn)
-    if(!nurse||!D.s.some(x=>db.staff[x.i].id===p.rn&&x.u===u&&x.a<=p.a&&x.b>t))p.rn=null
+    if(!nurse||calloutConflict(p.rn,date,p.a,t)||!D.s.some(x=>db.staff[x.i].id===p.rn&&x.u===u&&x.a<=p.a&&x.b>t))p.rn=null
   }
   return {team,people}
 }
-function invalidLoad(list){
-  return list.some(p=>p.dedicated)?list.length>1:volume(list)>cap()
+function invalidLoad(list,u=ward){
+  if(list.some(p=>p.dedicated))return list.length>1
+  const limit=staffingPolicy(u)?.ratio
+  return Boolean(limit&&list.length>limit)||volume(list)>cap()
 }
 function laneLoad(list){
   return list.some(p=>p.dedicated)?'Dedicated':volume(list)+' / '+cap()+' pts'
@@ -176,7 +179,8 @@ function assignments(){
   return `<section class="planbar pad row"><select aria-label="Patient unit" onchange="ward=+this.value;render()">${units(ward)}</select>${timeControls()}
     ${write?`<button class=right onclick="caseEditor()">＋ Admit</button><button class=primary onclick="balance()" ${!team.length||!people.length?'disabled':''}>Balance workload</button>`:temporary?'<small>Break coverage · edit outside this interval</small>':'<small>Read only · switch to Charge Nurse to edit</small>'}</section>
     <div class=metrics>${[['Patients',people.length],['Scheduled / required RNs',team.length+' / '+required(ward,atMinute)],['Unassigned',open.length],['Overloaded RNs',busy.length]].map(([k,v])=>`<section>${k}<b>${v}</b></section>`).join('')}</div>
-    <p>${write?'Drag a patient to a nurse or select a patient to edit. ':''}Capacity ${cap()} points per RN. Dedicated care reserves one RN. This simulated plan uses the scheduled roster. It does not confirm bedside presence.</p>
+    <p>${write?'Drag a patient to a nurse or select a patient to edit. ':''}Capacity ${cap()} points per RN${staffingPolicy(ward)?.ratio?' and '+staffingPolicy(ward).ratio+' shared patients':''}. Dedicated care reserves one RN. This simulated plan uses the scheduled roster. It does not confirm bedside presence.</p>
+    ${acuityNotice(D,ward,atMinute)}
     <p class=danger role=alert id=careError></p>
     <div class="offers lanes">${lane(null)}${team.map(lane).join('')}</div>`
 }
@@ -204,7 +208,7 @@ function clinicalReview(){
   return `<section class=next><div class="row pad"><h2>Patient plans · ${tm(atMinute)}</h2><small>Units with saved assessments or assignments</small></div>${Object.keys(D.care).map(key=>{
     const u=Number(key),{team,people}=rosterAt(u,atMinute)
     const unassigned=people.filter(p=>!p.rn).length
-    const overloaded=team.filter(n=>invalidLoad(people.filter(p=>p.rn===n.id))).length
+    const overloaded=team.filter(n=>invalidLoad(people.filter(p=>p.rn===n.id),u)).length
     return `<div class="row list"><b>${U[u]}</b><span class="badge ${unassigned||overloaded?'warn':''}">${unassigned} unassigned · ${overloaded} overloaded RNs</span><button class="link right" onclick="openWard(${u})">Review plan →</button></div>`
   }).join('')}</section>`
 }

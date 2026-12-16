@@ -120,6 +120,13 @@
               "format": "date"
             }
           }
+        },
+        "specialties": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/RNSpecialty"
+          }
         }
       }
     },
@@ -186,6 +193,13 @@
         },
         "caseId": {
           "type": "string"
+        },
+        "rotationId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "workApproval": {
+          "$ref": "#/$defs/WorkApproval"
         }
       },
       "dependentRequired": {
@@ -342,6 +356,23 @@
           "items": {
             "$ref": "#/$defs/Break"
           }
+        },
+        "rotationOverrides": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "rosterApproval": {
+          "$ref": "#/$defs/RosterApproval"
+        },
+        "live": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/LiveCoverageEvent"
+          }
         }
       }
     },
@@ -418,6 +449,9 @@
         "end": {
           "type": "string",
           "pattern": "^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d$"
+        },
+        "workApproval": {
+          "$ref": "#/$defs/WorkApproval"
         }
       }
     },
@@ -442,6 +476,9 @@
         },
         "costCenter": {
           "type": "string"
+        },
+        "staffingPolicy": {
+          "$ref": "#/$defs/UnitStaffingPolicy"
         }
       }
     },
@@ -608,6 +645,58 @@
               "qty"
             ],
             "additionalProperties": false
+          }
+        },
+        "workforce": {
+          "type": "array",
+          "items": {
+            "oneOf": [
+              {
+                "$ref": "#/$defs/SwapRequest"
+              },
+              {
+                "$ref": "#/$defs/AvailabilityRequest"
+              }
+            ]
+          }
+        },
+        "rotations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RotationRule"
+          }
+        },
+        "recurringAvailability": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RecurringAvailability"
+          }
+        },
+        "workPolicy": {
+          "$ref": "#/$defs/WorkPolicy"
+        },
+        "publications": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RosterPublication"
+          }
+        },
+        "callouts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Callout"
+          }
+        },
+        "acuityReviews": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/AcuityReview"
+          }
+        },
+        "incidents": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Incident"
           }
         }
       }
@@ -788,6 +877,20 @@
           "type": "integer",
           "minimum": 420,
           "maximum": 1860
+        },
+        "workApproval": {
+          "$ref": "#/$defs/WorkApproval"
+        },
+        "calloutId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "specialty": {
+          "$ref": "#/$defs/RNSpecialty"
+        },
+        "incidentId": {
+          "type": "string",
+          "minLength": 1
         }
       },
       "required": [
@@ -916,6 +1019,1223 @@
           ],
           "minimum": 420,
           "maximum": 1860
+        }
+      }
+    },
+    "WorkforceEvent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state",
+        "actor",
+        "at"
+      ],
+      "properties": {
+        "state": {
+          "enum": [
+            "Awaiting consent",
+            "Pending",
+            "Approved",
+            "Declined",
+            "Denied",
+            "Withdrawn",
+            "Blocked"
+          ]
+        },
+        "actor": {
+          "type": "string",
+          "minLength": 1
+        },
+        "at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "detail": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "SwapSlot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "segment",
+        "owner",
+        "unitId",
+        "d",
+        "a",
+        "b"
+      ],
+      "properties": {
+        "segment": {
+          "type": "string",
+          "minLength": 1
+        },
+        "owner": {
+          "type": "string",
+          "minLength": 1
+        },
+        "unitId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "d": {
+          "type": "string",
+          "format": "date"
+        },
+        "a": {
+          "type": "integer",
+          "minimum": 420,
+          "maximum": 1859
+        },
+        "b": {
+          "type": "integer",
+          "minimum": 421,
+          "maximum": 1860
+        }
+      }
+    },
+    "SwapRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "owner",
+        "history",
+        "kind",
+        "state",
+        "slots"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "owner": {
+          "type": "string",
+          "minLength": 1
+        },
+        "history": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/WorkforceEvent"
+          }
+        },
+        "kind": {
+          "const": "Swap"
+        },
+        "state": {
+          "enum": [
+            "Awaiting consent",
+            "Pending",
+            "Approved",
+            "Declined",
+            "Denied",
+            "Withdrawn",
+            "Blocked"
+          ]
+        },
+        "slots": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "$ref": "#/$defs/SwapSlot"
+          }
+        },
+        "workApproval": {
+          "$ref": "#/$defs/WorkApproval"
+        }
+      }
+    },
+    "AvailabilityRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "owner",
+        "history",
+        "kind",
+        "state",
+        "d",
+        "last",
+        "a",
+        "b"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "owner": {
+          "type": "string",
+          "minLength": 1
+        },
+        "history": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/WorkforceEvent"
+          }
+        },
+        "kind": {
+          "enum": [
+            "PTO",
+            "Leave",
+            "Sick leave",
+            "Unavailable",
+            "Preferred"
+          ]
+        },
+        "state": {
+          "enum": [
+            "Pending",
+            "Approved",
+            "Denied",
+            "Withdrawn"
+          ]
+        },
+        "d": {
+          "type": "string",
+          "format": "date"
+        },
+        "last": {
+          "type": "string",
+          "format": "date"
+        },
+        "a": {
+          "type": "integer",
+          "minimum": 420,
+          "maximum": 1859
+        },
+        "b": {
+          "type": "integer",
+          "minimum": 421,
+          "maximum": 1860
+        }
+      }
+    },
+    "RotationRule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "owner",
+        "anchor",
+        "cycle",
+        "week",
+        "days",
+        "a",
+        "b",
+        "unitId"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "owner": {
+          "type": "string",
+          "minLength": 1
+        },
+        "anchor": {
+          "type": "string",
+          "format": "date"
+        },
+        "until": {
+          "type": "string",
+          "format": "date"
+        },
+        "cycle": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "week": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "days": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 7,
+          "uniqueItems": true,
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 6
+          }
+        },
+        "a": {
+          "type": "integer",
+          "minimum": 420,
+          "maximum": 1859
+        },
+        "b": {
+          "type": "integer",
+          "minimum": 421,
+          "maximum": 1860
+        },
+        "unitId": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "RecurringAvailability": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "owner",
+        "anchor",
+        "cycle",
+        "week",
+        "days",
+        "a",
+        "b",
+        "kind"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "owner": {
+          "type": "string",
+          "minLength": 1
+        },
+        "anchor": {
+          "type": "string",
+          "format": "date"
+        },
+        "until": {
+          "type": "string",
+          "format": "date"
+        },
+        "cycle": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "week": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "days": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 7,
+          "uniqueItems": true,
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 6
+          }
+        },
+        "a": {
+          "type": "integer",
+          "minimum": 420,
+          "maximum": 1859
+        },
+        "b": {
+          "type": "integer",
+          "minimum": 421,
+          "maximum": 1860
+        },
+        "kind": {
+          "enum": [
+            "Unavailable",
+            "Preferred"
+          ]
+        }
+      }
+    },
+    "WorkPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "enabled",
+        "version",
+        "rest",
+        "continuous",
+        "daily",
+        "weekly",
+        "consecutive"
+      ],
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "rest": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1440
+        },
+        "continuous": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2880
+        },
+        "daily": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1440
+        },
+        "weekly": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10080
+        },
+        "consecutive": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 31
+        }
+      }
+    },
+    "WorkApprovalItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "employeeId",
+        "d",
+        "period",
+        "before",
+        "after",
+        "limit",
+        "minutes"
+      ],
+      "properties": {
+        "employeeId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "d": {
+          "type": "string",
+          "format": "date"
+        },
+        "period": {
+          "enum": [
+            "day",
+            "week"
+          ]
+        },
+        "before": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "after": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "minutes": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "WorkApproval": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "items",
+        "actor",
+        "at",
+        "reason",
+        "estimatedCost"
+      ],
+      "properties": {
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "items": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/WorkApprovalItem"
+          }
+        },
+        "actor": {
+          "type": "string",
+          "minLength": 1
+        },
+        "at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 150
+        },
+        "estimatedCost": {
+          "type": "number"
+        }
+      }
+    },
+    "PublishedSegment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "employeeId",
+        "employeeName",
+        "unitId",
+        "location",
+        "role",
+        "a",
+        "b"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "employeeId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "employeeName": {
+          "type": "string",
+          "minLength": 1
+        },
+        "unitId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "location": {
+          "type": "string",
+          "minLength": 1
+        },
+        "role": {
+          "enum": [
+            "RN",
+            "Travel"
+          ]
+        },
+        "a": {
+          "type": "integer",
+          "minimum": 420,
+          "maximum": 1859
+        },
+        "b": {
+          "type": "integer",
+          "minimum": 421,
+          "maximum": 1860
+        }
+      }
+    },
+    "PublishedVacancy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "unitId",
+        "location",
+        "a",
+        "b",
+        "n"
+      ],
+      "properties": {
+        "unitId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "location": {
+          "type": "string",
+          "minLength": 1
+        },
+        "a": {
+          "type": "integer",
+          "minimum": 420,
+          "maximum": 1859
+        },
+        "b": {
+          "type": "integer",
+          "minimum": 421,
+          "maximum": 1860
+        },
+        "n": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "RosterSnapshot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "segments",
+        "issues",
+        "vacancies",
+        "demand"
+      ],
+      "properties": {
+        "segments": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/PublishedSegment"
+          }
+        },
+        "issues": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "vacancies": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/PublishedVacancy"
+          }
+        },
+        "demand": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "RosterApproval": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "snapshot",
+        "by",
+        "at"
+      ],
+      "properties": {
+        "snapshot": {
+          "$ref": "#/$defs/RosterSnapshot"
+        },
+        "by": {
+          "type": "string",
+          "minLength": 1
+        },
+        "at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "RosterNoticeEvent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state",
+        "at",
+        "actor"
+      ],
+      "properties": {
+        "state": {
+          "enum": [
+            "Sent",
+            "Delivered",
+            "Viewed",
+            "Acknowledged",
+            "Declined",
+            "Expired"
+          ]
+        },
+        "at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "actor": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        }
+      }
+    },
+    "RosterNotice": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "employeeId",
+        "deadline",
+        "history"
+      ],
+      "properties": {
+        "employeeId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "deadline": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "history": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "$ref": "#/$defs/RosterNoticeEvent"
+          }
+        }
+      }
+    },
+    "RosterPublication": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "number",
+        "d",
+        "effective",
+        "snapshot",
+        "approvedBy",
+        "approvedAt",
+        "publishedBy",
+        "publishedAt",
+        "notices"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "number": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "d": {
+          "type": "string",
+          "format": "date"
+        },
+        "effective": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T07:00$"
+        },
+        "snapshot": {
+          "$ref": "#/$defs/RosterSnapshot"
+        },
+        "approvedBy": {
+          "type": "string",
+          "minLength": 1
+        },
+        "approvedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "publishedBy": {
+          "type": "string",
+          "minLength": 1
+        },
+        "publishedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "notices": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RosterNotice"
+          }
+        },
+        "followUp": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "owner",
+            "plan"
+          ],
+          "properties": {
+            "owner": {
+              "const": "Central Staffing"
+            },
+            "plan": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            }
+          }
+        }
+      }
+    },
+    "Callout": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "d",
+        "unitId",
+        "employeeId",
+        "segmentId",
+        "a",
+        "b",
+        "reportedAt",
+        "reporter",
+        "reporterRole"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "d": {
+          "type": "string",
+          "format": "date"
+        },
+        "unitId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "employeeId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "segmentId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "publicationId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "a": {
+          "type": "integer",
+          "minimum": 420,
+          "maximum": 1859
+        },
+        "b": {
+          "type": "integer",
+          "minimum": 421,
+          "maximum": 1860
+        },
+        "expected": {
+          "type": "integer",
+          "minimum": 421,
+          "maximum": 1860
+        },
+        "reportedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "reporter": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reporterRole": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4
+        }
+      }
+    },
+    "LiveCoverageEvent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "employeeId",
+        "unitId",
+        "t",
+        "kind",
+        "at",
+        "actor",
+        "role"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "employeeId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "unitId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "t": {
+          "type": "integer",
+          "minimum": 420,
+          "maximum": 1860
+        },
+        "kind": {
+          "enum": [
+            "CheckIn",
+            "Depart",
+            "Accept",
+            "Release"
+          ]
+        },
+        "at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "actor": {
+          "type": "string",
+          "minLength": 1
+        },
+        "role": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4
+        },
+        "caseId": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "if": {
+        "properties": {
+          "kind": {
+            "enum": [
+              "CheckIn",
+              "Accept"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "t": {
+            "maximum": 1859
+          }
+        }
+      }
+    },
+    "RNSpecialty": {
+      "enum": [
+        "Telemetry interpretation",
+        "Critical care",
+        "Pediatric care"
+      ]
+    },
+    "UnitStaffingPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ratio",
+        "reviewMinutes",
+        "mix"
+      ],
+      "properties": {
+        "ratio": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "reviewMinutes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1440
+        },
+        "mix": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "Telemetry interpretation": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 25
+            },
+            "Critical care": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 25
+            },
+            "Pediatric care": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 25
+            }
+          }
+        }
+      }
+    },
+    "AcuityReview": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "unitId",
+        "d",
+        "a",
+        "floor",
+        "reason",
+        "validMinutes",
+        "at",
+        "actor"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "unitId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "d": {
+          "type": "string",
+          "format": "date"
+        },
+        "a": {
+          "type": "integer",
+          "minimum": 420,
+          "maximum": 1859
+        },
+        "floor": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 150
+        },
+        "validMinutes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1440
+        },
+        "at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "actor": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "IncidentContact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "role"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "role": {
+          "enum": [
+            0,
+            1,
+            2,
+            3,
+            5
+          ]
+        }
+      }
+    },
+    "IncidentEvidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "t"
+      ],
+      "properties": {
+        "t": {
+          "type": "integer",
+          "minimum": 420,
+          "maximum": 1859
+        },
+        "acuity": {
+          "enum": [
+            "Unverified",
+            "Stale",
+            "Current"
+          ]
+        },
+        "need": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "floor": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "reviewId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "available": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "missing": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "minutes": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "IncidentEvent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "at",
+        "actor"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "Opened",
+            "Delivered",
+            "Failed",
+            "Escalated",
+            "Acknowledged",
+            "Action",
+            "Evidence",
+            "Resolved",
+            "Overdue"
+          ]
+        },
+        "at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "actor": {
+          "type": "string",
+          "minLength": 1
+        },
+        "recipient": {
+          "$ref": "#/$defs/IncidentContact"
+        },
+        "note": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "estimate": {
+          "type": "integer",
+          "minimum": 420,
+          "maximum": 1859
+        },
+        "evidence": {
+          "$ref": "#/$defs/IncidentEvidence"
+        }
+      }
+    },
+    "Incident": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "d",
+        "unitId",
+        "kind",
+        "a",
+        "severity",
+        "responseMinutes",
+        "owner",
+        "reportedBy",
+        "deadline",
+        "openedAt",
+        "status",
+        "initialEvidence",
+        "latestEvidence",
+        "history"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "d": {
+          "type": "string",
+          "format": "date"
+        },
+        "unitId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "enum": [
+            "Projected RN shortage",
+            "Projected specialty shortage",
+            "Live RN shortage",
+            "Live specialty shortage",
+            "Acuity review",
+            "Operational exception"
+          ]
+        },
+        "skill": {
+          "$ref": "#/$defs/RNSpecialty"
+        },
+        "a": {
+          "type": "integer",
+          "minimum": 420,
+          "maximum": 1859
+        },
+        "b": {
+          "type": "integer",
+          "minimum": 421,
+          "maximum": 1860
+        },
+        "severity": {
+          "enum": [
+            "Urgent",
+            "Routine"
+          ]
+        },
+        "responseMinutes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1440
+        },
+        "owner": {
+          "$ref": "#/$defs/IncidentContact"
+        },
+        "reportedBy": {
+          "$ref": "#/$defs/IncidentContact"
+        },
+        "deadline": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "openedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "status": {
+          "enum": [
+            "Open",
+            "Acknowledged",
+            "Resolved"
+          ]
+        },
+        "initialEvidence": {
+          "$ref": "#/$defs/IncidentEvidence"
+        },
+        "latestEvidence": {
+          "$ref": "#/$defs/IncidentEvidence"
+        },
+        "history": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/IncidentEvent"
+          }
         }
       }
     }

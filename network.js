@@ -8,6 +8,8 @@ const classes=['Full-time','Part-time','Per diem','Traveler','Float pool']
 const firstNames='Alex Jamie Riley Taylor Parker Olivia June Lucas Fatima Jonah Lily Jade Kira Mateo Ethan Claire Amir James Nadia Ben Ruby Emma Vivian Ava Miles Priya Omar Lina Eli Ana'.split(' ')
 const surnames='Santos Lopez Meyer Evans Singh Shaw Brown Ali Davis Reed Yu Wu Tan Brooks Foster Patel Reedman Wright Grant Fischer Kim Martin Flores Ray Wang Blake Huang Chen Cole Li'.split(' ')
 let network,storeDB,site=0,selfId=0,revision=0,writeQueue=Promise.resolve(),failed=false
+const randomBytes=()=>crypto.getRandomValues(new Uint8Array(32))
+const encoded=data=>btoa(String.fromCharCode(...new Uint8Array(data))).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'')
 const uuid=()=>encoded(randomBytes())
 const stamp=(d,m)=>plus(d,Math.floor(m/1440))+'T'+wall(m)
 function buildSite(h,legacy){
@@ -107,7 +109,7 @@ function dbOpen(){
     request.onsuccess=()=>resolve(request.result)
   })
 }
-function saveNetwork(){
+function saveNetwork(verifyCommit=false){
   if(!storeDB||failed)return
   const snapshot=pack()
   const expected=revision++
@@ -124,17 +126,34 @@ function saveNetwork(){
   })).catch(()=>{
     failed=true;saved=false
     $('#storageError').hidden=false
-    render()
+    if(!verifyCommit)render()
   })
+}
+function readNetwork(){
+  return new Promise((resolve,reject)=>{
+    const request=storeDB.transaction('data').objectStore('data').get('current')
+    request.onsuccess=()=>resolve(request.result)
+    request.onerror=()=>reject(request.error)
+  })
+}
+async function restoreSavedNetwork(){
+  try{
+    const snapshot=await readNetwork()
+    if(!snapshot)return render()
+    network=restore(snapshot)
+    db=network.sites[site]
+    if(!db.staff[selfId]){selfId=0;timeClock.selectEmployee(0)}
+    U.splice(0,U.length,...db.units.map(u=>esc(u.name)),'Transit')
+    render()
+  }catch{
+    render()
+  }
 }
 async function boot(){
   let data
   try{
     storeDB=await dbOpen()
-    data=await new Promise((res,rej)=>{
-      const req=storeDB.transaction('data').objectStore('data').get('current')
-      req.onsuccess=()=>res(req.result);req.onerror=()=>rej(req.error)
-    })
+    data=await readNetwork()
   }catch{saved=false;storeDB=null;$('#storageError').hidden=false}
   if(data){
     network=restore(data);revision=data.revision

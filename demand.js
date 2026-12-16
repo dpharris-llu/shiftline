@@ -36,7 +36,7 @@ function projectedLoad(day,u,t,events){
   const points=volume(shared)+sums[0]-sums[1]+sums[2]-sums[3]
   const load=Math.min(patients*4,Math.max(patients,points))
   return {census:patients+dedicated,load,limited:raw<0||load!==points,
-    need:Math.max(day.acu[u][2],dedicated+Math.ceil(load/cap()))}
+    need:protectedStaffingMinimum(day,u,t,Math.max(day.acu[u][2],dedicated+Math.ceil(load/cap())),{census:patients+dedicated,dedicated})}
 }
 function sampleFlow(acu){
   const patients=Math.ceil(acu[0]*0.1)
@@ -55,7 +55,7 @@ function demandTimeline(){
       if(forecastUnit!==-1&&forecastUnit!==u)return []
       const shifts=roster.filter(x=>x.u===u)
       const events=forecastMode==='Sample surge'?sampleFlow(acu):forecastMode==='Plan'?flowRows().filter(x=>x.unitId===db.units[u].id&&x.d===d):[]
-      mark(acu[3])
+      mark(acu[3]);staffingReviewTicks(day,u).forEach(mark)
       for(const x of shifts.concat(day.care?.[u]||[])){mark(x.a);mark(x.b)}
       events.forEach(e=>mark(e.a))
       return [{u,shifts,events}]
@@ -64,9 +64,9 @@ function demandTimeline(){
     times.slice(0,-1).forEach((a,i)=>{
       const b=times[i+1]
       const cells=units.map(({u,shifts,events})=>{
-        const have=shifts.filter(x=>x.a<=a&&a<x.b).length
+        const covering=shifts.filter(x=>x.a<=a&&a<x.b),have=covering.length
         const load=projectedLoad(day,u,a,events)
-        return {...load,u,have,short:Math.max(0,load.need-have),base:Math.max(0,required(u,a,day)-have)}
+        return {...load,u,have,mix:specialtyShortages(u,covering.map(x=>db.staff[x.i].id)),health:acuityStatus(day,u,a),short:Math.max(0,load.need-have),base:Math.max(0,required(u,a,day)-have)}
       })
       const sum=k=>cells.reduce((n,x)=>n+x[k],0)
       rows.push({d,a,b,cells,elapsed:offset+a-atMinute,census:sum('census'),need:sum('need'),short:sum('short'),base:sum('base')})
@@ -87,22 +87,30 @@ function demandBoard(){
     if(last&&last.d===row.d&&last.b===row.a&&last.need===x.need&&last.have===x.have)last.b=row.b
     else gaps.push({...x,d:row.d,a:row.a,b:row.b})
   }
+  const reviewUnits=new Map()
+  for(const row of rows)for(const c of row.cells)
+    if(c.health&&c.health.state!=='Current'&&!reviewUnits.has(c.u))reviewUnits.set(c.u,c.health.state)
   const events=flowRows().filter(e=>forecastUnit===-1||db.units[forecastUnit].id===e.unitId).sort((x,y)=>x.d.localeCompare(y.d)||x.a-y.a)
   return `<section class="planbar pad row">${timeControls()}
     <select aria-label="Forecast horizon" onchange="outlook=+this.value;render()">${[24,48,72].map(n=>opt(n,n+' hours',outlook)).join('')}</select>
     <select aria-label="Forecast unit" onchange="forecastUnit=+this.value;render()">${opt(-1,'All units',forecastUnit)+units(forecastUnit)}</select>
     <select aria-label="Forecast mode" onchange="forecastMode=this.value;render()">${['Plan','Baseline','Sample surge'].map(k=>opt(k,k,forecastMode)).join('')}</select>
     ${write?'<button class="primary right" onclick="flowEditor()">Add assumption</button>':''}</section>
+    ${reviewUnits.size?`<section class="pad next"><p class=shortage><b>Charge Nurse review needed</b> ·
+      ${[...reviewUnits].map(([u,state])=>U[u]+' · '+state.toLowerCase()).join(' / ')}</p></section>`:''}
     <div class=metrics>${stats.map(([k,n])=>`<section>${k}<b>${n}</b></section>`).join('')}</div>
     <section class="pad next"><div class=row><h2>Six-hour outlook</h2><small class=right>Baseline · ${+baseline.toFixed(2)} RN-hours short</small></div>
     <p>Each bar shows peak RN demand. Red labels show uncovered RN-hours. Daily census and rosters use saved or sample data. Plan adds your assumptions until each 07:00 reset.</p>
     ${forecastMode==='Sample surge'?'<p>Sample surge replaces saved assumptions. Each day at 10:00, admissions equal 10% of the unit’s census setting rounded up. At 13:00 add one workload point per admission. At 15:00 discharge half that count rounded down.</p>':''}
     <div class=outlook>${Array.from({length:outlook/6},(_,i)=>{
       const block=rows.filter(x=>Math.floor(x.elapsed/360)===i),first=block[0],need=peak(block,'need'),gap=hours(block,'short')
+      const mixGap=block.some(r=>r.cells.some(c=>c.mix.length))
       return `<details><summary><b>${pretty(plus(first.d,first.a>=1440?1:0))} · ${wall(first.a)}</b>
       <progress aria-label="Peak RN demand" max="${peak(rows,'need')||1}" value="${need}"></progress>
-      <small>Up to ${peak(block,'census')} patients · ${need} RNs</small><p class="${gap?'danger':''}">${gap?+gap.toFixed(2)+' RN-h short':'Covered'}</p></summary>
-      ${block.map(r=>`<p>${wall(r.a)}–${wall(r.b)} · ${r.census} patients · ${r.need} RNs required · ${r.short} short</p>`).join('')}</details>`
+      <small>Up to ${peak(block,'census')} patients · ${need} RNs</small><p class="${gap?'danger':''}">${gap?+gap.toFixed(2)+' RN-h short':'RN headcount met'}${mixGap?' · Specialty gap':''}</p></summary>
+      ${block.map(r=>`<p>${wall(r.a)}–${wall(r.b)} · ${r.census} patients · ${r.need} RNs required · ${r.short} short</p>${r.cells.filter(x=>x.mix.length||x.health&&x.health.state!=='Current').map(x=>
+        `<p class=shortage>${U[x.u]} · ${x.mix.map(g=>g.skill+' · '+g.n+' RN short').join(' / ')}
+        ${x.health&&x.health.state!=='Current'?' · Acuity '+x.health.state.toLowerCase()+' · Charge Nurse review needed':''}</p>`).join('')}`).join('')}</details>`
     }).join('')}</div></section>
     ${rows.some(r=>r.cells.some(x=>x.limited))?'<p class=danger>Check assumptions. Shared census cannot go below zero and workload is limited to 1–4 points per shared patient. Dedicated care is protected.</p>':''}
     <section class="next pad"><h2>Saved assumptions · all dates</h2>
