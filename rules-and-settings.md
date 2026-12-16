@@ -19,6 +19,8 @@ These rules have no settings toggle. A change to one of them is a system design 
 
 ## Set 2. Hospital policies that can change
 
+Every alert threshold is a configurable policy requirement. See [Alerts and warnings](alerts-and-warnings.md) for implemented controls and pending settings.
+
 The settings below belong to the hospital. In the demo, switch to **Central Staffing Coordinator** or **Nurse Manager**, then open **Hospital policies**. Some settings belong to a unit or an individual workflow. Values shown are demo defaults. **Pending** marks a policy that still needs an in-app setting.
 
 The target behavior is to scope settings by hospital or unit, record who changed them, and apply new versions from an effective date. Previously finalized records keep the values used at the time. The demo has local revisions and preserves selected decisions, with effective dating for general policy changes still pending.
