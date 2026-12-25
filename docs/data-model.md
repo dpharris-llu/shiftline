@@ -245,6 +245,7 @@ Action counts and latest updates are derived at render time. Open routes to coor
 | 4 · release 3.17 | Optional Hospital.incidents and StaffingRequest.incidentId. Existing browser records open with an empty incident queue. No rewrite is needed. |
 | 4 · releases 3.18–3.19 | Optional Hospital.payrollBatches, Hospital.demandAdjustments and Hospital.operationsReports default to empty histories. Punch unit 8 now represents Transit. Earlier unit punches and prior schema-4 data keep their existing IDs and meaning. |
 | 4 · configurable hospital policy | Optional Hospital.hospitalPolicy, Unit.requiredCards, Unit.highAcuityAfter, Incident.route, and PayrollBatch revision and premium fields. Absent fields use the previous demo behavior. |
+| 4 · collective bargaining | Optional nurse bargaining-unit membership, hospital agreement revisions, and pickup CBA snapshots. Older records retain their prior behavior. |
 
 For future changes, update this dictionary, the schema and fixture in the same commit. Record defaults, migrations and effects on older data. Verify a fresh load, an upgraded record and a save/reload. A breaking change needs explicit migration and recovery instructions before deployment.
 
@@ -473,3 +474,11 @@ Line attempts hold allocation, revision, state, actor, time and reason. The simu
 The [rules and settings guide](../rules-and-settings.md) separates fixed system rules from configurable hospital policies and identifies settings still pending. Optional `Hospital.hospitalPolicy` holds a revision and saved scheduling, payroll, escalation, clinical and break settings. Missing groups use demo defaults. The active hospital’s browser snapshot holds the policy and its local change audit. Existing payroll batches and open incident windows keep the decisions captured when they were created. Older incidents without a captured route follow the original backup order.
 
 Optional unit settings replace the sample credential requirements and high-acuity window direction. Work limits retain their separate policy revision. Existing configuration for workload capacity, unit ratios, pay cost centers and staffing minimums keeps its original representation.
+
+## Collective bargaining agreement for pickups
+
+The synthetic `sample-rn` bargaining unit is available at each hospital. `Nurse.bargainingUnit` is optional and is edited by the simulated Nurse Manager from the nurse profile. `Hospital.collectiveAgreements` contains appended effective-dated policy revisions for that unit. The pickup staffing date selects the most recent effective revision. A later revision wins on the same date. Absent revisions use the displayed sample clauses.
+
+For enrolled nurses, the pickup preview and approval use combined worked and scheduled duty across units, including recorded clock-out overruns. The evaluator blocks overlapping recorded duty or a newly shortened rest gap below the CBA threshold. It separately compares proposed daily and staffing-week minutes with the associated overtime clauses. Each threshold measures the increase in excess minutes from the pickup. The action for added overtime is configurable as manager approval or blocked. Hospital work limits and other pickup eligibility checks still apply.
+
+`Request.cbaAtRequest` and `Request.cbaAtApproval` capture the clause references, policy revision, effective date, relevant rest, and projected hours at each decision. `Request.cbaApproval` records the manager, timestamp, and reason for a permitted overtime exception. The workflow covers marketplace pickups for one sample bargaining unit. It does not calculate payable premiums or represent an approved labor agreement.
