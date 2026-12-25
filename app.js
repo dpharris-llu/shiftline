@@ -80,10 +80,17 @@ if(D.care?.[u]){
 }
 let [c,h,f,e]=D.acu[u];modal(U[u]+' demand',['Census','High-acuity patients','Minimum RNs'].map((t,i)=>`<label>${t}<input type=number min=0 max=100 required name=n${i} value="${[c,h,f][i]}"></label>`).join('')+time(higherAcuityAfter(u)?'Higher workload starts':'Higher workload ends','e',e)+'<p>One RN per ${db.points||4} workload points, rounded up. Each high-acuity patient adds ${baselinePoints(true)-baselinePoints(false)} points during the higher workload window.</p>',v=>{if(+v.n1>+v.n0)return 'High-acuity count exceeds census.';D.acu[u]=[+v.n0,+v.n1,+v.n2,min(v.e)];persist(U[u]+' demand updated')})}
 function team(){return '<section style="margin-top:20px">'+db.staff.map((p,i)=>`<div class="row list employee">${person(i)}<small>${p.id} · ${p.kind}</small><span class=right>${p.skills.map(u=>U[u]).join(' · ')}</span><button onclick="profile(${i})">Edit</button></div>`).join('')+'</section>'}
-function profile(i=db.staff.length){let p=db.staff[i]||{n:'',skills:[0]};modal('RN profile',sel('Employment type','kind',classes.map(k=>opt(k,k,p.kind)).join(''))+`<label>Demo name<input required maxlength=32 name=n value="${esc(p.n)}"></label>Qualified units${D.acu.map((_,u)=>`<label><input type=checkbox name=u${u} ${p.skills.includes(u)?'checked':''}> ${U[u]}</label>`).join('')}`,v=>{let skills=D.acu.map((_,u)=>u).filter(u=>v['u'+u]);if(!skills.length||!v.n.trim())return 'Enter a name and one or more units.'
+function profile(i=db.staff.length){let p=db.staff[i]||{n:'',skills:[0]};modal('RN profile',sel('Employment type','kind',classes.map(k=>opt(k,k,p.kind)).join(''))+
+  (canApproveWork()?sel('Bargaining unit','bargainingUnit',opt('','Unassigned',p.bargainingUnit??'')+
+    opt(sampleBargainingUnit,'Sample RN bargaining unit',p.bargainingUnit)):'')+`<label>Demo name<input required maxlength=32 name=n value="${esc(p.n)}"></label>Qualified units${D.acu.map((_,u)=>`<label><input type=checkbox name=u${u} ${p.skills.includes(u)?'checked':''}> ${U[u]}</label>`).join('')}`,v=>{let skills=D.acu.map((_,u)=>u).filter(u=>v['u'+u]);if(!skills.length||!v.n.trim())return 'Enter a name and one or more units.'
 if(Object.values(db.d).some(d=>d.s.some(x=>x.i===i&&x.u<8&&!skills.includes(x.u))))return 'Existing shifts require that skill.'
 if(p.id&&Object.values(db.d).some(d=>breakRows(d).some(b=>occupied(b)&&b.relief===p.id&&!skills.includes(b.u))))return 'Relief assignments require that skill.'
-db.staff[i]={...(!p.id?{clinicalExpiry:{RN:null,BLS:null,ACLS:null}}:db.staff[i]),id:p.id||uuid(),kind:v.kind,n:v.n.trim(),skills};persist('RN profile saved')})}
+db.staff[i]={...(!p.id?{clinicalExpiry:{RN:null,BLS:null,ACLS:null}}:db.staff[i]),id:p.id||uuid(),kind:v.kind,n:v.n.trim(),skills}
+if(canApproveWork()){
+  if(v.bargainingUnit===sampleBargainingUnit)db.staff[i].bargainingUnit=sampleBargainingUnit
+  else delete db.staff[i].bargainingUnit
+}
+persist('RN profile saved',true)})}
 function historyView(){return '<section style="margin-top:20px">'+(db.log.map((m,i)=>'<div class=list>'+esc(m)+(db.audit[i]?'<br><small>'+new Date(db.audit[i].at).toLocaleString()+' · '+esc(db.name)+'</small>':'')+'</div>').join('')||'<p class=pad>No changes yet.</p>')+'</section>'}
 const paths={
  schedule:'M4 5h16v16H4z M4 10h16 M8 3v4 M16 3v4 M8 14h2 M14 14h2 M8 17h2',
@@ -241,7 +248,7 @@ function inspectDay(d){
 function conflicts(r){
   return readDay(r.d).s.some(x=>x.i===(r.employeeId?staffIndex(r):selfId)&&x.a<r.b&&x.b>r.a)
 }
-function invalid(r){
+function invalid(r,agreement){
   if(!r.d||r.d<todayKey())return 'Choose today or a future date.'
   if(!(r.a>=420&&r.b<=1860&&r.a<r.b))return 'Choose a valid interval inside the 07:00–07:00 staffing day.'
   const issue=credentialIssue(db.staff[staffIndex(r)],r.u,r.d,r.b);if(issue)return issue
@@ -254,7 +261,7 @@ function invalid(r){
     for(const g of gaps(r.u,day.s,day))if(g.a<=openUntil)openUntil=Math.max(openUntil,g.b)
     if(openUntil<r.b)return 'This interval is no longer fully open. Review current coverage.'
   }
-  return assessShift(r.d,{i:staffIndex(r),u:r.u,a:r.a,b:r.b}).blocks.join(' ')
+  return cbaBlock(agreement) || assessShift(r.d,{i:staffIndex(r),u:r.u,a:r.a,b:r.b}).blocks.join(' ')
 }
 function requestForm(d,u,a,b,pickup=false){
   if(role!==4)return
@@ -262,16 +269,31 @@ function requestForm(d,u,a,b,pickup=false){
     ${pickup?`<b>${pretty(d)} · ${U[u]}</b><p>Choose all or part of ${tm(a)}–${tm(b)}.</p>`:
     `<label>Date<input type=date required name=d min="${todayKey()}" value="${d}"></label>${sel('Unit','u',units(u))}`}
     ${presetSelect}<p>07:00 to 07:00 next day. Times before 07:00 fall on the following date.</p><div class=pair>${time('Start','a',a)+time('End','b',b)}</div>
+    ${pickup?'<div id=pickup-agreement aria-live=polite></div>':''}
     <label>Note (optional)<input name=note maxlength=150 placeholder="Scheduling preference"></label>
     <p>${pickup?'Unfilled time will stay open.':'You can request hours even if coverage is already met.'} A manager or staffing coordinator must approve before the shift is scheduled.</p>`,v=>{
       const r={employeeId:db.staff[selfId].id,id:uuid(),d:v.d||d,u:pickup?u:+v.u,a:min(v.a),b:timeEnd(v.b),note:v.note.trim(),pickup,status:'Pending'}
       if(pickup&&(r.a<a||r.b>b))return 'Stay inside the posted interval.'
-      const error=invalid(r)
+      const agreement=pickupAgreement(r),error=invalid(r,agreement)
       if(error)return error
       if(pending().some(x=>x.d===r.d&&x.a<r.b&&x.b>r.a))return 'A pending request overlaps. Withdraw it first in My requests.'
+      if(agreement)r.cbaAtRequest=agreement
       db.requests.unshift(r);date=r.d;tab=11;queueFilter='All'
-      persist('Requested '+U[r.u]+' '+tm(r.a)+'–'+tm(r.b))
+      persist('Requested '+U[r.u]+' '+tm(r.a)+'–'+tm(r.b),Boolean(agreement))
     },'Submit request')
+  if(pickup){
+    const fields=$('#fields'),form=$('form')
+    const preview=()=>$('#pickup-agreement').innerHTML=cbaSummary(pickupAgreement({
+      pickup:true,employeeId:db.staff[selfId].id,d,u,a:min(form.elements.a.value),b:timeEnd(form.elements.b.value)
+    }))
+    fields.addEventListener('input',preview)
+    fields.addEventListener('change',preview)
+    dlg.addEventListener('close',()=>{
+      fields.removeEventListener('input',preview)
+      fields.removeEventListener('change',preview)
+    },{once:true})
+    preview()
+  }
 }
 function market(){
   const self=role===4
@@ -292,14 +314,19 @@ function inbox(){
   return `<section class="planbar row pad"><b>${pending().length} pending</b><small>${db.name}</small>
   <select class=right aria-label="Request status" onchange="queueFilter=this.value;render()">${['All','Pending','Approved','Declined','Withdrawn'].map(x=>opt(x,x,queueFilter)).join('')}</select></section>
   <section class=next>${rows.map(r=>{
-    const fresh=r.status==='Pending',error=fresh?invalid(r):''
+    const fresh=r.status==='Pending'
+    const agreement=fresh?pickupAgreement(r):Object.hasOwn(r,'cbaAtApproval')?r.cbaAtApproval:r.cbaAtRequest
+    const error=fresh?invalid(r,agreement):''
     const review=fresh&&!error?assessShift(r.d,{i:staffIndex(r),u:r.u,a:r.a,b:r.b}):null
-    const needsManager=review?.items.length&&!canApproveWork()
+    const needsManager=(review?.items.length||cbaNeedsManager(agreement))&&!canApproveWork()
     return `<div class=list><div class=row><b>${esc(db.staff[staffIndex(r)].n)} · ${pretty(r.d)} · ${U[r.u]}</b><span class="badge ${fresh?'warn':''}">${r.status}</span>
     <small>${r.pickup?'Marketplace pickup':'Self-scheduling'}</small></div><p>${tm(r.a)} – ${tm(r.b)} · ${+((r.b-r.a)/60).toFixed(2)} hours ${r.note?' · '+esc(r.note):''}</p>
     ${r.by?`<p>${esc(r.by)} ${esc(r.reason||'')}</p>`:''}
     ${r.workApproval?`<p>Work-limit exception · Policy ${r.workApproval.version} · ${esc(r.workApproval.reason)}</p>`:''}
-    ${error?`<p class=danger>${esc(error)}</p>`:workSummary(review)}
+    ${cbaSummary(agreement,fresh?'Current CBA review':'Recorded CBA review')}
+    ${r.cbaAtApproval===null?'<p>The request was covered by a CBA at submission. No sample unit agreement applied at approval.</p>':''}
+    ${r.cbaApproval?`<p>CBA overtime approved · ${esc(r.cbaApproval.actor)} · ${esc(r.cbaApproval.reason)}</p>`:''}
+    ${error&&error!==cbaBlock(agreement)?`<p class=danger>${esc(error)}</p>`:workSummary(review)}
     ${needsManager&&!self?'<p>Routed to Nurse Manager for exception approval.</p>':''}
     <div class=row>${fresh?(self?`<button onclick="decide('${r.id}','Withdrawn')">Withdraw</button>`:`<button class=primary ${error||needsManager?'disabled':''} onclick="decide('${r.id}','Approved')">Approve</button><button onclick="decide('${r.id}','Declined')">Decline</button>`):''}
     <button class=link onclick="daily('${r.d}',${r.u})">View schedule →</button></div></div>`
@@ -311,22 +338,32 @@ function decide(id,status){
   const approve=status==='Approved',day=readDay(r.d)
   const shift={i:staffIndex(r),u:r.u,a:r.a,b:r.b,requestId:r.id}
   const review=approve?assessShift(r.d,shift):null
+  const initialAgreement=approve?pickupAgreement(r):null
   const gapMinutes=gaps(r.u,day.s,day).reduce((n,g)=>n+Math.max(0,Math.min(r.b,g.b)-Math.max(r.a,g.a)),0)
   const extra=r.b-r.a-gapMinutes
   modal(approve?'Approve request':status==='Declined'?'Decline request':'Withdraw request',`<p>${esc(db.staff[staffIndex(r)].n)} · ${U[r.u]}</p><b>${pretty(r.d)} · ${tm(r.a)}–${tm(r.b)}</b>
     ${approve?`<p>${r.b-r.a-extra} minutes fill a gap. ${extra} minutes add coverage above demand.</p>`:''}
+    ${cbaSummary(initialAgreement)}
     ${review?workFields(review):''}
+    ${approve&&canApproveWork()&&!review.items.length&&cbaNeedsManager(initialAgreement)?workReason():''}
     ${status==='Declined'?'<label>Reason<input required name=reason maxlength=150></label>':''}`,v=>{
       if(failed||r.status!=='Pending')return 'Reload to review the latest requests.'
       if(approve){
-        const error=invalid(r)
+        const agreement=pickupAgreement(r),error=invalid(r,agreement)
         if(error)return error
+        if(cbaNeedsManager(agreement)){
+          if(!canApproveWork())return 'A Nurse Manager must approve the CBA overtime.'
+          const reason=v.workReason?.trim()
+          if(!reason||reason.length>150)return 'Enter a reason of 1–150 characters for the CBA overtime approval.'
+        }
         const current=assessShift(r.d,shift),workError=validateWork(current,v.workReason)
         if(workError)return workError
         if(current.items.length){
           r.workApproval=workApproval(current,v.workReason)
           shift.workApproval=r.workApproval
         }
+        if(agreement||r.cbaAtRequest)r.cbaAtApproval=agreement
+        if(cbaNeedsManager(agreement))r.cbaApproval={actor:identity(role),at:new Date().toISOString(),reason:v.workReason.trim()}
         db.d[r.d]??=day
         db.d[r.d].s.push(shift)
         if(r.pickup){

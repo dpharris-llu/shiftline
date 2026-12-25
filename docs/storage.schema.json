@@ -127,6 +127,9 @@
           "items": {
             "$ref": "#/$defs/RNSpecialty"
           }
+        },
+        "bargainingUnit": {
+          "const": "sample-rn"
         }
       }
     },
@@ -475,6 +478,42 @@
         },
         "workApproval": {
           "$ref": "#/$defs/WorkApproval"
+        },
+        "cbaAtRequest": {
+          "$ref": "#/$defs/PickupAgreementReview"
+        },
+        "cbaAtApproval": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PickupAgreementReview"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "cbaApproval": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "actor",
+            "at",
+            "reason"
+          ],
+          "properties": {
+            "actor": {
+              "type": "string"
+            },
+            "at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 150
+            }
+          }
         }
       }
     },
@@ -1029,6 +1068,12 @@
               "maxItems": 8,
               "uniqueItems": false
             }
+          }
+        },
+        "collectiveAgreements": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/CollectiveAgreement"
           }
         }
       }
@@ -3022,6 +3067,197 @@
               "type": "integer",
               "minimum": 420,
               "maximum": 1860
+            }
+          }
+        }
+      }
+    },
+    "CollectiveAgreement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "effective",
+        "rest",
+        "daily",
+        "weekly",
+        "restClause",
+        "dailyClause",
+        "weeklyClause",
+        "overtimeAction"
+      ],
+      "properties": {
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "effective": {
+          "type": "string",
+          "format": "date"
+        },
+        "rest": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1440
+        },
+        "daily": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1440
+        },
+        "weekly": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10080
+        },
+        "restClause": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "dailyClause": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "weeklyClause": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "overtimeAction": {
+          "enum": [
+            "approval",
+            "block"
+          ]
+        }
+      }
+    },
+    "PickupAgreementReview": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "effective",
+        "overtimeAction",
+        "overlaps",
+        "rest",
+        "daily",
+        "weekly"
+      ],
+      "properties": {
+        "version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "effective": {
+          "type": "string",
+          "format": "date"
+        },
+        "overtimeAction": {
+          "enum": [
+            "approval",
+            "block"
+          ]
+        },
+        "overlaps": {
+          "type": "boolean"
+        },
+        "rest": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "clause",
+            "limit",
+            "minutes"
+          ],
+          "properties": {
+            "clause": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 60
+            },
+            "limit": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1440
+            },
+            "minutes": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            }
+          }
+        },
+        "daily": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "clause",
+            "limit",
+            "before",
+            "after",
+            "added"
+          ],
+          "properties": {
+            "clause": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 60
+            },
+            "limit": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10080
+            },
+            "before": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "after": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "added": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "weekly": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "clause",
+            "limit",
+            "before",
+            "after",
+            "added"
+          ],
+          "properties": {
+            "clause": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 60
+            },
+            "limit": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10080
+            },
+            "before": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "after": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "added": {
+              "type": "integer",
+              "minimum": 0
             }
           }
         }

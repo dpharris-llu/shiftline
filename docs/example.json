@@ -15,7 +15,8 @@
           "specialties": [
             "Telemetry interpretation",
             "Critical care"
-          ]
+          ],
+          "bargainingUnit": "sample-rn"
         },
         {
           "n": "James Wilson",
@@ -8973,7 +8974,20 @@
           "basePoints": 1,
           "extraPoints": 1
         }
-      }
+      },
+      "collectiveAgreements": [
+        {
+          "version": 1,
+          "effective": "2026-12-01",
+          "rest": 600,
+          "daily": 480,
+          "weekly": 2400,
+          "restClause": "Article 4.1",
+          "dailyClause": "Article 5.1",
+          "weeklyClause": "Article 5.2",
+          "overtimeAction": "approval"
+        }
+      ]
     },
     {
       "staff": [

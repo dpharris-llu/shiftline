@@ -53,6 +53,7 @@ function hospitalPoliciesBoard(){
   return `<section class=pad><h2>${esc(db.name)}</h2><p>Policy revision ${db.hospitalPolicy?.revision??0}. Current calculations use the saved settings for this hospital.</p>
     ${rows.map(([label,summary,action])=>`<div class="list row"><div><b>${label}</b><p>${summary}</p></div>
       ${policyEditors()?`<button class=right onclick="${action}">Edit ${label.toLowerCase()}</button>`:''}</div>`).join('')}
+    ${cbaPolicyRow()}
     <div class="row next">${[0,1].includes(role)?'<button onclick="go(25)">Unit staffing safeguards</button>':''}
     ${role===1?'<button onclick="editWorkPolicy()">Work limits</button>':''}
     ${role===0?'<button onclick="go(12)">Unit credentials and cost centers</button>':''}</div></section>`
