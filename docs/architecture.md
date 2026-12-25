@@ -1,6 +1,6 @@
 # Shiftline architecture
 
-The static page loads app.css and twenty-four classic scripts in order. JavaScript shares browser scope because existing interactive controls use inline handlers. Serve the entire directory from localhost or HTTPS.
+The static page loads app.css and twenty-five classic scripts in order. JavaScript shares browser scope because existing interactive controls use inline handlers. Serve the entire directory from localhost or HTTPS.
 
 | File | Responsibilities |
 | --- | --- |
@@ -28,6 +28,7 @@ The static page loads app.css and twenty-four classic scripts in order. JavaScri
 | payroll.js | Punch-based ledger, payable intervals, synthetic earning lines, batch review, export and corrections |
 | operations-report.js | Aggregate verified coverage, staffing adjustments, report history and CSV |
 | hospital-policy.js | Per-hospital scheduling, pay, clinical, relief and escalation policy settings |
+| california-staffing.js | California unit classification, point-in-time numerical floors and below-minimum warnings |
 | start.js | Supply scheduling and clock dependencies, restore selected role, open database and report startup failures |
 
 ## Operational flow
@@ -119,3 +120,8 @@ Run `python tests/releases_318_319.py http://127.0.0.1:3000/` against the same l
 ## Hospital policy regression
 
 Run `python tests/hospital_policy.py http://127.0.0.1:3000/` against the local server. It checks that policy saves affect clinical demand, payroll, scheduling defaults and incident routing, and validates the saved snapshot, isolation by hospital, read-only roles and reload behavior.
+
+
+## California staffing ratio regression
+
+Run `python tests/california_staffing.py http://127.0.0.1:3000/` against the local server. The test verifies the single-ratio catalog, a stricter independent staffing requirement, projected and confirmed shortages, the exact recovery time, outpatient review prompts, the optional ED presence check, and schema and reload behavior.
