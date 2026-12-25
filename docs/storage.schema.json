@@ -518,6 +518,30 @@
         },
         "highAcuityAfter": {
           "type": "boolean"
+        },
+        "californiaUnitType": {
+          "enum": [
+            "critical",
+            "nicu",
+            "operating",
+            "labor",
+            "antepartum",
+            "couplets",
+            "postpartum",
+            "perinatal",
+            "pediatric",
+            "pacu",
+            "emergency",
+            "stepdown",
+            "telemetry",
+            "medsurg",
+            "specialty",
+            "psychiatric",
+            "primaryClinic",
+            "surgeryCenter",
+            "dialysisClinic",
+            "outpatient"
+          ]
         }
       }
     },

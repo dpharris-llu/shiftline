@@ -17,9 +17,12 @@ function forecast(a,b){
     const first=windows[0]
     const pool=freePool(first?.a??a,first?.b??b).filter(p=>!credentialIssue(p,u,date,first?.b??b))
     const specialty=plannedSpecialtyGaps(D,u,a,b,eligible),health=acuityStatus(D,u,a)
+    const stateReview=Boolean(californiaUnitRule(u)&&!californiaUnitRule(u).cap)
     const status=first?.a===a?'Short now':specialty.length?'Specialty gap':first?'At risk':
-      health&&health.state!=='Current'?'Acuity review needed':'Covered'
-    return {u,windows,specialty,health,pool,status,have:count(u,a),need:required(u,a)}
+      health&&health.state!=='Current'?'Acuity review needed':stateReview?'Staffing review needed':'Covered'
+    const stateCount=californiaUnitRule(u)?californiaProjectedCount(eligible,u,a):0
+    const stateGaps=californiaProjectedShortages(D,u,a,b,eligible)
+    return {u,windows,specialty,health,pool,status,have:count(u,a),need:required(u,a),stateCount,stateGaps,stateReview}
   }).sort((x,y)=>(x.windows[0]?.a??Infinity)-(y.windows[0]?.a??Infinity)||amount(y.windows)-amount(x.windows))
 }
 function commandBoard(){
@@ -32,7 +35,7 @@ function commandBoard(){
     <div class=metrics>${stats.map(([label,n])=>`<section>${label}<b>${n}</b></section>`).join('')}</div>
     <div class="row next"><h2>${esc(db.name)} · ${tm(a)} – ${tm(b)}</h2><small>Projected staffing · red marks shortage intervals</small></div>
     <p>Counts use scheduled coverage at board time. Float candidates may appear on multiple units. Confirm availability before assigning.</p>
-    <div class=commandGrid>${rows.filter(r=>!riskOnly||r.windows.length||r.specialty.length||r.health&&r.health.state!=='Current').map(({u,status,have,need,windows,specialty,pool})=>{
+    <div class=commandGrid>${rows.filter(r=>!riskOnly||r.windows.length||r.specialty.length||r.stateGaps.length||r.stateReview||r.health&&r.health.state!=='Current').map(({u,status,have,need,windows,specialty,pool,stateCount,stateGaps})=>{
       const first=windows[0]
       const tone=status==='Covered'?'green':first?.a===a?'red':'amber'
       return `<section class="pad ${tone}"><div class=row><h2>${U[u]}</h2><strong class=right>${status}</strong></div>
@@ -41,6 +44,8 @@ function commandBoard(){
         <div class=row><small>${tm(a)}</small><small class=right>${tm(b)}</small></div>
         ${first?`<b>${first.n} RN short · ${tm(first.a)} – ${tm(first.b)}</b>`:'<b>RN headcount met throughout this window</b>'}
         ${acuityNotice(D,u,a)}
+        ${californiaCoverageNotice(D,u,a,stateCount,'projected')}
+        ${californiaGapList(stateGaps,'Projected intervals below California minimum')}
         ${specialty.length?`<details open><summary>Required specialty gaps</summary>${specialtyGapRows(specialty)}</details>`:''}
         <details><summary>${pool.length} qualified floats · ${first?'first gap':'full window'}</summary><p>${pool.map(p=>esc(p.n)).join(', ')||'No free candidates'}</p></details>
         ${first?`<details><summary>Review gaps (${windows.length}) · ${amount(windows)} RN-min</summary>${windows.map(g=>`<div class="list row">${tm(g.a)} – ${tm(g.b)} · ${g.n} RN short ${role===5?'':`<button class="link right" onclick="newJob(${u},${g.a},${g.b})">Request one RN</button>

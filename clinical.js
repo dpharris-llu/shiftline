@@ -50,8 +50,9 @@ function rosterAt(u,t){
 }
 function invalidLoad(list,u=ward){
   if(list.some(p=>p.dedicated))return list.length>1
-  const limit=staffingPolicy(u)?.ratio
-  return Boolean(limit&&list.length>limit)||volume(list)>cap()
+  const local=staffingPolicy(u)?.ratio||Infinity
+  const state=californiaUnitRule(u)?.cap??Infinity
+  return list.length>Math.min(local,state)||volume(list)>cap()
 }
 function laneLoad(list){
   return list.some(p=>p.dedicated)?'Dedicated':volume(list)+' / '+cap()+' pts'
@@ -181,6 +182,7 @@ function assignments(){
     <div class=metrics>${[['Patients',people.length],['Scheduled / required RNs',team.length+' / '+required(ward,atMinute)],['Unassigned',open.length],['Overloaded RNs',busy.length]].map(([k,v])=>`<section>${k}<b>${v}</b></section>`).join('')}</div>
     <p>${write?'Drag a patient to a nurse or select a patient to edit. ':''}Capacity ${cap()} points per RN${staffingPolicy(ward)?.ratio?' and '+staffingPolicy(ward).ratio+' shared patients':''}. Dedicated care reserves one RN. This simulated plan uses the scheduled roster. It does not confirm bedside presence.</p>
     ${acuityNotice(D,ward,atMinute)}
+    ${californiaCoverageNotice(D,ward,atMinute,new Set(team.map(n=>n.id)).size,'projected')}
     <p class=danger role=alert id=careError></p>
     <div class="offers lanes">${lane(null)}${team.map(lane).join('')}</div>`
 }
