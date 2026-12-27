@@ -1,6 +1,6 @@
 # Shiftline architecture
 
-The static page loads app.css and twenty-five classic scripts in order. JavaScript shares browser scope because existing interactive controls use inline handlers. Serve the entire directory from localhost or HTTPS.
+The static page loads app.css and twenty-six classic scripts in order. JavaScript shares browser scope because existing interactive controls use inline handlers. Serve the entire directory from localhost or HTTPS.
 
 | File | Responsibilities |
 | --- | --- |
@@ -29,6 +29,7 @@ The static page loads app.css and twenty-five classic scripts in order. JavaScri
 | operations-report.js | Aggregate verified coverage, staffing adjustments, report history and CSV |
 | hospital-policy.js | Per-hospital scheduling, pay, clinical, relief and escalation policy settings |
 | shift-priority.js | Effective-dated offer order, competing bids, exceptions and decision history |
+| california-staffing.js | California unit classification, point-in-time numerical floors and below-minimum warnings |
 | start.js | Supply scheduling and clock dependencies, restore selected role, open database and report startup failures |
 
 ## Operational flow
@@ -126,3 +127,7 @@ Run `python tests/hospital_policy.py http://127.0.0.1:3000/` against the local s
 Load shift-priority.js after hospital-policy.js and before start.js. The shared evaluator consumes the existing credential, workforce and work-limit checks. Staffing compares qualified candidates at offer time. Marketplace approvals compare eligible pending bids only where their intervals overlap. Reranking happens immediately before submission. Offer acceptance and handoff check eligibility again without displacing an existing offer for a later applicant.
 
 Run `node tests/shift_priority.cjs` from the project root for deterministic logic checks. Pass a temporary output filename to capture the synthetic snapshot. With a local server, run `python tests/shift_priority.py http://127.0.0.1:3000/` for browser coverage. Also run the staffing, ranking, workforce, work limits, hospital policy and network regressions.
+
+## California staffing ratio regression
+
+Run `python tests/california_staffing.py http://127.0.0.1:3000/` against the local server. The test verifies the single-ratio catalog, a stricter independent staffing requirement, projected and confirmed shortages, the exact recovery time, outpatient review prompts, the optional ED presence check, and schema and reload behavior.

@@ -30,17 +30,18 @@ function staffingReviewTicks(day,u){
 }
 function staffingMinimum(day,u,t,workload,scenario){
   const policy=staffingPolicy(u)
-  if(!policy)return workload
+  const floor=californiaStaffingMinimum(day,u,t,scenario)
+  if(!policy)return Math.max(workload,floor)
   const cases=day.care?.[u]?casesAt(day,u,t):null
   const census=scenario?.census??cases?.length??day.acu[u][0]
   const dedicated=scenario?.dedicated??cases?.filter(p=>p.dedicated).length??0
   const ratio=policy.ratio?dedicated+Math.ceil((census-dedicated)/policy.ratio):0
   const seats=Object.values(policy.mix).reduce((n,count)=>n+count,0)
-  return Math.max(workload,ratio,seats)
+  return Math.max(workload,ratio,seats,floor)
 }
 function protectedStaffingMinimum(day,u,t,workload,scenario){
-  if(!staffingPolicy(u))return workload
-  return Math.max(staffingMinimum(day,u,t,workload,scenario),verifiedReview(day,u,t)?.floor??0)
+  const baseline=staffingMinimum(day,u,t,workload,scenario)
+  return staffingPolicy(u)?Math.max(baseline,verifiedReview(day,u,t)?.floor??0):baseline
 }
 
 // Match each specialty position to a distinct eligible RN. Reassign earlier matches if needed.
@@ -178,11 +179,13 @@ function safeguardsBoard(){
   const history=acuityReviews().filter(r=>r.unitId===db.units[u].id).slice().reverse()
   const gaps=plannedSpecialtyGaps(D,u,atMinute,1860)
   return `<section class="planbar row pad"><label>Safeguard unit <select aria-label="Safeguard unit" onchange="safeguardUnit=+this.value;render()">${units(u)}</select></label>
-    ${timeControls()}${canSetSafeguards()?'<button class=right onclick="editStaffingPolicy(safeguardUnit)">Configure unit policy</button>':''}</section>
+    ${timeControls()}${canSetSafeguards()?'<button class=right onclick="editStaffingPolicy(safeguardUnit)">Configure unit policy</button><button onclick="editCaliforniaUnitType(safeguardUnit)">Map California unit type</button>':''}</section>
     <section class="pad next"><h2>${U[u]} staffing safeguards</h2>
     ${p?`<p>${p.ratio?'Maximum '+p.ratio+' shared patients per RN':'Workload-based RN limit'} · ${p.reviewMinutes} min acuity review interval</p>
       <p>${Object.entries(p.mix).filter(([,n])=>n).map(([skill,n])=>skill+' · '+n).join(' / ')||'No distinct specialty positions required'}</p>
       <p>Staffing requirement now · <b>${required(u,atMinute)} RNs</b></p>${acuityNotice(D,u,atMinute,false)}`:'<p>No synthetic staffing policy configured for this unit.</p>'}
+    ${californiaCoverageNotice(D,u,atMinute,californiaProjectedCount(coverageRoster(D),u,atMinute),'projected')||
+      '<p>California staffing classification is unmapped.</p>'}
     ${p&&mayPlan()?'<button class=primary onclick="recordAcuityReview(safeguardUnit)">Verify current acuity</button>':''}
     ${health&&health.state!=='Current'&&canTrackIncident()?`<button onclick="trackIncident('Acuity review',${u})">Track acuity review</button>`:''}</section>
     ${p?`<section class="pad next"><h2>Projected specialty gaps</h2>${specialtyGapRows(gaps)||'<p>No projected specialty gaps in this window.</p>'}</section>`:''}

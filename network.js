@@ -181,7 +181,8 @@ function hospitalBoard(){
   return `<section class="next pad"><h2>Hospital network</h2><p>${network.sites.reduce((n,s)=>n+s.staff.length,0)} RNs · 24 units · Select a hospital to work on its schedule.</p>
     ${network.sites.map((h,i)=>`<div class="list row"><b>${h.name}</b><small>${h.staff.length} employees · ${h.staff.filter(p=>p.kind==='Float pool').length} in float pool</small><button class=right onclick="navigateSite(${i})">${i===site?'Current site':'Open hospital'}</button></div>`).join('')}</section>
     <section class=next><div class="pad row"><h2>${db.name}</h2><button class=right onclick="go(29)">Hospital policies</button><button onclick="rules()">Staffing rules</button></div>
-    ${db.units.map((x,u)=>`<div class="list row"><b>${U[u]}</b><small>${x.id} · ${esc(x.department)} · Cost center ${esc(x.costCenter)} · ${D.acu[u][0]} patients</small><button class=right onclick="configureUnit(${u})">Edit unit</button></div>`).join('')}</section>`
+    ${db.units.map((x,u)=>`<div class="list row"><b>${U[u]}</b><small>${x.id} · ${esc(x.department)} · Cost center ${esc(x.costCenter)} · ${D.acu[u][0]} patients</small><small>CA · ${californiaUnitRule(u)?.label??'Unmapped'}</small>
+      <button class=right onclick="configureUnit(${u})">Edit unit</button><button onclick="editCaliforniaUnitType(${u})">Map California unit type</button></div>`).join('')}</section>`
 }
 function configureUnit(u){
   const x=db.units[u]

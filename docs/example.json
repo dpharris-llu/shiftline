@@ -5553,7 +5553,8 @@
               "Critical care": 1,
               "Pediatric care": 0
             }
-          }
+          },
+          "californiaUnitType": "telemetry"
         },
         {
           "id": "H1-U2",

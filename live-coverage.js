@@ -198,10 +198,15 @@ function liveBoard(){
   const waiting=[...cur.checked].filter(id=>!cur.confirmed.has(id))
   const currentMix=specialtyShortages(u,cur.confirmed)
   const visits=indexLiveVisits(D)
-  const elapsedMix=specialtyWindows(u,liveCoverageTicks(D,u,from,t),at=>liveRosterAt(D,u,at,visits).confirmed)
+  const ticks=liveCoverageTicks(D,u,from,t)
+  const elapsedMix=specialtyWindows(u,ticks,at=>liveRosterAt(D,u,at,visits).confirmed)
+  const stateGaps=californiaShortages(D,u,ticks,at=>liveRosterAt(D,u,at,visits).confirmed.size)
+  const statePresence=db.units[u].californiaUnitType==='emergency'?
+    [...cur.checked].filter(id=>!credentialIssue(employee(id),u,date,t+1)).length:undefined
   return filters+actions+`<div class=metrics>${metrics.map(([label,value])=>`<section>${label}<b>${value}</b></section>`).join('')}</div>
     <section class="pad next"><h2>${U[u]} · ${tm(t)}</h2>
     ${acuityNotice(D,u,t)}
+    ${californiaCoverageNotice(D,u,t,cur.confirmed.size,'confirmed',statePresence)}
     ${cur.short&&canTrackIncident()?`<button onclick="trackIncident('Live RN shortage',${u})">Track live gap</button>`:''}
     ${currentMix.map(({skill,n})=>`<div class="row shortage"><span>${skill} · ${n} RN short now</span>
       ${canTrackIncident()?`<button class=link onclick="trackIncident('Live specialty shortage',${u},undefined,undefined,'${skill}')">Track live specialty gap</button>`:''}</div>`).join('')}
@@ -210,6 +215,7 @@ function liveBoard(){
     <section class="pad next"><div class=row><h2>Elapsed coverage gaps</h2>
       <label>From <input type=time aria-label="Gap history from" value="${wall(liveFrom)}" onchange="setLiveFrom(this.value)"></label></div>
       <p>${amount(shortages)} RN-min short · ${tm(from)}–${tm(t)}</p>
+      ${californiaGapList(stateGaps,'Elapsed intervals below California minimum')}
       ${elapsedMix.length?`<h3>Elapsed specialty gaps</h3>${specialtyGapRows(elapsedMix,date,false)}`:''}
       ${shortages.map(g=>`<div class=list>${tm(g.a)}–${tm(g.b)} · ${g.n} RN short · ${(g.b-g.a)*g.n} RN-min</div>`).join('')||
         '<p>No elapsed gaps in this window.</p>'}

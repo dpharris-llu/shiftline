@@ -246,6 +246,7 @@ Action counts and latest updates are derived at render time. Open routes to coor
 | 4 · releases 3.18–3.19 | Optional Hospital.payrollBatches, Hospital.demandAdjustments and Hospital.operationsReports default to empty histories. Punch unit 8 now represents Transit. Earlier unit punches and prior schema-4 data keep their existing IDs and meaning. |
 | 4 · configurable hospital policy | Optional Hospital.hospitalPolicy, Unit.requiredCards, Unit.highAcuityAfter, Incident.route, and PayrollBatch revision and premium fields. Absent fields use the previous demo behavior. |
 | 4 · shift priority | Optional nurse seniority, home unit, weekly target, hospital priority revisions and decision history. Priority defaults to off. Existing records require no migration. |
+| 4 · California staffing classification | Optional Unit.californiaUnitType. Unmapped units preserve prior calculations. Mapped single-ratio units add the applicable California floor. |
 
 For future changes, update this dictionary, the schema and fixture in the same commit. Record defaults, migrations and effects on older data. Verify a fresh load, an upgraded record and a save/reload. A breaking change needs explicit migration and recovery instructions before deployment.
 
@@ -483,3 +484,7 @@ Schema 4 adds optional fields. Existing hospitals use their existing ranking unt
 - Nurse.homeUnit stores a stable qualified unit ID. Nurse.targetMinutes stores a weekly target in quarter-hour increments. Nurse.seniorityDate is optional. These profile attributes are current settings. The priority rules apply hospital-wide.
 - StaffingEvent.priorityDecision on an offer and Request.priorityDecision on an approved pickup capture the rule, selected and first candidates, order, facts, actor, time and any exception reason. The marketplace records a decisive interval when bids overlap. These fields describe the decision at that time. Subsequent edits do not rewrite its history.
 - The priority panel is visible to Nurse Managers, Central Staffing Coordinators and House Supervisors. The data lives in the synthetic local demo. Real deployment requires access controls and a retention policy for employment records.
+
+## California staffing classification
+
+`Unit.californiaUnitType` selects a licensed service classification from the [California staffing catalog](california-staffing.md). It is an explicit per-unit setting. Its value is independent of the display name, qualifications, and local synthetic staffing policy. Single-ratio classifications add a point-in-time headcount floor and a maximum patient count for each draft nurse assignment. Review-only classifications identify the missing service-specific evidence. Changing the current mapping updates calculations using current records. Existing saved reports retain their captured totals. A dated regulatory policy history and authoritative licence and patient-assignment feeds are future work.
