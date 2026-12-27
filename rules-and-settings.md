@@ -43,3 +43,13 @@ The target behavior is to scope settings by hospital or unit, record who changed
 | Coverage evidence, access, and retention | The demo uses manual unit check-in and care acceptance, simulated roles, browser-local storage, and simulated delivery. | Record demo events in **Live coverage** and **Staffing requests**. **Pending:** approved presence and handoff evidence sources, role-to-user and facility assignments, retention periods, and external delivery settings. |
 
 See the [data dictionary](docs/data-model.md) for storage and compatibility and the [detailed requirements](docs/handoff/Nursing-GFR-Detailed.pdf) for hospital policy owners and acceptance cases.
+
+## Shift assignment priority
+
+As Nurse Manager, choose **Hospital policies → Edit shift priority**. Select a date, clause, enforcement mode, group order and tie-breaker. Set each nurse’s seniority date, qualified home unit and weekly target under **Nurses → Edit**. The sample policy starts off.
+
+An active policy replaces the usual cost and staffing comparisons for ordering. Existing eligibility checks still apply. Transfers and travelers have dedicated groups. Other candidates fall into additional overtime if the shift adds overtime under the payroll threshold or hospital work limits. Next, a home-unit nurse below their target at the start of the comparison qualifies for the home group. Others use employment type. The target is a preference, not an hours cap. Each nurse belongs to one group. Reordering groups changes their precedence.
+
+Within a group use seniority or fewer combined weekly duty minutes first, followed by the other criterion and finally employee ID. Missing dates sort last on date comparisons. The staffing week includes past and future rostered work. A decline removes the nurse from further offers for that request while priority is active.
+
+**Follow order** requires the highest-ranked available candidate. With multiple marketplace slots, a bid must rank within the remaining capacity throughout the requested interval. **Manager may override** requires a separate reason for an out-of-order award. This never bypasses a clinical or work-limit block. Open **Why this order?** to inspect the ranking. Offer decisions appear under History and pickup decisions under Approvals. Self-scheduling, direct roster edits and shift swaps are outside this policy.
