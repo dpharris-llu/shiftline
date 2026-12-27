@@ -15,7 +15,10 @@
           "specialties": [
             "Telemetry interpretation",
             "Critical care"
-          ]
+          ],
+          "seniorityDate": "2015-04-01",
+          "targetMinutes": 2160,
+          "homeUnit": "H1-U1"
         },
         {
           "n": "James Wilson",
@@ -8973,7 +8976,26 @@
           "basePoints": 1,
           "extraPoints": 1
         }
-      }
+      },
+      "shiftPriorities": [
+        {
+          "version": 1,
+          "effective": "2026-12-01",
+          "mode": "exception",
+          "order": [
+            "home",
+            "part",
+            "regular",
+            "pool",
+            "perDiem",
+            "extra",
+            "agency",
+            "move"
+          ],
+          "tie": "seniority",
+          "clause": "Sample § 6.1"
+        }
+      ]
     },
     {
       "staff": [

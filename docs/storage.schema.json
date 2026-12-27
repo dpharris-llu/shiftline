@@ -127,6 +127,19 @@
           "items": {
             "$ref": "#/$defs/RNSpecialty"
           }
+        },
+        "seniorityDate": {
+          "type": "string",
+          "format": "date"
+        },
+        "homeUnit": {
+          "type": "string"
+        },
+        "targetMinutes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10080,
+          "multipleOf": 15
         }
       }
     },
@@ -475,6 +488,9 @@
         },
         "workApproval": {
           "$ref": "#/$defs/WorkApproval"
+        },
+        "priorityDecision": {
+          "$ref": "#/$defs/PriorityDecision"
         }
       }
     },
@@ -1030,6 +1046,12 @@
               "uniqueItems": false
             }
           }
+        },
+        "shiftPriorities": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ShiftPriority"
+          }
         }
       }
     },
@@ -1108,6 +1130,9 @@
             "string",
             "null"
           ]
+        },
+        "priorityDecision": {
+          "$ref": "#/$defs/PriorityDecision"
         }
       },
       "required": [
@@ -3023,6 +3048,209 @@
               "minimum": 420,
               "maximum": 1860
             }
+          }
+        }
+      }
+    },
+    "ShiftPriority": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "effective",
+        "mode",
+        "tie",
+        "clause",
+        "order"
+      ],
+      "properties": {
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "effective": {
+          "type": "string",
+          "format": "date"
+        },
+        "mode": {
+          "enum": [
+            "off",
+            "strict",
+            "exception"
+          ]
+        },
+        "tie": {
+          "enum": [
+            "seniority",
+            "hours"
+          ]
+        },
+        "clause": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "order": {
+          "type": "array",
+          "minItems": 8,
+          "maxItems": 8,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "home",
+              "part",
+              "regular",
+              "pool",
+              "perDiem",
+              "extra",
+              "agency",
+              "move"
+            ]
+          }
+        }
+      }
+    },
+    "PriorityCandidate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "employeeId",
+        "name",
+        "group",
+        "minutes",
+        "addedOT",
+        "seniorityDate",
+        "targetMinutes",
+        "homeUnit",
+        "kind"
+      ],
+      "properties": {
+        "employeeId": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "group": {
+          "enum": [
+            "home",
+            "part",
+            "regular",
+            "pool",
+            "perDiem",
+            "extra",
+            "agency",
+            "move"
+          ]
+        },
+        "minutes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "addedOT": {
+          "type": "boolean"
+        },
+        "seniorityDate": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "targetMinutes": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10080
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "homeUnit": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "kind": {
+          "enum": [
+            "Full-time",
+            "Part-time",
+            "Per diem",
+            "Traveler",
+            "Float pool"
+          ]
+        }
+      }
+    },
+    "PriorityDecision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "policy",
+        "selected",
+        "first",
+        "position",
+        "count",
+        "actor",
+        "at",
+        "reason",
+        "ranked"
+      ],
+      "properties": {
+        "policy": {
+          "$ref": "#/$defs/ShiftPriority"
+        },
+        "selected": {
+          "$ref": "#/$defs/PriorityCandidate"
+        },
+        "first": {
+          "$ref": "#/$defs/PriorityCandidate"
+        },
+        "position": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "actor": {
+          "type": "string"
+        },
+        "at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "reason": {
+          "type": "string",
+          "maxLength": 150
+        },
+        "contestedAt": {
+          "type": "integer",
+          "minimum": 420,
+          "maximum": 1859
+        },
+        "openings": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "ranked": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/PriorityCandidate"
           }
         }
       }
