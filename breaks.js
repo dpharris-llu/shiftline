@@ -73,12 +73,8 @@ function scheduleBreaks(){
     }
     for(const tour of tours){
       const first=tour[0].a,end=tour.at(-1).b,duration=end-first
-      const patterns=[]
-      if(duration>=240)patterns.push(['Rest',105,15])
-      if(duration>=360)patterns.push(['Meal',240,30])
-      if(duration>=480)patterns.push(['Rest',390,15])
-      if(duration>=660)patterns.push(['Rest',570,15])
-      for(const [type,offset,minutes] of patterns){
+      for(const {type,threshold,offset,duration:minutes} of hospitalPolicy('breaks')){
+        if(duration<threshold)continue
         const target=first+offset
         const x=tour.find(y=>y.u!==8&&target>=y.a&&target+minutes<=y.b)
           ||tour.find(y=>y.u!==8&&y.a>=target&&y.b-y.a>=minutes)

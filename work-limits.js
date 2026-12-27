@@ -91,7 +91,7 @@ function workAssessment(edits,drafts=new Map()){
       const absolute=x=>({a:absoluteMinute(d,x.a),b:absoluteMinute(d,x.b)})
       beforeTours.push(...prior.duty.map(absolute));afterTours.push(...next.duty.map(absolute))
       beforeDays.set(d,prior.duty.length>0);afterDays.set(d,next.duty.length>0)
-      const week=monday(d)
+      const week=weekStartDay(d)
       const totals=weeks.get(week)??{before:0,after:0}
       totals.before+=prior.minutes;totals.after+=next.minutes;weeks.set(week,totals)
 
@@ -111,7 +111,7 @@ function workAssessment(edits,drafts=new Map()){
     for(const [week,{before,after}] of weeks){
       if(before===after)continue
       addApproval(result,worker.id,week,'week',before,after,policy.weekly)
-      const cost=m=>rateFor(worker.kind)*(m+0.5*Math.max(0,m-2400))/60
+      const cost=m=>rateFor(worker.kind)*(m+payrollPremium()*Math.max(0,m-payrollThreshold()))/60
       result.cost+=cost(after)-cost(before)
     }
     const prior=mergeDuty(beforeTours),next=mergeDuty(afterTours)
@@ -151,7 +151,7 @@ function workSummary(review){
   if(!review||!review.blocks.length&&!review.items.length)return ''
   return `${review.blocks.map(x=>`<p class=danger>${esc(x)}</p>`).join('')}
     ${review.items.map(x=>`<p><b>${x.minutes} min require manager approval</b> · ${nurseName(x.employeeId)} · ${x.period==='week'?'Week of ':''}${pretty(x.d)} · ${workHours(x.before)} → ${workHours(x.after)} · ${workHours(x.limit)} threshold</p>`).join('')}
-    ${review.items.length&&canSeeWorkCost()?`<p>Estimated change in weekly labor cost · ${usd(review.cost)}. The model uses a weekly premium above 40 hours.</p>`:''}`
+    ${review.items.length&&canSeeWorkCost()?`<p>Estimated change in weekly labor cost · ${usd(review.cost)}. The model uses a weekly premium above ${payHours(payrollThreshold())} hours.</p>`:''}`
 }
 function workReason(){
   return '<label>Work-limit exception reason<input name=workReason maxlength=150 placeholder="Synthetic reason" required></label>'
@@ -183,7 +183,7 @@ function editWorkPolicy(){
     <div class=pair>${input('rest','Minimum rest (min)',0,1440)}${input('continuous','Maximum continuous duty (min)',1,2880)}</div>
     <div class=pair>${input('daily','Daily approval after (min)',0,1440)}${input('weekly','Weekly approval after (min)',0,10080)}</div>
     ${input('consecutive','Maximum consecutive staffing dates',1,31)}
-    <p>Applies across units at this hospital. Workdays begin at 07:00 and weeks begin Monday.</p>`,v=>{
+    <p>Applies across units at this hospital. Workdays begin at 07:00 and weeks begin ${policyWeekdays[hospitalPolicy('scheduling').weekStart]}.</p>`,v=>{
     const limits={rest:1440,continuous:2880,daily:1440,weekly:10080,consecutive:31}
     const values=Object.fromEntries(Object.keys(limits).map(key=>[key,Number(v[key])]))
     if(Object.entries(values).some(([key,n])=>!v[key]||!Number.isInteger(n)||n<(['continuous','consecutive'].includes(key)?1:0)||n>limits[key]))

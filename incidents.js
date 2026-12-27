@@ -22,7 +22,9 @@ function deliverIncident(r,recipient=r.owner,actor=identity(role),now=Date.now()
   incidentEvent(r,'Delivered',{recipient},actor,now)
 }
 function nextIncidentOwner(r){
-  return r.owner.role===5?null:incidentOwner(r.owner.role===3?5:3)
+  if(!r.route)return r.owner.role===5?null:incidentOwner(r.owner.role===3?5:3)
+  const next=r.route[r.route.indexOf(r.owner.role)+1]
+  return next===undefined?null:incidentOwner(next)
 }
 function escalateIncident(r,note,actor=identity(role),now=Date.now()){
   const next=nextIncidentOwner(r)
@@ -37,7 +39,7 @@ function escalateIncident(r,note,actor=identity(role),now=Date.now()){
   deliverIncident(r,next,actor,now)
 }
 function pendingIncidentDeadline(r){
-  return incidentOpen(r)&&!(r.owner.role===5&&r.history.some(h=>h.kind==='Overdue'))
+  return incidentOpen(r)&&!(!nextIncidentOwner(r)&&r.history.some(h=>h.kind==='Overdue'))
 }
 function refreshIncidentDeadline(){
   clearTimeout(incidentTimer)
@@ -112,15 +114,18 @@ function trackIncident(kind,u,a=atMinute,b,skill){
   newIncident(draft,evidence,urgent)
 }
 function newIncident(draft,evidence,urgent,note){
-  const now=Date.now(),responseMinutes=urgent?15:60
-  const r={...draft,id:uuid(),severity:urgent?'Urgent':'Routine',status:'Open',responseMinutes,
-    owner:incidentOwner(urgent?2:0),deadline:incidentDue(now,responseMinutes),reportedBy:incidentReporter(),openedAt:new Date(now).toISOString(),
+  const now=Date.now(),policy=hospitalPolicy('escalation')
+  const responseMinutes=urgent?policy.urgentMinutes:policy.routineMinutes
+  const first=urgent?policy.urgentOwner:policy.routineOwner
+  const route=[...new Set([first,policy.backup,policy.final])]
+  const r={...draft,id:uuid(),severity:urgent?'Urgent':'Routine',status:'Open',responseMinutes,route,
+    owner:incidentOwner(first),deadline:incidentDue(now,responseMinutes),reportedBy:incidentReporter(),openedAt:new Date(now).toISOString(),
     initialEvidence:evidence,latestEvidence:evidence,history:[]}
   const details={evidence}
   if(note)details.note=note
   incidentEvent(r,'Opened',details)
   deliverIncident(r)
-  if(incidentTypes[r.kind]==='live')deliverIncident(r,incidentOwner(3))
+  if(incidentTypes[r.kind]==='live'&&policy.liveCopy>=0&&policy.liveCopy!==first)deliverIncident(r,incidentOwner(policy.liveCopy))
   db.incidents??=[]
   db.incidents.unshift(r)
   selectedIncident=r.id

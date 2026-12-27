@@ -129,3 +129,7 @@ button.caseRow:disabled{opacity:1}
 .upcoming-shift{display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left}
 .upcoming-shift small{display:block;margin-top:4px}
 .upcoming-shift svg{flex-shrink:0}
+
+.priorityReview{margin:12px 0;padding:12px 14px;border-left:4px solid #168379;border-radius:6px;background:rgba(22,131,121,.08);overflow-wrap:anywhere}
+.priorityReview p{margin:6px 0}
+.priorityReview small{display:block;line-height:1.5}

@@ -1,6 +1,6 @@
 # Shiftline architecture
 
-The static page loads app.css and twenty-two classic scripts in order. JavaScript shares browser scope because existing interactive controls use inline handlers. Serve the entire directory from localhost or HTTPS.
+The static page loads app.css and twenty-seven classic scripts in order. JavaScript shares browser scope because existing interactive controls use inline handlers. Serve the entire directory from localhost or HTTPS.
 
 | File | Responsibilities |
 | --- | --- |
@@ -25,6 +25,11 @@ The static page loads app.css and twenty-two classic scripts in order. JavaScrip
 | safeguards.js | Per-unit ratio and specialty policies, distinct-RN matching, verified acuity floors and review workflow |
 | incident-evidence.js | Projected and live shortage evidence, acuity verification state and exact RN-minute calculations |
 | incidents.js | Local incident routing, named owners, deadline monitoring, notifications, acknowledgment and evidence-based closure |
+| payroll.js | Punch-based ledger, payable intervals, synthetic earning lines, batch review, export and corrections |
+| operations-report.js | Aggregate verified coverage, staffing adjustments, report history and CSV |
+| hospital-policy.js | Per-hospital scheduling, pay, clinical, relief and escalation policy settings |
+| shift-priority.js | Effective-dated offer order, competing bids, exceptions and decision history |
+| california-staffing.js | California unit classification, point-in-time numerical floors and below-minimum warnings |
 | about.js | About page and shared navigation entry for all demo roles |
 | start.js | Supply scheduling and clock dependencies, restore selected role, open database and report startup failures |
 
@@ -109,3 +114,21 @@ Run `python tests/safeguards.py http://127.0.0.1:3000/` against the same server.
 ## Incident regression
 
 Run `python tests/incidents.py http://127.0.0.1:3000/` against the same server. It verifies 25 uncovered RN-minutes across two deficit levels and a later surplus, acknowledgment and estimated arrival without closure, linked staffing requests, verified resolution, failed delivery and backup routing with a stable incident ID, time-based escalation after acknowledgment, stale acuity verification, reload, schema conformance and mobile width.
+
+## Payroll and reporting regression
+
+Run `python tests/releases_318_319.py http://127.0.0.1:3000/` against the same local server. The test exercises pending CSV, the T14.1 690-minute allocation, T14.2 rejected-line retry, a linked reallocation, weekly premium separation, an audited missing clock-out, verified zero demand, the rejected override and its history, a bounded increase, saved as-known results, aggregate CSV, the T11.1 exact overlap boundary, the T11.2 overnight pickup remainder, reload, mobile width and schema validation. Use `--fixture` to add the two releases’ synthetic records to the existing example. The previous suites remain the evidence for their individual workbook cases.
+
+## Hospital policy regression
+
+Run `python tests/hospital_policy.py http://127.0.0.1:3000/` against the local server. It checks that policy saves affect clinical demand, payroll, scheduling defaults and incident routing, and validates the saved snapshot, isolation by hospital, read-only roles and reload behavior.
+
+## Assignment priority
+
+Load shift-priority.js after hospital-policy.js and before start.js. The shared evaluator consumes the existing credential, workforce and work-limit checks. Staffing compares qualified candidates at offer time. Marketplace approvals compare eligible pending bids only where their intervals overlap. Reranking happens immediately before submission. Offer acceptance and handoff check eligibility again without displacing an existing offer for a later applicant.
+
+Run `node tests/shift_priority.cjs` from the project root for deterministic logic checks. Pass a temporary output filename to capture the synthetic snapshot. With a local server, run `python tests/shift_priority.py http://127.0.0.1:3000/` for browser coverage. Also run the staffing, ranking, workforce, work limits, hospital policy and network regressions.
+
+## California staffing ratio regression
+
+Run `python tests/california_staffing.py http://127.0.0.1:3000/` against the local server. The test verifies the single-ratio catalog, a stricter independent staffing requirement, projected and confirmed shortages, the exact recovery time, outpatient review prompts, the optional ED presence check, and schema and reload behavior.

@@ -127,6 +127,19 @@
           "items": {
             "$ref": "#/$defs/RNSpecialty"
           }
+        },
+        "seniorityDate": {
+          "type": "string",
+          "format": "date"
+        },
+        "homeUnit": {
+          "type": "string"
+        },
+        "targetMinutes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10080,
+          "multipleOf": 15
         }
       }
     },
@@ -259,7 +272,7 @@
         "u": {
           "type": "integer",
           "minimum": 0,
-          "maximum": 7
+          "maximum": 8
         },
         "t": {
           "type": "integer",
@@ -307,6 +320,29 @@
         "at": {
           "type": "string",
           "pattern": "^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d$"
+        },
+        "correction": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "reason",
+            "actor",
+            "at"
+          ],
+          "properties": {
+            "reason": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 150
+            },
+            "actor": {
+              "type": "string"
+            },
+            "at": {
+              "type": "string",
+              "format": "date-time"
+            }
+          }
         }
       }
     },
@@ -452,6 +488,9 @@
         },
         "workApproval": {
           "$ref": "#/$defs/WorkApproval"
+        },
+        "priorityDecision": {
+          "$ref": "#/$defs/PriorityDecision"
         }
       }
     },
@@ -479,6 +518,46 @@
         },
         "staffingPolicy": {
           "$ref": "#/$defs/UnitStaffingPolicy"
+        },
+        "requiredCards": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "RN",
+              "BLS",
+              "ACLS"
+            ]
+          },
+          "minItems": 0,
+          "maxItems": 3,
+          "uniqueItems": true
+        },
+        "highAcuityAfter": {
+          "type": "boolean"
+        },
+        "californiaUnitType": {
+          "enum": [
+            "critical",
+            "nicu",
+            "operating",
+            "labor",
+            "antepartum",
+            "couplets",
+            "postpartum",
+            "perinatal",
+            "pediatric",
+            "pacu",
+            "emergency",
+            "stepdown",
+            "telemetry",
+            "medsurg",
+            "specialty",
+            "psychiatric",
+            "primaryClinic",
+            "surgeryCenter",
+            "dialysisClinic",
+            "outpatient"
+          ]
         }
       }
     },
@@ -698,6 +777,305 @@
           "items": {
             "$ref": "#/$defs/Incident"
           }
+        },
+        "payrollBatches": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/PayrollBatch"
+          }
+        },
+        "demandAdjustments": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/DemandAdjustment"
+          }
+        },
+        "operationsReports": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/OperationsReport"
+          }
+        },
+        "hospitalPolicy": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "revision"
+          ],
+          "properties": {
+            "revision": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "scheduling": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "floatTravel",
+                "publicationHours",
+                "weekStart",
+                "swapLimit",
+                "rank"
+              ],
+              "properties": {
+                "floatTravel": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 120
+                },
+                "publicationHours": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 168
+                },
+                "weekStart": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 6
+                },
+                "swapLimit": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 10080
+                },
+                "rank": {
+                  "type": "array",
+                  "items": {
+                    "enum": [
+                      "ot",
+                      "handoffs",
+                      "daily",
+                      "pool",
+                      "transfer",
+                      "preferred",
+                      "weekly"
+                    ]
+                  },
+                  "minItems": 7,
+                  "maxItems": 7,
+                  "uniqueItems": true
+                },
+                "reportShiftChange": {
+                  "type": "integer",
+                  "minimum": 421,
+                  "maximum": 1859
+                }
+              }
+            },
+            "payroll": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "threshold",
+                "premiumPercent",
+                "paidTravel",
+                "meal",
+                "travelCenter",
+                "rates"
+              ],
+              "properties": {
+                "threshold": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 10080
+                },
+                "premiumPercent": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 300
+                },
+                "paidTravel": {
+                  "type": "boolean"
+                },
+                "meal": {
+                  "enum": [
+                    "paid",
+                    "unpaid",
+                    "relief"
+                  ]
+                },
+                "travelCenter": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 36
+                },
+                "rates": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "Full-time",
+                    "Part-time",
+                    "Per diem",
+                    "Traveler",
+                    "Float pool"
+                  ],
+                  "properties": {
+                    "Full-time": {
+                      "type": "number",
+                      "minimum": 1,
+                      "maximum": 1000
+                    },
+                    "Part-time": {
+                      "type": "number",
+                      "minimum": 1,
+                      "maximum": 1000
+                    },
+                    "Per diem": {
+                      "type": "number",
+                      "minimum": 1,
+                      "maximum": 1000
+                    },
+                    "Traveler": {
+                      "type": "number",
+                      "minimum": 1,
+                      "maximum": 1000
+                    },
+                    "Float pool": {
+                      "type": "number",
+                      "minimum": 1,
+                      "maximum": 1000
+                    }
+                  }
+                }
+              }
+            },
+            "escalation": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "routineMinutes",
+                "urgentMinutes",
+                "routineOwner",
+                "urgentOwner",
+                "backup",
+                "final",
+                "liveCopy"
+              ],
+              "properties": {
+                "routineMinutes": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 1440
+                },
+                "urgentMinutes": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 1440
+                },
+                "routineOwner": {
+                  "enum": [
+                    0,
+                    1,
+                    2,
+                    3,
+                    5
+                  ]
+                },
+                "urgentOwner": {
+                  "enum": [
+                    0,
+                    1,
+                    2,
+                    3,
+                    5
+                  ]
+                },
+                "backup": {
+                  "enum": [
+                    0,
+                    1,
+                    2,
+                    3,
+                    5
+                  ]
+                },
+                "final": {
+                  "enum": [
+                    0,
+                    1,
+                    2,
+                    3,
+                    5
+                  ]
+                },
+                "liveCopy": {
+                  "enum": [
+                    -1,
+                    0,
+                    1,
+                    2,
+                    3,
+                    5
+                  ]
+                }
+              }
+            },
+            "clinical": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "basePoints",
+                "extraPoints"
+              ],
+              "properties": {
+                "basePoints": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 4
+                },
+                "extraPoints": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 4
+                }
+              }
+            },
+            "breaks": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "type",
+                  "threshold",
+                  "offset",
+                  "duration"
+                ],
+                "properties": {
+                  "type": {
+                    "enum": [
+                      "Rest",
+                      "Meal"
+                    ]
+                  },
+                  "threshold": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 1440
+                  },
+                  "offset": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 1439
+                  },
+                  "duration": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 180
+                  }
+                }
+              },
+              "minItems": 0,
+              "maxItems": 8,
+              "uniqueItems": false
+            }
+          }
+        },
+        "shiftPriorities": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ShiftPriority"
+          }
         }
       }
     },
@@ -776,6 +1154,9 @@
             "string",
             "null"
           ]
+        },
+        "priorityDecision": {
+          "$ref": "#/$defs/PriorityDecision"
         }
       },
       "required": [
@@ -2235,6 +2616,665 @@
           "minItems": 1,
           "items": {
             "$ref": "#/$defs/IncidentEvent"
+          }
+        },
+        "route": {
+          "type": "array",
+          "items": {
+            "enum": [
+              0,
+              1,
+              2,
+              3,
+              5
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 3,
+          "uniqueItems": true
+        }
+      }
+    },
+    "PayrollAttempt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "costCenter",
+        "rev",
+        "state",
+        "reason",
+        "actor",
+        "at"
+      ],
+      "properties": {
+        "costCenter": {
+          "type": "string"
+        },
+        "rev": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "state": {
+          "enum": [
+            "Pending",
+            "Accepted",
+            "Rejected"
+          ]
+        },
+        "reason": {
+          "type": "string"
+        },
+        "actor": {
+          "type": "string"
+        },
+        "at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "PayrollLine": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "key",
+        "tourId",
+        "workedUnit",
+        "code",
+        "minutes",
+        "premiumMinutes",
+        "segments",
+        "attempts"
+      ],
+      "properties": {
+        "key": {
+          "type": "string"
+        },
+        "tourId": {
+          "type": "string"
+        },
+        "workedUnit": {
+          "type": "string"
+        },
+        "code": {
+          "enum": [
+            "BASE",
+            "TRAVEL",
+            "MEAL_REVIEW",
+            "OT_PREMIUM",
+            "PAID_MEAL"
+          ]
+        },
+        "minutes": {
+          "type": "integer",
+          "minimum": -1440,
+          "maximum": 1440
+        },
+        "segments": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "a",
+              "b",
+              "source"
+            ],
+            "properties": {
+              "a": {
+                "type": "integer",
+                "minimum": 420,
+                "maximum": 1860
+              },
+              "b": {
+                "type": "integer",
+                "minimum": 420,
+                "maximum": 1860
+              },
+              "source": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "minItems": 2,
+                "maxItems": 2
+              }
+            }
+          },
+          "minItems": 1
+        },
+        "attempts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/PayrollAttempt"
+          },
+          "minItems": 1
+        },
+        "premiumMinutes": {
+          "type": "integer",
+          "minimum": -1440,
+          "maximum": 1440
+        }
+      }
+    },
+    "PayrollBatch": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "d",
+        "employeeId",
+        "homeUnitId",
+        "profile",
+        "policy",
+        "rate",
+        "planned",
+        "lines"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "d": {
+          "type": "string",
+          "format": "date"
+        },
+        "employeeId": {
+          "type": "string"
+        },
+        "homeUnitId": {
+          "type": "string"
+        },
+        "profile": {
+          "enum": [
+            "Full-time",
+            "Part-time",
+            "Per diem",
+            "Traveler",
+            "Float pool"
+          ]
+        },
+        "policy": {
+          "const": "demo-base-v1"
+        },
+        "rate": {
+          "type": "number",
+          "minimum": 0
+        },
+        "planned": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "lines": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/PayrollLine"
+          },
+          "minItems": 1
+        },
+        "corrects": {
+          "type": "string"
+        },
+        "policyRevision": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "premiumPercent": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 300
+        }
+      }
+    },
+    "DemandAdjustment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "d",
+        "unitId",
+        "a",
+        "b",
+        "requested",
+        "floor",
+        "approved",
+        "outcome",
+        "reason",
+        "note",
+        "actor",
+        "at",
+        "rule"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "d": {
+          "type": "string",
+          "format": "date"
+        },
+        "unitId": {
+          "type": "string"
+        },
+        "a": {
+          "type": "integer",
+          "minimum": 420,
+          "maximum": 1860
+        },
+        "b": {
+          "type": "integer",
+          "minimum": 420,
+          "maximum": 1860
+        },
+        "requested": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "floor": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "approved": {
+          "type": "boolean"
+        },
+        "outcome": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string"
+        },
+        "note": {
+          "type": "string"
+        },
+        "actor": {
+          "type": "string"
+        },
+        "at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "rule": {
+          "const": "shiftline-coverage-v1"
+        },
+        "decision": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "floor",
+            "actor",
+            "at",
+            "outcome"
+          ],
+          "properties": {
+            "floor": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "actor": {
+              "type": "string"
+            },
+            "at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "outcome": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "OperationsReport": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "actor",
+        "d",
+        "unitId",
+        "shift",
+        "until",
+        "at",
+        "zone",
+        "rule",
+        "rows"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "actor": {
+          "type": "string"
+        },
+        "d": {
+          "type": "string",
+          "format": "date"
+        },
+        "unitId": {
+          "type": "string"
+        },
+        "shift": {
+          "enum": [
+            "Day shift",
+            "Night shift",
+            "Full staffing day"
+          ]
+        },
+        "until": {
+          "type": "integer",
+          "minimum": 420,
+          "maximum": 1860
+        },
+        "at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "zone": {
+          "type": "string"
+        },
+        "rule": {
+          "const": "shiftline-coverage-v1"
+        },
+        "rows": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "unitId",
+              "unit",
+              "costCenter",
+              "verified",
+              "unknown",
+              "required",
+              "covered",
+              "short",
+              "missed",
+              "planned",
+              "worked",
+              "float",
+              "plannedCents",
+              "approvedCents"
+            ],
+            "properties": {
+              "unitId": {
+                "type": "string"
+              },
+              "unit": {
+                "type": "string"
+              },
+              "costCenter": {
+                "type": "string"
+              },
+              "verified": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "unknown": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "required": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "covered": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "short": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "missed": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "planned": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "worked": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "float": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "plannedCents": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "approvedCents": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          },
+          "minItems": 1
+        },
+        "window": {
+          "type": "object",
+          "required": [
+            "a",
+            "b"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "a": {
+              "type": "integer",
+              "minimum": 420,
+              "maximum": 1860
+            },
+            "b": {
+              "type": "integer",
+              "minimum": 420,
+              "maximum": 1860
+            }
+          }
+        }
+      }
+    },
+    "ShiftPriority": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "effective",
+        "mode",
+        "tie",
+        "clause",
+        "order"
+      ],
+      "properties": {
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "effective": {
+          "type": "string",
+          "format": "date"
+        },
+        "mode": {
+          "enum": [
+            "off",
+            "strict",
+            "exception"
+          ]
+        },
+        "tie": {
+          "enum": [
+            "seniority",
+            "hours"
+          ]
+        },
+        "clause": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "order": {
+          "type": "array",
+          "minItems": 8,
+          "maxItems": 8,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "home",
+              "part",
+              "regular",
+              "pool",
+              "perDiem",
+              "extra",
+              "agency",
+              "move"
+            ]
+          }
+        }
+      }
+    },
+    "PriorityCandidate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "employeeId",
+        "name",
+        "group",
+        "minutes",
+        "addedOT",
+        "seniorityDate",
+        "targetMinutes",
+        "homeUnit",
+        "kind"
+      ],
+      "properties": {
+        "employeeId": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "group": {
+          "enum": [
+            "home",
+            "part",
+            "regular",
+            "pool",
+            "perDiem",
+            "extra",
+            "agency",
+            "move"
+          ]
+        },
+        "minutes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "addedOT": {
+          "type": "boolean"
+        },
+        "seniorityDate": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "targetMinutes": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10080
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "homeUnit": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "kind": {
+          "enum": [
+            "Full-time",
+            "Part-time",
+            "Per diem",
+            "Traveler",
+            "Float pool"
+          ]
+        }
+      }
+    },
+    "PriorityDecision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "policy",
+        "selected",
+        "first",
+        "position",
+        "count",
+        "actor",
+        "at",
+        "reason",
+        "ranked"
+      ],
+      "properties": {
+        "policy": {
+          "$ref": "#/$defs/ShiftPriority"
+        },
+        "selected": {
+          "$ref": "#/$defs/PriorityCandidate"
+        },
+        "first": {
+          "$ref": "#/$defs/PriorityCandidate"
+        },
+        "position": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "actor": {
+          "type": "string"
+        },
+        "at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "reason": {
+          "type": "string",
+          "maxLength": 150
+        },
+        "contestedAt": {
+          "type": "integer",
+          "minimum": 420,
+          "maximum": 1859
+        },
+        "openings": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "ranked": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/PriorityCandidate"
           }
         }
       }

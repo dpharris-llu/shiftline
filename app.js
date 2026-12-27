@@ -42,6 +42,7 @@ const roles=[
 tabs.push('Overview','My schedule')
 let role=0
 function switchRole(id){
+  reportSnapshot=''
   document.body.classList.remove('drawer')
   queueFilter='All';filterUnit=-1;filterStaff=-1
   cardSearch='';cardFilter='All';breakFilter="All";role=id
@@ -62,7 +63,7 @@ if(tab===aboutTab){
   refreshIncidentDeadline()
   return
 }
-$('main').innerHTML=`<div class=row><div><h1>${[roles[role][3],'Census & acuity','Nursing team','Virtual time clock','Change history',roles[role][3],'My schedule',pageNames[role],tabs[8],tabs[9],tabs[10],tabs[11],tabs[12],tabs[13],tabs[14],tabs[15],tabs[16],tabs[17],tabs[18],tabs[19],tabs[20],tabs[21],tabs[22],tabs[23],tabs[24],tabs[25],tabs[26]][tab]}</h1><small>${tab===4||tab===10||tab===11||tab===12?'All dates':'07:00 – 07:00 next day · +1 means tomorrow'}</small></div><div class="row right">${tab===7&&role===0?'<button onclick="go(12)">Hospital network</button>':''}${tab===7&&role===2?'<button class=primary onclick="go(1)">Update acuity</button><button onclick="go(14)">Patient assignments</button>':''}${tab>=8&&tab<=11&&role===4?'<button class=primary onclick="requestForm(dates().find(d=>d>=todayKey()&&!readDay(d).s.some(x=>x.i===selfId))||todayKey(),1,660,900)">＋ Request shift</button>':''}${tab!==4&&tab<8||tab>=13?`<input aria-label="Schedule date" type=date value="${date}" onchange="if(this.value){date=this.value;render()}">`:''}${(!tab&&role!==2||tab===7&&[0,1,3].includes(role))?(role===1?'':'<button onclick="floatForm()">⇄ &nbsp; Float nurse</button>')+'<button class=primary onclick="edit()">＋ Add shift</button>':tab===2?'<button class=primary onclick="profile()">＋ Add nurse</button>':''}</div></div>${role===4?`<div class="next row"><b>Demo employee</b><select aria-label="Demo employee" onchange="selfId=+this.value;switchRole(4)">${staff(selfId)}</select></div>`:''}${tab===7?commandLink()+jobNotice()+breakNotice()+overrunNotice()+publicationAlerts()+calloutAlerts()+safeguardAlerts()+incidentNotifications()+([0,1,3,4].includes(role)?'<button class="link next" onclick="go(21)">Leave &amp; swaps →</button>':''):""}${tab===7&&[0,1,4].includes(role)?`<section class="planbar row pad"><button class=link onclick="go(8)">${icon('schedule')} Six-week calendar</button><button class=link onclick="go(9)">Shift marketplace</button><button class="right link" onclick="go(${role===4?11:10})">${role===4?'My requests':'Approvals'} · ${pending().length} pending</button></section>`:''}${tab<2||tab===5?cards():''}${[schedule,acuity,directory,timeClock.view,historyView,overview,mySchedule,dashboard,calendar,market,inbox,inbox,hospitalBoard,clinicalCensus,assignments,jobBoard,breaksBoard,commandBoard,laborBoard,credentialBoard,demandBoard,workforceBoard,rosterPublicationBoard,calloutBoard,liveBoard,safeguardsBoard,incidentBoard][tab]()}<footer class=row><small>${saved?'● Local browser storage':'⚠ Storage unavailable · session only'} &nbsp; · &nbsp; Synthetic demo only &nbsp; · &nbsp; New dates start with a sample roster.</small><button class="link right" onclick="resetSite()">Reset hospital</button></footer>`
+$('main').innerHTML=`<div class=row><div><h1>${[roles[role][3],'Census & acuity','Nursing team','Virtual time clock','Change history',roles[role][3],'My schedule',pageNames[role],tabs[8],tabs[9],tabs[10],tabs[11],tabs[12],tabs[13],tabs[14],tabs[15],tabs[16],tabs[17],tabs[18],tabs[19],tabs[20],tabs[21],tabs[22],tabs[23],tabs[24],tabs[25],tabs[26],tabs[27],tabs[28],tabs[29]][tab]}</h1><small>${tab===4||tab===10||tab===11||tab===12?'All dates':'07:00 – 07:00 next day · +1 means tomorrow'}</small></div><div class="row right">${tab===7&&role===0?'<button onclick="go(12)">Hospital network</button>':''}${tab===7&&role===2?'<button class=primary onclick="go(1)">Update acuity</button><button onclick="go(14)">Patient assignments</button>':''}${tab>=8&&tab<=11&&role===4?'<button class=primary onclick="requestForm(dates().find(d=>d>=todayKey()&&!readDay(d).s.some(x=>x.i===selfId))||todayKey(),1,660,900)">＋ Request shift</button>':''}${tab!==4&&tab<8||tab>=13?`<input aria-label="Schedule date" type=date value="${date}" onchange="if(this.value){date=this.value;reportSnapshot='';render()}">`:''}${(!tab&&role!==2||tab===7&&[0,1,3].includes(role))?(role===1?'':'<button onclick="floatForm()">⇄ &nbsp; Float nurse</button>')+'<button class=primary onclick="edit()">＋ Add shift</button>':tab===2?'<button class=primary onclick="profile()">＋ Add nurse</button>':''}</div></div>${role===4?`<div class="next row"><b>Demo employee</b><select aria-label="Demo employee" onchange="selfId=+this.value;switchRole(4)">${staff(selfId)}</select></div>`:''}${tab===7?commandLink()+jobNotice()+breakNotice()+overrunNotice()+publicationAlerts()+calloutAlerts()+safeguardAlerts()+incidentNotifications()+staffingAdjustmentNotice()+([0,1,3,4].includes(role)?'<button class="link next" onclick="go(21)">Leave &amp; swaps →</button>':''):""}${tab===7&&[0,1,4].includes(role)?`<section class="planbar row pad"><button class=link onclick="go(8)">${icon('schedule')} Six-week calendar</button><button class=link onclick="go(9)">Shift marketplace</button><button class="right link" onclick="go(${role===4?11:10})">${role===4?'My requests':'Approvals'} · ${pending().length} pending</button></section>`:''}${tab<2||tab===5?cards():''}${[schedule,acuity,directory,timeClock.view,historyView,overview,mySchedule,dashboard,calendar,market,inbox,inbox,hospitalBoard,clinicalCensus,assignments,jobBoard,breaksBoard,commandBoard,laborBoard,credentialBoard,demandBoard,workforceBoard,rosterPublicationBoard,calloutBoard,liveBoard,safeguardsBoard,incidentBoard,payrollBoard,operationsReportBoard,hospitalPoliciesBoard][tab]()}<footer class=row><small>${saved?'● Local browser storage':'⚠ Storage unavailable · session only'} &nbsp; · &nbsp; Synthetic demo only &nbsp; · &nbsp; New dates start with a sample roster.</small><button class="link right" onclick="resetSite()">Reset hospital</button></footer>`
 if(role!==0)$('footer button').remove()
 if([1,3,5].includes(role))document.querySelectorAll('.card').forEach(c=>{c.disabled=true;c.style.cursor='default'})
 if(role===2&&tab===0){
@@ -76,19 +77,22 @@ function modal(t,html,fn,btn='Save',extra=''){
 $('#submitBtn').disabled=false;$('#title').textContent=t;$('#fields').innerHTML=html;$('#err').textContent='';$('#extras').innerHTML=extra;$('#submitBtn').textContent=btn
 $('form').onsubmit=e=>{e.preventDefault();let msg=fn(Object.fromEntries(new FormData(e.target)));if(msg)$('#err').textContent=msg};dlg.showModal()}
 const sel=(t,n,v)=>`<label>${t}<select required name=${n}>${v}</select></label>`,time=(t,n,v)=>`<label>${t}<input type=time required name=${n} value="${wall(v)}"></label>`
-function acuity(){return `<section class=pad><h2>Illustrative workload model</h2><button class=link onclick="go(25)">Staffing safeguards</button><p>Unit defaults apply until patient assessments are saved. Individual scores replace the default. Dedicated assignments reserve a separate RN. Each patient contributes one point. High acuity adds one more point per affected patient during the selected window. Divide points by ${db.points||4}, round up and apply the minimum floor.</p>${D.acu.map(([c,h,f,e],u)=>`<div class="row list"><b>${U[u]}</b> ${D.care?.[u]?'Individual assessments':h+' high acuity · '+(u===1?tm(e)+'–07:00 +1':'07:00–'+tm(e))} · Floor ${f}<button class=right onclick="acu(${u})">Edit demand</button></div>`).join('')}<p>Training example only. Orange segments indicate a projected shortage within a 15-minute interval. Clinical assignments and real staffing rules are outside this model.</p></section>`}
+function acuity(){return `<section class=pad><h2>Illustrative workload model</h2><button class=link onclick="go(25)">Staffing safeguards</button><p>Unit defaults apply until patient assessments are saved. Individual scores replace the default. Dedicated assignments reserve a separate RN. Each patient contributes ${baselinePoints(false)} base points. During the selected window, each high-acuity patient contributes ${baselinePoints(true)} points. Divide points by ${db.points||4}, round up and apply the minimum floor.</p>${D.acu.map(([c,h,f,e],u)=>`<div class="row list"><b>${U[u]}</b> ${D.care?.[u]?'Individual assessments':h+' high acuity · '+(higherAcuityAfter(u)?tm(e)+'–07:00':'07:00–'+tm(e))} · Floor ${f}<button class=right onclick="acu(${u})">Edit demand</button></div>`).join('')}<p>Training example only. Orange segments indicate a projected shortage within a 15-minute interval. Clinical assignments and real staffing rules are outside this model.</p></section>`}
 function acu(u){
 if(D.care?.[u]){
   if(!mayPlan()){openWard(u);return}
   modal('Individual acuity',`<p>${U[u]} uses patient assessments for this staffing date. Update census and workload on Patient assignments.</p><label>Minimum RNs<input name=f type=number min=0 max=100 required value="${D.acu[u][2]}"></label>`,v=>{D.acu[u][2]=+v.f;persist('Updated unit floor')},'Save floor',`<button type=button onclick="dlg.close();openWard(${u})">Assignments</button>`)
   return
 }
-let [c,h,f,e]=D.acu[u];modal(U[u]+' demand',['Census','High-acuity patients','Minimum RNs'].map((t,i)=>`<label>${t}<input type=number min=0 max=100 required name=n${i} value="${[c,h,f][i]}"></label>`).join('')+time(u===1?'Higher workload starts':'Higher workload ends','e',e)+'<p>One RN per ${db.points||4} workload points, rounded up. Each high-acuity patient adds one point during the higher workload window.</p>',v=>{if(+v.n1>+v.n0)return 'High-acuity count exceeds census.';D.acu[u]=[+v.n0,+v.n1,+v.n2,min(v.e)];persist(U[u]+' demand updated')})}
+let [c,h,f,e]=D.acu[u];modal(U[u]+' demand',['Census','High-acuity patients','Minimum RNs'].map((t,i)=>`<label>${t}<input type=number min=0 max=100 required name=n${i} value="${[c,h,f][i]}"></label>`).join('')+time(higherAcuityAfter(u)?'Higher workload starts':'Higher workload ends','e',e)+'<p>One RN per ${db.points||4} workload points, rounded up. Each high-acuity patient adds ${baselinePoints(true)-baselinePoints(false)} points during the higher workload window.</p>',v=>{if(+v.n1>+v.n0)return 'High-acuity count exceeds census.';D.acu[u]=[+v.n0,+v.n1,+v.n2,min(v.e)];persist(U[u]+' demand updated')})}
 function team(){return '<section style="margin-top:20px">'+db.staff.map((p,i)=>`<div class="row list employee">${person(i)}<small>${p.id} · ${p.kind}</small><span class=right>${p.skills.map(u=>U[u]).join(' · ')}</span><button onclick="profile(${i})">Edit</button></div>`).join('')+'</section>'}
-function profile(i=db.staff.length){let p=db.staff[i]||{n:'',skills:[0]};modal('RN profile',sel('Employment type','kind',classes.map(k=>opt(k,k,p.kind)).join(''))+`<label>Demo name<input required maxlength=32 name=n value="${esc(p.n)}"></label>Qualified units${D.acu.map((_,u)=>`<label><input type=checkbox name=u${u} ${p.skills.includes(u)?'checked':''}> ${U[u]}</label>`).join('')}`,v=>{let skills=D.acu.map((_,u)=>u).filter(u=>v['u'+u]);if(!skills.length||!v.n.trim())return 'Enter a name and one or more units.'
+function profile(i=db.staff.length){let p=db.staff[i]||{n:'',skills:[0]};modal('RN profile',sel('Employment type','kind',classes.map(k=>opt(k,k,p.kind)).join(''))+priorityProfile(p)+`<label>Demo name<input required maxlength=32 name=n value="${esc(p.n)}"></label>Qualified units${D.acu.map((_,u)=>`<label><input type=checkbox name=u${u} ${p.skills.includes(u)?'checked':''}> ${U[u]}</label>`).join('')}`,v=>{let skills=D.acu.map((_,u)=>u).filter(u=>v['u'+u]);if(!skills.length||!v.n.trim())return 'Enter a name and one or more units.'
+const priorityIssue=profilePriorityError(v,skills);if(priorityIssue)return priorityIssue
 if(Object.values(db.d).some(d=>d.s.some(x=>x.i===i&&x.u<8&&!skills.includes(x.u))))return 'Existing shifts require that skill.'
 if(p.id&&Object.values(db.d).some(d=>breakRows(d).some(b=>occupied(b)&&b.relief===p.id&&!skills.includes(b.u))))return 'Relief assignments require that skill.'
-db.staff[i]={...(!p.id?{clinicalExpiry:{RN:null,BLS:null,ACLS:null}}:db.staff[i]),id:p.id||uuid(),kind:v.kind,n:v.n.trim(),skills};persist('RN profile saved')})}
+db.staff[i]={...(!p.id?{clinicalExpiry:{RN:null,BLS:null,ACLS:null}}:db.staff[i]),id:p.id||uuid(),kind:v.kind,n:v.n.trim(),skills}
+updatePriorityProfile(db.staff[i],v)
+persist('RN profile saved',true)})}
 function historyView(){return '<section style="margin-top:20px">'+(db.log.map((m,i)=>'<div class=list>'+esc(m)+(db.audit[i]?'<br><small>'+new Date(db.audit[i].at).toLocaleString()+' · '+esc(db.name)+'</small>':'')+'</div>').join('')||'<p class=pad>No changes yet.</p>')+'</section>'}
 const paths={
  schedule:'M4 5h16v16H4z M4 10h16 M8 3v4 M16 3v4 M8 14h2 M14 14h2 M8 17h2',
@@ -299,7 +303,7 @@ function market(){
   const self=role===4
   const rows=dates().filter(d=>d>=todayKey()).flatMap(openings).filter(r=>!self||!availableOnly||(!conflicts(r)&&!credentialIssue(db.staff[selfId],r.u,r.d,r.b)&&!workforceConflict(db.staff[selfId].id,r.d,r.a,r.b)&&!reliefBusy(readDay(r.d),db.staff[selfId].id,r.a,r.b)&&!pendingOffer(db.staff[selfId].id,r.d,r.a,r.b)&&!assessShift(r.d,{...r,i:selfId}).blocks.length))
   return periodBar()+`<div class="row pad"><b>${rows.length} open intervals</b><small>From scheduled staffing gaps · 24 hours</small>
-    ${self?`<label class=right><input type=checkbox ${availableOnly?'checked':''} onchange="availableOnly=this.checked;render()"> Qualified &amp; free for full interval</label>`:''}</div>
+    ${self?`<label class=right><input type=checkbox ${availableOnly?'checked':''} onchange="availableOnly=this.checked;render()"> Qualified &amp; free for full interval</label><small>Clear to see partial pickup options.</small>`:''}</div>
     <div class=offers>${rows.map(r=>{
       const {u,d,a,b}=r
       return `<section class=pad style="${css(u)}"><div class=row><b>${dot(u)}${U[u]}</b><span class="right badge warn">${r.n} RN needed</span></div>
@@ -316,14 +320,16 @@ function inbox(){
   <section class=next>${rows.map(r=>{
     const fresh=r.status==='Pending',error=fresh?invalid(r):''
     const review=fresh&&!error?assessShift(r.d,{i:staffIndex(r),u:r.u,a:r.a,b:r.b}):null
+    const priority=!self&&fresh&&!error?pickupPriority(r):r.priorityDecision
     const needsManager=review?.items.length&&!canApproveWork()
     return `<div class=list><div class=row><b>${esc(db.staff[staffIndex(r)].n)} · ${pretty(r.d)} · ${U[r.u]}</b><span class="badge ${fresh?'warn':''}">${r.status}</span>
     <small>${r.pickup?'Marketplace pickup':'Self-scheduling'}</small></div><p>${tm(r.a)} – ${tm(r.b)} · ${+((r.b-r.a)/60).toFixed(2)} hours ${r.note?' · '+esc(r.note):''}</p>
     ${r.by?`<p>${esc(r.by)} ${esc(r.reason||'')}</p>`:''}
     ${r.workApproval?`<p>Work-limit exception · Policy ${r.workApproval.version} · ${esc(r.workApproval.reason)}</p>`:''}
+    ${prioritySummary(priority)}
     ${error?`<p class=danger>${esc(error)}</p>`:workSummary(review)}
     ${needsManager&&!self?'<p>Routed to Nurse Manager for exception approval.</p>':''}
-    <div class=row>${fresh?(self?`<button onclick="decide('${r.id}','Withdrawn')">Withdraw</button>`:`<button class=primary ${error||needsManager?'disabled':''} onclick="decide('${r.id}','Approved')">Approve</button><button onclick="decide('${r.id}','Declined')">Decline</button>`):''}
+    <div class=row>${fresh?(self?`<button onclick="decide('${r.id}','Withdrawn')">Withdraw</button>`:`<button class=primary ${error||needsManager||priorityDenied(priority)?'disabled':''} onclick="decide('${r.id}','Approved')">Approve</button><button onclick="decide('${r.id}','Declined')">Decline</button>`):''}
     <button class=link onclick="daily('${r.d}',${r.u})">View schedule →</button></div></div>`
   }).join('')||'<p class=pad>No requests here. Use the Staff Nurse role to submit a request from the calendar or marketplace.</p>'}</section>`
 }
@@ -333,18 +339,23 @@ function decide(id,status){
   const approve=status==='Approved',day=readDay(r.d)
   const shift={i:staffIndex(r),u:r.u,a:r.a,b:r.b,requestId:r.id}
   const review=approve?assessShift(r.d,shift):null
+  const initialPriority=approve?pickupPriority(r):null
   const gapMinutes=gaps(r.u,day.s,day).reduce((n,g)=>n+Math.max(0,Math.min(r.b,g.b)-Math.max(r.a,g.a)),0)
   const extra=r.b-r.a-gapMinutes
   modal(approve?'Approve request':status==='Declined'?'Decline request':'Withdraw request',`<p>${esc(db.staff[staffIndex(r)].n)} · ${U[r.u]}</p><b>${pretty(r.d)} · ${tm(r.a)}–${tm(r.b)}</b>
     ${approve?`<p>${r.b-r.a-extra} minutes fill a gap. ${extra} minutes add coverage above demand.</p>`:''}
+    ${prioritySummary(initialPriority,true)}
     ${review?workFields(review):''}
     ${status==='Declined'?'<label>Reason<input required name=reason maxlength=150></label>':''}`,v=>{
       if(failed||r.status!=='Pending')return 'Reload to review the latest requests.'
       if(approve){
         const error=invalid(r)
         if(error)return error
+        const priority=pickupPriority(r),issue=priorityError(initialPriority,priority,v)
+        if(issue)return issue
         const current=assessShift(r.d,shift),workError=validateWork(current,v.workReason)
         if(workError)return workError
+        if(priority)r.priorityDecision=recordPriority(priority,v)
         if(current.items.length){
           r.workApproval=workApproval(current,v.workReason)
           shift.workApproval=r.workApproval

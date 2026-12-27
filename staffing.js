@@ -2,14 +2,14 @@ tabs.push('Staffing requests')
 navIcons.push('swap')
 for(const r of roles)r[2].splice(3,0,15)
 const coordinator=()=>[0,3].includes(role)
-const canOfferWork=()=>coordinator()||canApproveWork()&&workPolicy().enabled
+const canOfferWork=r=>coordinator()||canApproveWork()&&(workPolicy().enabled||priorityAt(r.d).mode!=='off')
 const lead=()=>[1,2].includes(role)
 const closed=r=>['Confirmed','Canceled','Missed'].includes(r.state)
 const jobs=()=>db.staffing||[]
 const mine=r=>r.employeeId===db.staff[selfId].id
 const seeJob=r=>role!==4||mine(r)
 function actionable(r){
-  return r.state==='Open'&&canOfferWork()||r.state==='Offered'&&role===4&&mine(r)||
+  return r.state==='Open'&&canOfferWork(r)||r.state==='Offered'&&role===4&&mine(r)||
     ['Accepted','Arriving'].includes(r.state)&&lead()
 }
 const attention=()=>jobs().filter(actionable)
@@ -19,9 +19,9 @@ function jobNotice(){
   <small>${list.length?U[list[0].u]+' · '+pretty(list[0].d)+' · '+list[0].state:'Hospital inbox · all dates'}</small>
   <button class="right link" onclick="go(15)">Open inbox →</button>${lead()?'<button class=primary onclick="newJob()">Request RN</button>':''}${latestNotice()}</section>`
 }
-function stepJob(r,state,action,nextTab=15,eventEmployee=r.employeeId){
+function stepJob(r,state,action,nextTab=15,eventEmployee=r.employeeId,priorityDecision){
   r.state=state
-  r.history.push({state,action,at:new Date().toISOString(),actor:identity(role),employeeId:eventEmployee})
+  r.history.push({state,action,at:new Date().toISOString(),actor:identity(role),employeeId:eventEmployee,...(priorityDecision?{priorityDecision}:{})})
   date=r.d;day();tab=nextTab
   persist(db.units[r.u].name+' · '+action,true)
 }
@@ -94,13 +94,15 @@ function checkJob(r){
 // All calculations use staffing dates and scheduled minutes.
 function rankCoverage(r,travel){
   const totals=laborMinutes(r.d)
-  const choices=[],blocked=[]
+  const choices=[],blocked=[],days=new Map(),policy=priorityAt(r.d)
+  const declined=new Set(policy.mode==='off'?[]:r.history?.filter(e=>e.action.startsWith('Decline offer')).map(e=>e.employeeId))
   db.staff.forEach((p,i)=>{
+    if(declined.has(p.id)){blocked.push(esc(p.n)+' · Declined this request.');return}
     const c=candidate(r,i,travel)
     if(c.error){blocked.push(esc(p.n)+' · '+esc(c.error));return}
     const extra=c.x?0:r.b-r.a
     const weekly=totals[i].weekly+extra,daily=totals[i].daily+extra
-    const ot=Math.max(0,weekly-2400)
+    const ot=Math.max(0,weekly-payrollThreshold())
     const cost=addedCost(p.kind,weekly,extra)
     const source=c.x?.u
     const patients=c.x?(db.d[r.d].care?.[source]||[]).filter(x=>x.rn===p.id&&intersects(x.a,x.b,c.depart,c.back)):[]
@@ -108,13 +110,21 @@ function rankCoverage(r,travel){
     const pool=p.kind==='Float pool'
     const route=c.x?db.units[source].name+' · leave '+tm(c.depart):p.kind+' · pickup'
     const preferred=preferredMinutes(p.id,r.d,r.a,r.b)
-    choices.push({i,cost,weekly,daily,ot,handoffs,pool,route,preferred,work:c.work,transfer:!!c.x})
+    const priority=policy.mode==='off'?null:priorityCandidate(r,i,!!c.x,c.work,days)
+    choices.push({i,priority,cost,weekly,daily,ot,handoffs,pool,route,preferred,work:c.work,transfer:!!c.x})
   })
-  choices.sort((a,b)=>a.ot-b.ot||a.handoffs-b.handoffs||a.daily-b.daily||
-    b.pool-a.pool||a.transfer-b.transfer||b.preferred-a.preferred||a.weekly-b.weekly||a.i-b.i)
+  const rank=hospitalPolicy('scheduling').rank
+  choices.sort((a,b)=>{
+    if(policy.mode!=='off')return comparePriority(a.priority,b.priority,policy)
+    for(const key of rank){
+      const difference=['pool','preferred'].includes(key)?b[key]-a[key]:a[key]-b[key]
+      if(difference)return difference
+    }
+    return a.i-b.i
+  })
   return {choices,blocked}
 }
-function showRanking(r,minutes){
+function showRanking(r,minutes,onPreview=()=>{}){
   const {choices,blocked}=rankCoverage(r,minutes)
   const picker=$('#fields [name=i]')
   const prior=picker.value||'-1'
@@ -123,46 +133,61 @@ function showRanking(r,minutes){
   $('#submitBtn').disabled=!choices.length
   function compare(){
     const selected=choices.find(o=>o.i===+picker.value)
+    const priority=offerPriority(r,choices,selected?.i)
+    onPreview(priority)
     const shortlist=choices.slice(0,3)
     if(selected&&!shortlist.includes(selected))shortlist.push(selected)
     $('#why').innerHTML=`<div class=row><b>${choices.length?'Recommended nurses':'No eligible nurses'}</b><small class=right>${choices.length} eligible</small></div>
       ${shortlist.map(o=>`<button type=button class="list wide" data-pick="${o.i}" aria-pressed="${o===selected}">
-        <span class=row><b>#${choices.indexOf(o)+1} · ${esc(db.staff[o.i].n)}</b><span class="badge right ${o.ot?'warn':''}">${o.ot?hours(o.ot)+' over 40h':'Within 40h'}</span></span>
+        <span class=row><b>#${choices.indexOf(o)+1} · ${esc(db.staff[o.i].n)}</b><span class="badge right ${o.ot?'warn':''}">${o.ot?hours(o.ot)+' over '+hours(payrollThreshold()):'Within '+hours(payrollThreshold())}</span></span>
         <small>${esc(o.route)} · ${hours(o.daily)} day · ${hours(o.weekly)} week${o.preferred?' · '+o.preferred+' preferred min':''}</small>
         <br><b>${usd(o.cost)} additional weekly cost</b>
         ${o.transfer?`<br><small>${o.handoffs} assigned patients to hand off${o.pool?' · Float pool':''}</small>`:''}
+        ${o.priority?`<br><small>${esc(priorityLabel(o.priority,priorityAt(r.d)))}</small>`:''}
         ${o===selected?'<br>✓ Selected':''}</button>`).join('')}
       <p>Illustrative rates · Includes extra overtime premium. Transfers reuse scheduled hours. Cost does not affect rank.</p>
-      <details><summary>How rankings work</summary><p>Unit qualification and conflict checks come first. We favor less time above 40 scheduled hours this Monday–Sunday, fewer recorded patient handoffs, shorter days, float pool staff, pickups, more minutes in preferred hours and lighter weeks. Hours include this offer and sample rosters. Verify actual availability and patient assignments. This estimate is for planning only.</p></details>
+      <details><summary>How rankings work</summary><p>Unit qualification and conflict checks come first. Current ranking priorities are ${priority?priority.policy.order.map(k=>priorityGroups[k]).join(', '):hospitalPolicy('scheduling').rank.map(k=>rankCriteria[k]).join(', ')}. Hours include this offer and sample rosters. Verify actual availability and patient assignments. This estimate is for planning only.</p></details>
       <details><summary>${blocked.length} unavailable</summary><p>${blocked.join('<br>')}</p></details>`
     const review=selected?.work
-    $('#offerWorkReview').innerHTML=workFields(review??{blocks:[],items:[]})+
+    $('#offerWorkReview').innerHTML=prioritySummary(priority,true)+
+      workFields(review??{blocks:[],items:[]})+
       (review?.items.length&&!canApproveWork()?'<p>A Nurse Manager can review this offer.</p>':'')
-    $('#submitBtn').disabled=!selected||Boolean(review?.items.length&&!canApproveWork())
+    $('#submitBtn').disabled=!selected||priorityDenied(priority)||Boolean(review?.items.length&&!canApproveWork())
     for(const button of $('#why').querySelectorAll('[data-pick]'))button.onclick=()=>{picker.value=button.dataset.pick;compare()}
   }
   picker.onchange=compare
   compare()
 }
 function offer(r){
-  if(!canOfferWork()||failed||r.state!=='Open')return
+  if(!canOfferWork(r)||failed||r.state!=='Open')return
+  let displayedPriority
   modal('Offer coverage',`<p>${U[r.u]} · ${pretty(r.d)} · ${tm(r.a)}–${tm(r.b)}</p>
-    <label>Travel minutes per direction for floats<input type=number name=travel required min=1 max=120 value=15></label>
+    <label>Travel minutes per direction for floats<input type=number name=travel required min=1 max=120 value="${floatTravelDefault()}"></label>
     <label>Qualified candidates<select name=i required></select></label><div id=why></div><div id=offerWorkReview></div>
     <p>Select the named employee under Staff Nurse to accept. Sending this offer does not change the schedule.</p>`,v=>{
-    if(!v.i)return 'No eligible candidates.'
+    if(!canOfferWork(r)||failed||r.state!=='Open')return 'Reopen the staffing request.'
+    if(!v.i||!db.staff[+v.i]||!Number.isInteger(+v.travel)||+v.travel<1||+v.travel>120)return 'Select a current candidate and valid travel time.'
     const i=+v.i,c=candidate(r,i,+v.travel)
     if(c.error)return c.error
+    let decision
+    if(displayedPriority||priorityAt(r.d).mode!=='off'){
+      const {choices}=rankCoverage(r,+v.travel)
+      const current=offerPriority(r,choices,i)
+      if(!current)return 'Candidate or policy changed. Review the offer again.'
+      const error=priorityError(displayedPriority,current,v)
+      if(error)return error
+      decision=recordPriority(current,v)
+    }
     const issue=c.work?validateWork(c.work,v.workReason):''
     if(issue)return issue
     if(c.work?.items.length)r.workApproval=workApproval(c.work,v.workReason)
     else delete r.workApproval
     Object.assign(r,{employeeId:db.staff[i].id,sourceId:c.x?.id??null,from:c.x?.u??null,travel:c.x?+v.travel:0})
-    stepJob(r,'Offered','Offered to '+db.staff[i].n+(r.workApproval?' · Policy '+r.workApproval.version+' exception · '+r.workApproval.reason:''))
+    stepJob(r,'Offered','Offered to '+db.staff[i].n+(r.workApproval?' · Policy '+r.workApproval.version+' exception · '+r.workApproval.reason:''),15,r.employeeId,decision)
   },'Send offer')
   function list(){
     const minutes=+$('#fields [name=travel]').value
-    showRanking(r,minutes)
+    showRanking(r,minutes,review=>{displayedPriority=review})
   }
   $('#fields [name=travel]').oninput=list
   list()
@@ -281,7 +306,7 @@ function jobBoard(){
         ${r.workApproval?`<p>Work-limit exception · Policy ${r.workApproval.version} · ${esc(r.workApproval.reason)}</p>`:''}
         ${warning?`<p class=shortage>${esc(warning)}</p>`:''}
         <div class=row>
-        ${r.state==='Open'&&canOfferWork()?btn('offer','Choose nurse',true):''}
+        ${r.state==='Open'&&canOfferWork(r)?btn('offer','Choose nurse',true):''}
         ${r.state==='Offered'&&role===4?btn('accept','Accept offer',true)+btn('decline','Decline'):''}
         ${r.state==='Accepted'&&lead()?btn('release','Review release',true):''}
         ${r.state==='Arriving'&&(canRecordHandoff()||role===4)&&!recordedArrival(db.d[r.d],r)?
@@ -291,7 +316,7 @@ function jobBoard(){
         ${['Offered','Accepted'].includes(r.state)&&(lead()||coordinator())?btn('reopen','Return to staffing'):''}
         ${!closed(r)&&r.state!=='Arriving'&&(lead()||coordinator())?btn('cancel','Cancel request'):''}
         <button class=link onclick="daily('${r.d}',${r.u})">View schedule →</button></div>
-        <details class=next><summary>History · ${r.history.length} events</summary>${r.history.map(h=>`<p>${esc(h.action)}<br>${esc(h.actor)} · ${new Date(h.at).toLocaleString()}</p>`).join('')}</details>
+        <details class=next><summary>History · ${r.history.length} events</summary>${r.history.map(h=>`<p>${esc(h.action)}<br>${esc(h.actor)} · ${new Date(h.at).toLocaleString()}</p>${prioritySummary(h.priorityDecision)}`).join('')}</details>
       </section>`
     }).join('')||'<section class="next pad">No requests yet. The Charge Nurse can request coverage from the dashboard. Switch roles in this browser to respond.</section>'}`
 }
