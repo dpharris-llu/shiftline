@@ -16,7 +16,10 @@
             "Telemetry interpretation",
             "Critical care"
           ],
-          "bargainingUnit": "sample-rn"
+          "bargainingUnit": "sample-rn",
+          "seniorityDate": "2015-04-01",
+          "targetMinutes": 2160,
+          "homeUnit": "H1-U1"
         },
         {
           "n": "James Wilson",
@@ -8986,6 +8989,25 @@
           "dailyClause": "Article 5.1",
           "weeklyClause": "Article 5.2",
           "overtimeAction": "approval"
+        }
+      ],
+      "shiftPriorities": [
+        {
+          "version": 1,
+          "effective": "2026-12-01",
+          "mode": "exception",
+          "order": [
+            "home",
+            "part",
+            "regular",
+            "pool",
+            "perDiem",
+            "extra",
+            "agency",
+            "move"
+          ],
+          "tie": "seniority",
+          "clause": "Sample § 6.1"
         }
       ]
     },

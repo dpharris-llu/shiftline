@@ -482,3 +482,12 @@ The synthetic `sample-rn` bargaining unit is available at each hospital. `Nurse.
 For enrolled nurses, the pickup preview and approval use combined worked and scheduled duty across units, including recorded clock-out overruns. The evaluator blocks overlapping recorded duty or a newly shortened rest gap below the CBA threshold. It separately compares proposed daily and staffing-week minutes with the associated overtime clauses. Each threshold measures the increase in excess minutes from the pickup. The action for added overtime is configurable as manager approval or blocked. Hospital work limits and other pickup eligibility checks still apply.
 
 `Request.cbaAtRequest` and `Request.cbaAtApproval` capture the clause references, policy revision, effective date, relevant rest, and projected hours at each decision. `Request.cbaApproval` records the manager, timestamp, and reason for a permitted overtime exception. The workflow covers marketplace pickups for one sample bargaining unit. It does not calculate payable premiums or represent an approved labor agreement.
+
+## Shift assignment priority
+
+Schema 4 adds optional fields. Existing hospitals use their existing ranking until a Nurse Manager activates a revision. No migration is required.
+
+- Hospital.shiftPriorities contains appended revisions. A staffing date uses the most recent applicable effective date, with the last save winning on equal dates. Saving an Off revision ends enforcement from that date.
+- Nurse.homeUnit stores a stable qualified unit ID. Nurse.targetMinutes stores a weekly target in quarter-hour increments. Nurse.seniorityDate is optional. These profile attributes are current settings. The priority rules apply hospital-wide, independently of bargaining-unit coverage.
+- StaffingEvent.priorityDecision on an offer and Request.priorityDecision on an approved pickup capture the rule, selected and first candidates, order, facts, actor, time and any exception reason. A staffing offer can also record CBA evidence and an overtime reason. The marketplace records a decisive interval when bids overlap. These fields describe the decision at that time. Subsequent edits do not rewrite its history.
+- The priority panel is visible to Nurse Managers, Central Staffing Coordinators and House Supervisors. The data lives in the synthetic local demo. Real deployment requires access controls and a retention policy for employment records.
