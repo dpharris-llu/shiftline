@@ -82,16 +82,11 @@ function candidate(r,i,travel){
       .filter(([,a,b])=>a<b).map(([u,a,b])=>({i,u,a,b}))
   }]):assessShift(r.d,{i,u:r.u,a:r.a,b:r.b})
   if(work?.blocks.length)return {error:work.blocks.join(' ')}
-  const agreement=x?null:staffingAgreement(r,i)
-  const block=cbaBlock(agreement)
-  if(block)return {error:block}
-  return {x,depart,back,work,agreement}
+  return {x,depart,back,work}
 }
 function checkJob(r){
   const c=candidate(r,staffIndex(r),r.travel)
   if(c.error)return c.error
-  const cbaIssue=staffingAgreementIssue(r,r.a)
-  if(cbaIssue)return cbaIssue
   if((c.x?.id??null)!==r.sourceId)return 'The roster changed. Return this request to staffing.'
   if(c.work?.items.length&&!approvalMatches(c.work,r.workApproval))return 'Work-limit approval has changed. Return this request to staffing.'
   return ''
@@ -115,8 +110,8 @@ function rankCoverage(r,travel){
     const pool=p.kind==='Float pool'
     const route=c.x?db.units[source].name+' · leave '+tm(c.depart):p.kind+' · pickup'
     const preferred=preferredMinutes(p.id,r.d,r.a,r.b)
-    const priority=policy.mode==='off'?null:priorityCandidate(r,i,!!c.x,c.work,c.agreement,days)
-    choices.push({i,priority,agreement:c.agreement,cost,weekly,daily,ot,handoffs,pool,route,preferred,work:c.work,transfer:!!c.x})
+    const priority=policy.mode==='off'?null:priorityCandidate(r,i,!!c.x,c.work,days)
+    choices.push({i,priority,cost,weekly,daily,ot,handoffs,pool,route,preferred,work:c.work,transfer:!!c.x})
   })
   const rank=hospitalPolicy('scheduling').rank
   choices.sort((a,b)=>{
@@ -154,13 +149,10 @@ function showRanking(r,minutes,onPreview=()=>{}){
       <details><summary>How rankings work</summary><p>Unit qualification and conflict checks come first. Current ranking priorities are ${priority?priority.policy.order.map(k=>priorityGroups[k]).join(', '):hospitalPolicy('scheduling').rank.map(k=>rankCriteria[k]).join(', ')}. Hours include this offer and sample rosters. Verify actual availability and patient assignments. This estimate is for planning only.</p></details>
       <details><summary>${blocked.length} unavailable</summary><p>${blocked.join('<br>')}</p></details>`
     const review=selected?.work
-    const needsCba=cbaNeedsManager(selected?.agreement)
-    $('#offerWorkReview').innerHTML=prioritySummary(priority,true)+cbaSummary(selected?.agreement)+
-      (needsCba&&!canApproveWork()?'<p>A Nurse Manager must approve this overtime.</p>':'')+
-      (needsCba&&canApproveWork()&&!review?.items.length?workReason():'')+
+    $('#offerWorkReview').innerHTML=prioritySummary(priority,true)+
       workFields(review??{blocks:[],items:[]})+
       (review?.items.length&&!canApproveWork()?'<p>A Nurse Manager can review this offer.</p>':'')
-    $('#submitBtn').disabled=!selected||priorityDenied(priority)||Boolean((needsCba||review?.items.length)&&!canApproveWork())
+    $('#submitBtn').disabled=!selected||priorityDenied(priority)||Boolean(review?.items.length&&!canApproveWork())
     for(const button of $('#why').querySelectorAll('[data-pick]'))button.onclick=()=>{picker.value=button.dataset.pick;compare()}
   }
   picker.onchange=compare
@@ -184,10 +176,7 @@ function offer(r){
       if(!current)return 'Candidate or policy changed. Review the offer again.'
       const error=priorityError(displayedPriority,current,v)
       if(error)return error
-      if(cbaNeedsManager(c.agreement)&&(!canApproveWork()||!v.workReason?.trim()||v.workReason.trim().length>150))
-        return 'A Nurse Manager must document the CBA overtime approval.'
       decision=recordPriority(current,v)
-      if(cbaNeedsManager(c.agreement))decision.overtimeReason=v.workReason.trim()
     }
     const issue=c.work?validateWork(c.work,v.workReason):''
     if(issue)return issue
@@ -209,11 +198,9 @@ function runJob(id,action){
   if(action==='offer')return offer(r)
   const i=staffIndex(r),day=db.d[r.d]
   if(['cancel','reopen','decline','miss'].includes(action)){
-    const canReturn=action==='reopen'&&r.state==='Arriving'&&r.from===null&&canApproveWork()&&
-      !recordedArrival(day,r)&&staffingAgreementIssue(r,r.a)
     if(action==='decline'&&!(role===4&&mine(r)&&r.state==='Offered'))return
     if(action==='miss'&&!(r.state==='Arriving'&&(lead()||coordinator())))return
-    if(['cancel','reopen'].includes(action)&&(!lead()&&!coordinator()||r.state==='Arriving'&&!canReturn))return
+    if(['cancel','reopen'].includes(action)&&(!lead()&&!coordinator()||r.state==='Arriving'))return
     const title={cancel:'Cancel request',reopen:'Return to staffing',decline:'Decline offer',miss:recordedArrival(day,r)?'Report missed handoff':'Report missed arrival'}[action]
     return modal(title,`<label>Reason (demo only)<input required maxlength=100 name=reason></label>${action==='miss'?'<p>Receiving coverage stays open. Released time stays unavailable to both units.</p>':''}`,v=>{
       if(!v.reason.trim())return 'Enter a reason.'
@@ -272,8 +259,6 @@ function runJob(id,action){
       if(r.from!==null&&!hold)return 'Missing travel record. Review with staffing.'
       if(reliefBusy(day,db.staff[i].id,t,r.b))return "Conflicting relief duty."
       if(day.s.some(x=>x!==hold&&x.i===i&&x.a<r.b&&x.b>t))return 'New schedule conflict. Resolve it before confirming.'
-      const cbaIssue=staffingAgreementIssue(r,t)
-      if(cbaIssue)return cbaIssue
       const review=assess(t)
       const error=review?validateWork(review,v.workReason,r.workApproval):''
       if(error)return error
@@ -309,9 +294,7 @@ function jobBoard(){
       const btn=(action,label,primary=false)=>`<button class="${primary?'primary':''}" onclick="runJob('${r.id}','${action}')">${label}</button>`
       const src=r.from===null?'Available RN':U[r.from]+' · depart '+tm(r.a-r.travel)
       const next={Open:'Central staffing',Offered:esc(n?.n||''),Accepted:U[r.from]+' charge nurse',Arriving:U[r.u]+' charge nurse'}[r.state]
-      const decision=r.history.findLast(h=>h.state==='Offered')?.priorityDecision
-      const warning=['Offered','Accepted'].includes(r.state)?checkJob(r):
-        r.state==='Arriving'&&r.from===null?staffingAgreementIssue(r,r.a):''
+      const warning=['Offered','Accepted'].includes(r.state)?checkJob(r):''
       const physical=r.employeeId&&recordedArrival(readDay(r.d),r,r.arrival??1859)
       return `<section class="pad next"><div class=row><h2>${U[r.u]} · 1 RN</h2><span class="badge ${r.priority==='Routine'?'':'warn'}">${r.priority}</span><b class=right>${r.state==='Arriving'?'Awaiting arrival':r.state}</b></div>
         <p>${pretty(r.d)} · ${tm(r.a)} – ${tm(r.b)} · ${r.reason}${r.specialty?' · '+r.specialty:''}</p>
@@ -321,7 +304,6 @@ function jobBoard(){
         ${physical?`<p>Physical check-in · ${tm(physical.t)}</p>`:''}
         ${next?`<p>Next · ${next}</p>`:''}
         ${r.workApproval?`<p>Work-limit exception · Policy ${r.workApproval.version} · ${esc(r.workApproval.reason)}</p>`:''}
-        ${['Offered','Arriving'].includes(r.state)?cbaSummary(decision?.agreement,'CBA at offer'):''}
         ${warning?`<p class=shortage>${esc(warning)}</p>`:''}
         <div class=row>
         ${r.state==='Open'&&canOfferWork(r)?btn('offer','Choose nurse',true):''}
@@ -331,7 +313,6 @@ function jobBoard(){
           `<button onclick="openStaffingCheckIn('${r.id}')">Record check-in</button>`:''}
         ${r.state==='Arriving'&&lead()?btn('confirm','Confirm arrival',true):''}
         ${r.state==='Arriving'&&(lead()||coordinator())?btn('miss',physical?'Missed handoff':'Missed arrival'):''}
-        ${r.state==='Arriving'&&warning&&!physical&&canApproveWork()?btn('reopen','Return to staffing'):''}
         ${['Offered','Accepted'].includes(r.state)&&(lead()||coordinator())?btn('reopen','Return to staffing'):''}
         ${!closed(r)&&r.state!=='Arriving'&&(lead()||coordinator())?btn('cancel','Cancel request'):''}
         <button class=link onclick="daily('${r.d}',${r.u})">View schedule →</button></div>

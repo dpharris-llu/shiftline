@@ -1,4 +1,4 @@
-"""Browser checks for optional coverage and staffing priority. Pass a local server URL."""
+"""Browser checks for nurse profiles and staffing priority. Pass a local server URL."""
 import json
 from pathlib import Path
 import shutil
@@ -29,14 +29,11 @@ with sync_playwright() as pw:
     nav("Nurses")
     button("＋ Add nurse").click()
     page.get_by_label("Demo name").fill("Sample RN")
-    expect(page.get_by_label("Bargaining unit")).to_have_value("none")
     save("Save")
-    for unit in ("sample-rn", "none"):
-        page.locator(".employee").filter(has_text="H1-RN001").get_by_role("button", name="Edit", exact=True).click()
-        page.get_by_label("Bargaining unit").select_option(unit)
-        page.get_by_label("Seniority date").fill("2015-04-01")
-        save("Save")
-        assert page.evaluate("db.staff[0].bargainingUnit??'none'") == unit
+    page.locator(".employee").filter(has_text="H1-RN001").get_by_role("button", name="Edit", exact=True).click()
+    page.get_by_label("Seniority date").fill("2015-04-01")
+    save("Save")
+    assert page.evaluate("db.staff[0].seniorityDate") == "2015-04-01"
     nav("Hospital policies")
     button("Edit shift priority").click()
     page.get_by_label("Enforcement").select_option("exception")
@@ -70,4 +67,4 @@ with sync_playwright() as pw:
     page.get_by_text("History · 2 events").click()
     expect(page.locator(".priorityReview")).to_contain_text("Continuity of care")
     browser.close()
-    print("Optional coverage, priority order, override and browser reload passed")
+    print("Nurse profiles, priority order, override and browser reload passed")

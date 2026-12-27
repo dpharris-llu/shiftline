@@ -15,22 +15,22 @@ function scenarios(){
   network={schema:4,revision:1,sites:facilityNames.map((_,h)=>buildSite(h))}
   db=network.sites[0];role=1;day()
   profile(0)
-  assert.match($('#fields').innerHTML,/value="none" selected>Unassigned/)
+  assert.match($('#fields').innerHTML,/name=seniorityDate/)
   let submit,html
   modal=(_,fields,fn)=>{submit=fn;html=fields}
   persist=()=>{}
-  const setProfile=(i,seniorityDate,homeUnit='',targetHours='',bargainingUnit='none')=>{
+  const setProfile=(i,seniorityDate,homeUnit='',targetHours='')=>{
     profile(i)
-    return submit({kind:'Full-time',n:db.staff[i].n,u0:'on',u1:'on',u2:'on',seniorityDate,homeUnit,targetHours,bargainingUnit})
+    return submit({kind:'Full-time',n:db.staff[i].n,u0:'on',u1:'on',u2:'on',seniorityDate,homeUnit,targetHours})
   }
   const unit=db.units[0].id
   assert.match(setProfile(0,'2031-01-01'),/seniority/)
   assert.match(setProfile(0,'2020-01-01','unknown'),/qualified/)
   assert.match(setProfile(0,'2020-01-01',unit,'10.12'),/quarter/)
-  assert(!setProfile(0,'2015-04-01',unit,'36','sample-rn'))
+  assert(!setProfile(0,'2015-04-01',unit,'36'))
   assert.equal(db.staff[0].targetMinutes,2160)
   assert(!setProfile(0,'2015-04-01'))
-  assert.equal(db.staff[0].bargainingUnit,undefined)
+  assert.equal(db.staff[0].homeUnit,undefined)
   assert(!setProfile(1,'2009-05-01'))
   assert(!setProfile(2,''))
   const values={effective:date,mode:'strict',clause:'Test <rule>',tie:'seniority'}
@@ -71,8 +71,10 @@ function scenarios(){
   db.staff[0].clinicalExpiry={RN:null,BLS:null,ACLS:null}
   assert.equal(rank(),'1,2')
   delete db.staff[0].clinicalExpiry
-  db.staff[0].bargainingUnit='sample-rn'
-  db.collectiveAgreements=[{...sampleAgreement,version:1,effective:date,daily:60,overtimeAction:'block'}]
+  // Only the first nurse would exceed the hospital's daily threshold.
+  const prior={i:0,u:1,a:540,b:660}
+  D.s.push(prior)
+  db.workPolicy={...exampleWorkPolicy,enabled:true,version:1,rest:0,daily:180,continuous:180}
   assert.equal(rank(),'1,2')
   assert.doesNotMatch(marketForStaff(),/requestForm\('2026-12-14',0,420,1860,true\)/)
   availableOnly=false
@@ -80,10 +82,10 @@ function scenarios(){
   availableOnly=true
   function marketForStaff(){role=4;const view=market();role=1;return view}
   const partial={d:date,a:660,b:720,u:0,employeeId:db.staff[0].id,pickup:true}
-  assert.equal(invalid(partial,pickupAgreement(partial)),'')
-  db.collectiveAgreements[0].overtimeAction='approval'
+  assert.equal(invalid(partial),'')
+  db.workPolicy.continuous=960
   assert.equal(rank(),'1,2,0')
-  console.log('PASS seniority, missing dates, weekly hours, group reordering, credentials and CBA gates')
+  console.log('PASS seniority, missing dates, weekly hours, group reordering, credentials and hospital work limits')
   const send=(i,reason='',workReason='')=>submit({i:String(i),travel:'15',priorityReason:reason,workReason})
   const show=i=>{
     $('#fields [name=travel]').value='15'
@@ -97,7 +99,7 @@ function scenarios(){
   assert.match(send(0,'override','ot'),/first eligible/)
   role=1;show(0)
   assert.match(send(0,'  ','ot'),/override/)
-  assert.match(send(0,'Skill mix'),/overtime/)
+  assert.match(send(0,'Skill mix'),/work-limit exception/)
   db.staff[1].seniorityDate='2021-01-01'
   assert.match(send(0,'Skill mix','Recheck'),/changed/)
   show(0)
@@ -106,15 +108,15 @@ function scenarios(){
   const decision=r.history.at(-1).priorityDecision
   assert.equal(decision.first.employeeId,db.staff[1].id)
   assert.equal(decision.reason,'Skill mix')
-  assert.equal(decision.overtimeReason,'Recheck')
+  assert.equal(r.workApproval.reason,'Recheck')
   assert.equal(decision.ranked.length,3)
   assert.match(prioritySummary(decision),/Why this order/)
   assert.match(prioritySummary(decision),/Test &lt;rule>/)
   assert.equal(priorityExplanation(decision.first,decision.ranked[1],decision.policy),'Seniority on file.')
   assert(!checkJob(r))
-  db.collectiveAgreements[0].daily=45
-  assert.match(checkJob(r),/overtime changed/)
-  db.collectiveAgreements[0].daily=60
+  db.workPolicy.daily=165
+  assert.match(checkJob(r),/Work-limit approval has changed/)
+  db.workPolicy.daily=180
   role=4;selfId=0
   assert(!jobBoard().includes('Skill mix'))
   runJob(r.id,'decline')
@@ -123,6 +125,8 @@ function scenarios(){
   role=1;assert.equal(rank(),'1,2')
   assert.equal(r.history.at(-2).priorityDecision.reason,'Skill mix')
   assert.equal(decision.ranked[0].seniorityDate,'2021-01-01')
+  delete db.workPolicy
+  D.s=D.s.filter(x=>x!==prior)
   assert(!save({mode:'off'}))
   assert.equal(offerPriority(r,rankCoverage(r,15).choices,0),null)
   assert(!save({mode:'exception'}))
@@ -132,7 +136,6 @@ function scenarios(){
   role=1
   console.log('PASS offer enforcement, stale order, overtime, history, decline, next offer and acceptance')
   const bid=(i,a,b)=>({id:uuid(),employeeId:db.staff[i].id,d:date,u:0,a,b,pickup:true,status:'Pending',note:''})
-  delete db.staff[0].bargainingUnit
   assert(!setProfile(0,'2015-04-01'))
   const a=bid(0,900,1020),b=bid(1,960,1080),c=bid(2,900,1020)
   db.requests=[a,b,c]
@@ -161,7 +164,7 @@ function scenarios(){
   assert.equal(a.priorityDecision.first.employeeId,b.employeeId)
   assert.equal(c.status,'Declined')
   assert.equal(b.status,'Pending')
-  assert(invalid(b,pickupAgreement(b)))
+  assert(invalid(b))
   const saved=pack()
   snapshot(saved);network=restore(saved);db=network.sites[0]
   assert.match(inbox(),/Continuity of care/)

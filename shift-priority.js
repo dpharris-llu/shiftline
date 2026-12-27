@@ -1,4 +1,3 @@
-// Hospital award order is separate from the worker's bargaining-unit coverage.
 // Apply this policy only to staffing offers and competing marketplace bids.
 const priorityGroups={
   home:'Home unit below weekly target',part:'Part-time',regular:'Full-time',
@@ -69,7 +68,7 @@ function updatePriorityProfile(p,v){
 }
 // Reuse the staffing week and combined actual/scheduled duty, including relief.
 // Cache each day's roster for a single comparison only.
-function priorityCandidate(r,i,transfer,work,agreement,days){
+function priorityCandidate(r,i,transfer,work,days){
   const worker=db.staff[i],start=weekStartDay(r.d)
   let minutes=0
   for(let n=0;n<7;n++){
@@ -78,7 +77,7 @@ function priorityCandidate(r,i,transfer,work,agreement,days){
     const day=days.get(key)
     minutes+=combinedDuty(day,day.s,i).minutes
   }
-  const addedOT=!transfer&&Boolean(cbaOvertime(agreement)||work?.items.length||minutes+r.b-r.a>payrollThreshold())
+  const addedOT=!transfer&&Boolean(work?.items.length||minutes+r.b-r.a>payrollThreshold())
   const home=worker.homeUnit===db.units[r.u].id&&minutes<worker.targetMinutes
   const group=transfer?'move':worker.kind==='Traveler'?'agency':addedOT?'extra':home?'home':
     ({'Part-time':'part','Full-time':'regular','Per diem':'perDiem','Float pool':'pool'})[worker.kind]
@@ -121,7 +120,6 @@ function prioritySummary(review,fields=false){
     ${review.count>1?`<details><summary>Why this order?</summary>
       ${review.ranked.map((c,i)=>`<p><b>${i+1}. ${esc(c.name)}</b> · ${esc(c.employeeId)}<br>${esc(priorityLabel(c,p))}
         ${i?'<br><small>First candidate’s advantage · '+esc(priorityExplanation(first,c,p))+'</small>':''}</p>`).join('')}</details>`:''}
-    ${review.overtimeReason?`<p>Overtime reason · ${esc(review.overtimeReason)}</p>`:''}
     ${review.actor?`<p>${esc(review.actor)} · ${new Date(review.at).toLocaleString()}${review.reason?' · Override · '+esc(review.reason):''}</p>`:
       priorityDenied(review)?`<p class=danger>${p.mode==='strict'?'Choose the first eligible nurse.':'A Nurse Manager must document an exception.'}</p>`:
       fields&&outsidePriority(review)?'<label>Priority override reason<input name=priorityReason maxlength=150 required></label>':''}</div>`
@@ -145,10 +143,9 @@ function pickupPriority(r){
   const days=new Map(),entries=[]
   for(const bid of db.requests){
     if(!bid.pickup||bid.status!=='Pending'||bid.d!==r.d||bid.u!==r.u||!intersects(r.a,r.b,bid.a,bid.b))continue
-    const agreement=pickupAgreement(bid)
-    if(invalid(bid,agreement))continue
+    if(invalid(bid))continue
     const i=staffIndex(bid),work=assessShift(bid.d,{i,u:bid.u,a:bid.a,b:bid.b})
-    entries.push({bid,c:priorityCandidate(bid,i,false,work,agreement,days)})
+    entries.push({bid,c:priorityCandidate(bid,i,false,work,days)})
   }
   const selected=entries.find(e=>e.bid===r)?.c
   if(!selected)return null
@@ -172,24 +169,5 @@ function offerPriority(r,choices,i){
   if(policy.mode==='off')return null
   const selected=choices.find(o=>o.i===i)
   if(!selected)return null
-  const review=priorityReview(policy,selected.priority,choices.map(o=>o.priority))
-  if(selected.agreement)review.agreement=selected.agreement
-  return review
-}
-function staffingAgreement(r,i,a=r.a){
-  if(priorityAt(r.d).mode==='off')return null
-  return pickupAgreement({pickup:true,employeeId:db.staff[i].id,d:r.d,u:r.u,a,b:r.b})
-}
-function staffingAgreementIssue(r,a){
-  if(r.from!==null)return ''
-  const current=staffingAgreement(r,staffIndex(r),a)
-  const block=cbaBlock(current)
-  if(block)return block
-  if(!cbaNeedsManager(current))return ''
-  const prior=r.history.findLast(h=>h.state==='Offered')?.priorityDecision
-  if(!prior?.overtimeReason||prior.selected.employeeId!==r.employeeId||
-    current.version!==prior.agreement?.version||current.daily.added>prior.agreement.daily.added||
-    current.weekly.added>prior.agreement.weekly.added)
-    return 'CBA overtime changed. A Nurse Manager must review a new offer.'
-  return ''
+  return priorityReview(policy,selected.priority,choices.map(o=>o.priority))
 }
